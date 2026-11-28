@@ -4549,7 +4549,7 @@ function askDelete(title,cb,yesLabel,slideSel){
     css.textContent='#ehMenu{z-index:130}#ehTrSub,#ehCpSub{position:fixed;z-index:135;display:none;background:#383838;border-radius:12px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.55);max-width:calc(100vw - 16px)}#ehTrSub{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#ehTrSub.show,#ehCpSub.show{display:block}#ehTrSub div,#ehCpSub div{padding:12px 16px;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ehTrSub div:active,#ehCpSub div:active{background:#4a4a4a}#ehTrSub div.orig{color:#3ea6ff;border-bottom:1px solid #4a4a4a}#ehTrSub div.on{color:#3ea6ff}#ehTrSub .ddsr .trset{margin-left:auto;cursor:pointer;color:#aaa;padding:4px;margin-right:-6px}#ehTrSub .ddsr.on .trset{display:none}';
     document.head.appendChild(css);
     const M=document.createElement('div'); M.className='popup'; M.id='ehMenu';
-    M.innerHTML='<button data-k="copy"><span class="material-symbols-outlined">content_copy</span>Copy<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="share"><span class="material-symbols-outlined">share</span>Share</button><button data-k="trn"><span class="material-symbols-outlined">translate</span>Translate to<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>';
+    M.innerHTML='<button data-k="copy"><span class="material-symbols-outlined">content_copy</span>Copy<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="share"><span class="material-symbols-outlined">share</span>Share<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="trn"><span class="material-symbols-outlined">translate</span>Translate to<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>';
     const TS=document.createElement('div'); TS.id='ehTrSub'; const CS=document.createElement('div'); CS.id='ehCpSub';
     document.body.appendChild(M); document.body.appendChild(TS); document.body.appendChild(CS);
     let cur=null, lpT=null, lx=0, ly=0, supp=false;
@@ -4560,27 +4560,31 @@ function askDelete(title,cb,yesLabel,slideSel){
       let top=br.top; if(top+h>innerHeight-8) top=Math.max(8,innerHeight-h-8); sub.style.left=left+'px'; sub.style.top=top+'px'; sub.style.visibility=''; };
     const csOffNow=()=>{ if(!ehCtx) return false; const xx=curX(), cc=xx&&xx.cmts.find(y=>String(y.id)===String(ehCtx.c)), oo=cc&&(ehCtx.r?(findR(cc.reps,ehCtx.id)||{}).r:cc); return !!(oo&&oo.csOff); };
     M.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...M.querySelectorAll('button:disabled')].find(b=>{ const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); if(window.__limShake) window.__limShake(hit); toast('Copy and Share are turned off for this '+(ehCtx&&ehCtx.r?'reply':'comment')); } });
-    const openMenu=(d,x,y)=>{ cur=d; closeSubs(); { const off=csOffNow(); ['copy','share'].forEach(k=>{ const b=M.querySelector('[data-k="'+k+'"]'); b.disabled=off; b.classList.toggle('cpdis',off); }); } M.querySelector('.ehchev').style.display=(d._tr!=null)?'':'none';
+    const openMenu=(d,x,y)=>{ cur=d; closeSubs(); { const off=csOffNow(); ['copy','share'].forEach(k=>{ const b=M.querySelector('[data-k="'+k+'"]'); b.disabled=off; b.classList.toggle('cpdis',off); }); } M.querySelectorAll('.ehchev').forEach(c=>{ c.style.display=(d._tr!=null)?'':'none'; });
       const w=M.offsetWidth, h=M.offsetHeight; let left=Math.max(8,Math.min(x-w/2,innerWidth-w-8)), top=y+8; if(top+h>innerHeight-16) top=Math.max(8,y-h-8);
       M.style.left=left+'px'; M.style.top=top+'px'; M.classList.add('show'); };
     const openTr=b=>{ if(!trBound&&window.__ddSrBind){ trBound=true; window.__ddSrBind(TS,q=>TS._rd?TS._rd(q):''); } if(TS.classList.contains('show')){ TS.classList.remove('show'); return; } CS.classList.remove('show'); const d=cur; if(!d) return;
       const hasO=d._tr!=null, curL=hasO?(d._trL||''):'', rd=q=>(hasO?'<div class="orig" data-v="orig">Show original</div>':'')+window.__ddFilter(window.__TR_OPTS||[],q,curL); TS._rd=rd;
       TS.innerHTML=window.__ddSrRow.replace(/<\/div>$/,'<span class="material-symbols-outlined trset" role="button" aria-label="Translation settings">settings</span></div>')+'<div class="ddop">'+rd('')+'</div>';
       TS.style.visibility='hidden'; TS.style.height=''; TS.classList.add('show'); TS.style.maxHeight=(innerHeight-16)+'px'; TS.style.height=Math.min(TS.scrollHeight,innerHeight-16)+'px'; place(TS,b); };
-    const openCp=b=>{ if(CS.classList.contains('show')){ CS.classList.remove('show'); return; } TS.classList.remove('show');
-      CS.innerHTML='<div data-v="o">Copy original text</div><div data-v="t">Copy translated text</div>'; CS.style.visibility='hidden'; CS.classList.add('show'); place(CS,b); };
+    const openCp=(b,mode)=>{ mode=mode||'copy'; if(CS.classList.contains('show')&&CS._m===mode){ CS.classList.remove('show'); return; } TS.classList.remove('show'); CS._m=mode;
+      CS.innerHTML=mode==='share'?'<div data-v="o">Share original text</div><div data-v="t">Share translated text</div>':'<div data-v="o">Copy original text</div><div data-v="t">Copy translated text</div>'; CS.style.visibility='hidden'; CS.classList.add('show'); place(CS,b); };
     let trBound=false;   // __ddSrBind পরে define হয়, তাই প্রথমবার খোলার সময় bind
     TS.addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('.trset'); if(!g) return; e.stopPropagation(); e.preventDefault(); closeAll();
       const ct=document.getElementById('cmTrSub'); if(ct){ const x=document.createElement('span'); x.className='trset'; ct.appendChild(x); x.click(); x.remove(); } },true);   // Comments window-এর Translation settings-ই খোলে
     TS.addEventListener('click',async e=>{ const dv=e.target.closest('div[data-v]'); if(!dv) return; const d=cur; closeAll(); if(!d||!d._v) return;
       if(dv.dataset.v==='orig'){ d._tr=null; d._trL=''; ehTrPaint(d); return; }
-      toast('Translating\u2026'); try{ const t=await window.__trList(String(d._v.txt||''),d._v.ts,q=>window.__trFetch(q,dv.dataset.v)); d._tr=t; d._trL=dv.dataset.v; ehTrBtn(d,true); ehTrPaint(d); }catch(_){ toast('Translation unavailable'); } });
-    CS.addEventListener('click',e=>{ const dv=e.target.closest('div[data-v]'); if(!dv) return; const d=cur; closeAll(); if(!d||!d._v) return; if(dv.dataset.v==='o'&&d._tr!=null){ d._tr=null; d._trL=''; ehTrPaint(d); }   // Copy original text: অনুবাদ মূল লেখায় ফেরে, glow মূল লেখার উপর
+      d._busy=true; ehTrBtn(d,true); ehTrPaint(d);   // 3 dot > Translate to: Translate button চাপার মতোই Translating… লেখা দেখায়
+      try{ const t=await window.__trList(String(d._v.txt||''),d._v.ts,q=>window.__trFetch(q,dv.dataset.v)); d._busy=false; d._tr=t; d._trL=dv.dataset.v; ehTrBtn(d,true); ehTrPaint(d); }catch(_){ d._busy=false; ehTrPaint(d); toast('Translation unavailable'); } });
+    CS.addEventListener('click',e=>{ const dv=e.target.closest('div[data-v]'); if(!dv) return; const d=cur, sh=CS._m==='share'; closeAll(); if(!d||!d._v) return;
+      if(sh){ if(dv.dataset.v==='o'&&d._tr!=null){ d._tr=null; d._trL=''; ehTrPaint(d); }   // Share original text: অনুবাদ মূল লেখায় ফেরে
+        const tx=(dv.dataset.v==='t'&&d._tr!=null)?d._tr:d._v.txt; if(navigator.share){ navigator.share({text:tx}).catch(()=>{}); } else cmCopy(tx,'Share panel খোলা যায়নি, কপি হয়েছে'); return; }   // Share original text / Share translated text
+      if(dv.dataset.v==='o'&&d._tr!=null){ d._tr=null; d._trL=''; ehTrPaint(d); }   // Copy original text: অনুবাদ মূল লেখায় ফেরে, glow মূল লেখার উপর
       cmCopy(dv.dataset.v==='t'&&d._tr!=null?d._tr:d._v.txt,'Copied',d); });
     M.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!cur) return; const d=cur, v=d._v, k=b.dataset.k;
       if(k==='trn'){ openTr(b); return; }
       if(k==='copy'){ if(d._tr!=null){ openCp(b); return; } closeAll(); cmCopy(v.txt,'Copied',d); return; }
-      if(k==='share'){ closeAll(); if(navigator.share){ navigator.share({text:v.txt}).catch(()=>{}); } else cmCopy(v.txt,'Share panel খোলা যায়নি, কপি হয়েছে'); } });
+      if(k==='share'){ if(d._tr!=null){ openCp(b,'share'); return; } closeAll(); if(navigator.share){ navigator.share({text:v.txt}).catch(()=>{}); } else cmCopy(v.txt,'Share panel খোলা যায়নি, কপি হয়েছে'); } });
     const L=$('ehList'); const pressOff=()=>{ L.querySelectorAll('.ehi.ehpress').forEach(x=>x.classList.remove('ehpress')); };   // hold চলাকালীন হালকা ধূসর highlight (native tap-highlight নির্ভরযোগ্য নয়)
     L.addEventListener('pointerdown',e=>{ if(e.button>0) return; const d=e.target.closest('.ehi'); if(!d||!d._v||d._v.del||!String(d._v.txt||'').trim()) return; if(e.target.closest('.mcatt,.cmtr,.ehp,button,a')) return;
       clearTimeout(lpT); lx=e.clientX; ly=e.clientY; pressOff(); d.classList.add('ehpress'); lpT=setTimeout(()=>{ lpT=null; supp=true; openMenu(d,lx,ly); },450); });
@@ -4931,6 +4935,7 @@ function askDelete(title,cb,yesLabel,slideSel){
   }
   function cmTrPaint(el,b){
     const S=cmTrSt(), k=b.dataset.k, tr=S.cache.get(window.__trBtn.key(b._txt)), on=S.on.has(k)&&tr!=null;
+    if(window.__trBusy&&window.__trBusy[b.dataset.id]){ b.textContent='Translating\u2026'; return; }   // 3 dot > Translate to চলছে: Translate button-এর মতোই Translating…
     if(window.__trMap&&window.__trMap[b.dataset.id]!=null){ b.textContent='See original'; return; }   // 3 dot > Translate to: অনুবাদ হয়ে থাকলে See original
     if(on){ const men=el.querySelector('.mention'); el.innerHTML=(men?men.outerHTML+' ':'')+linkEsc(tr); el.removeAttribute('data-tg'); el.style.fontWeight=''; el.style.fontStyle=''; el.style.textDecoration=''; }   // অনুবাদ করা লেখায় text style থাকে না
     else{ el.innerHTML=el._orig; if(el._ost!=null) el.setAttribute('style',el._ost); else el.removeAttribute('style'); if(el._tg) el.setAttribute('data-tg','1'); }
@@ -4940,7 +4945,7 @@ function askDelete(title,cb,yesLabel,slideSel){
     const TL=window.__trBtn.lang();
     cmBody.querySelectorAll('.cmt').forEach(el=>{
       if(el.querySelector('.cmdel,.cmhid')) return;
-      const it=cmTrItem(el); if(!it||!it.txt.trim()||!((TL&&window.__trBtn.needs(it.txt,TL)&&!(window.__trBtn.noEn()&&!cmTrNonEn(it.txt)))||(window.__trMap&&window.__trMap[it.id]!=null))) return;
+      const it=cmTrItem(el); if(!it||!it.txt.trim()||!((TL&&window.__trBtn.needs(it.txt,TL)&&!(window.__trBtn.noEn()&&!cmTrNonEn(it.txt)))||(window.__trMap&&window.__trMap[it.id]!=null)||(window.__trBusy&&window.__trBusy[it.id]))) return;
       el._orig=el.innerHTML; el._ost=el.getAttribute('style'); el._tg=el.hasAttribute('data-tg');
       const b=document.createElement('button'); b.type='button'; b.className='cmtr'; b.dataset.k=it.key; b.dataset.id=it.id; b._txt=it.txt; b._ts=it.ts; b._cmt=el;
       el.insertAdjacentElement('afterend',b); cmTrPaint(el,b);
@@ -4950,7 +4955,7 @@ function askDelete(title,cb,yesLabel,slideSel){
     const b=e.target.closest&&e.target.closest('.cmtr'); if(!b) return;
     e.stopImmediatePropagation(); e.preventDefault();
     if(cmP.classList.contains('show')||cp.classList.contains('show')||cmMenu.classList.contains('show')){ cmP.classList.remove('show'); closeCP(); cmMenu.classList.remove('show'); return; }
-    const S=cmTrSt(), k=b.dataset.k, txt=b._txt; if(S.busy.has(k)) return;
+    const S=cmTrSt(), k=b.dataset.k, txt=b._txt; if(S.busy.has(k)||(window.__trBusy&&window.__trBusy[b.dataset.id])) return;
     if(window.__trMap&&window.__trMap[b.dataset.id]!=null){ delete window.__trMap[b.dataset.id]; if(window.__trLang) delete window.__trLang[b.dataset.id]; S.on.delete(k); drawCm(); return; }   // See original: মূল লেখা ফেরত, লিংক আবার Translate to English
     if(S.on.has(k)){ S.on.delete(k); cmTrPaint(b._cmt,b); return; }
     const ck=window.__trBtn.key(txt), TL=window.__trBtn.lang()||'en';
@@ -5103,7 +5108,7 @@ function askDelete(title,cb,yesLabel,slideSel){
     const lsRow=document.createElement('div'); lsRow.className='cmtsRow cmlsRow'; lsRow.id='cmLsRow';
     lsRow.innerHTML='<span class="material-symbols-outlined">format_list_bulleted</span><span class="cmtsn">List style</span><span class="cmlsb">'+LSD.map(d=>'<span data-ls="'+d[0]+'" role="button" aria-pressed="false" title="'+d[2]+'">'+d[1]+'</span>').join('')+'</span>';
     row.after(lsRow);
-    { const st3=document.createElement('style'); st3.textContent='#cmSetBack .cmlsRow{gap:14px}#cmSetBack .cmlsb{display:flex;flex:1 1 auto;min-width:0;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cmSetBack .cmlsb::-webkit-scrollbar{display:none}#cmSetBack .cmlsb>span:first-child{margin-left:auto}#cmSetBack .cmlsb span{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#aaa;font-size:16px;font-weight:600;line-height:1;user-select:none;-webkit-user-select:none}#cmSetBack .cmlsb span.on{background:#3ea6ff;color:#0f0f0f}#cmSetBack .dlg .cmlsb,#cmSetBack .dlg .cmlsb *{touch-action:pan-x pan-y}#cmSetBack .dlg .cmlsb{overflow-x:auto;overscroll-behavior-x:contain}'; document.head.appendChild(st3); }
+    { const st3=document.createElement('style'); st3.textContent='#cmSetBack .cmlsRow{gap:8px;padding-right:6px}#cmSetBack .cmlsRow .cmtsn{flex:none;overflow:visible;text-overflow:clip;max-width:none}#cmSetBack .cmlsb{display:flex;flex:1 1 auto;min-width:0;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cmSetBack .cmlsb::-webkit-scrollbar{display:none}#cmSetBack .cmlsb>span:first-child{margin-left:auto}#cmSetBack .cmlsb span{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#aaa;font-size:16px;font-weight:600;line-height:1;user-select:none;-webkit-user-select:none}#cmSetBack .cmlsb span.on{background:#3ea6ff;color:#0f0f0f}#cmSetBack .dlg .cmlsb,#cmSetBack .dlg .cmlsb *{touch-action:pan-x pan-y}#cmSetBack .dlg .cmlsb{overflow-x:auto;overscroll-behavior-x:contain}'; document.head.appendChild(st3); }
     const lsMark0=(k,n)=>{ const B={D:'\u2022',H:'\u25CB',Q:'\u25AA',C:'\u2713',W:'\u27A2',X:'\u2794',M:'\u2756',Y:'\u2666'}; if(B[k]) return B[k]; if(k==='N') return n+'.'; let r='',v=n; if(k==='A'){ while(v>0){ v--; r=String.fromCharCode(97+v%26)+r; v=Math.floor(v/26); } return r+'.'; } const RR=[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']]; for(const q of RR) while(v>=q[0]){ r+=q[1]; v-=q[0]; } return r+'.'; };
     const lsMark=(k,n)=>{ const p={E:'N',F:'A',G:'R'}[k]; return p?lsMark0(p,n).replace(/\.$/,')'):lsMark0(k,n); };
     window.__lsApply=(c,txt)=>{ const m=LSRE.exec((c&&c.ts)||''); if(!m||typeof txt!=='string'||!txt) return txt; let n=0; return txt.split('\n').map(l=>{ if(!l.trim()) return l; n++; return lsMark(m[0],n)+' '+l; }).join('\n'); };
@@ -5895,7 +5900,8 @@ function askDelete(title,cb,yesLabel,slideSel){
     gphRmEl.classList.add('show'); gphMenuPos(im,true); };
   const gphMenuPos=(im,init)=>{ const r=im.getBoundingClientRect(), sr=gphG.getBoundingClientRect(), w=gphRmEl.offsetWidth||190, h=gphRmEl.offsetHeight||60; gphRmEl.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';
     if(init) gphRmEl._b=(r.top-h-8<sr.top+4);   // শুরুতে উপরে জায়গা না থাকলে নিচে; scroll-এ আর পাশ বদলায় না
-    let t=gphRmEl._b?r.bottom+8:r.top-h-8; t=Math.max(sr.top+4,Math.min(t,sr.bottom-h-4)); gphRmEl.style.top=t+'px'; };
+    let t=gphRmEl._b?r.bottom+8:r.top-h-8; if(!init&&t<=sr.top){ gphRmHide(); return; }   // scroll করতে করতে menu tab bar-এর বর্ডারে লাগলেই বন্ধ
+    t=Math.max(sr.top+4,Math.min(t,sr.bottom-h-4)); gphRmEl.style.top=t+'px'; };
   let gphD=null, gphLp=0, gphDr=null, gphRaf=0, gphPt={x:0,y:0};
   const gphCard=e=>e.target.closest&&e.target.closest('.gphc');
   gphG.addEventListener('pointerdown',e=>{ clearTimeout(gphLp); if(gphDr) return; const im=gphCard(e); if(!im||e.target.closest('.gphf')||(e.pointerType==='mouse'&&e.button!==0)) return; gphPt={x:e.clientX,y:e.clientY}; gphD={im,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,on:false,held:false};
@@ -11282,25 +11288,29 @@ function askDelete(title,cb,yesLabel,slideSel){
     sub.addEventListener('click',async e=>{ const d=e.target.closest('div[data-v]'); if(!d) return; const pr=cpO; close(); closeCP(); const o=pr&&objOf(pr); if(!o) return; const M=window.__trMap=window.__trMap||{};
       const LG=window.__trLang=window.__trLang||{}, S=window.__cmTrSt||(window.__cmTrSt={on:new Set(),cache:new Map(),busy:new Set()}), key=(pr.rid?'r':'c')+o.id;
       if(d.dataset.v==='orig'){ delete M[o.id]; delete LG[o.id]; S.on.delete(key); drawCm(); return; }
-      toast('Translating\u2026'); try{ const t=await window.__trList(String(o.txt||''),o.ts,q=>window.__trFetch(q,d.dataset.v)); M[o.id]=t; LG[o.id]=d.dataset.v; S.on.delete(key); drawCm(); }catch(_){ toast('Translation unavailable'); } });
+      const BZ=window.__trBusy=window.__trBusy||{}; BZ[o.id]=1; drawCm();   // comment / reply-র Translate button-এ Translating… দেখায়
+      try{ const t=await window.__trList(String(o.txt||''),o.ts,q=>window.__trFetch(q,d.dataset.v)); delete BZ[o.id]; M[o.id]=t; LG[o.id]=d.dataset.v; S.on.delete(key); drawCm(); }catch(_){ delete BZ[o.id]; drawCm(); toast('Translation unavailable'); } });
   }
   // ---- Copy: লেখা অনুবাদ করা থাকলে Copy-তে তীরচিহ্ন; চাপলে Copy original text / Copy translated text ----
   { const sub=document.createElement('div'); sub.id='cmCpSub'; document.body.appendChild(sub);
     const st=document.createElement('style'); st.textContent='#cmCpSub{position:fixed;z-index:120;display:none;background:#383838;border-radius:12px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.55);max-width:calc(100vw - 16px)}#cmCpSub.show{display:block}#cmCpSub div{padding:12px 16px;font-size:15px;cursor:pointer;white-space:nowrap}#cmCpSub div:active{background:#4a4a4a}'; document.head.appendChild(st);
     const close=()=>sub.classList.remove('show');
     const cb=cp.querySelector('[data-k="copy"]'), chev=document.createElement('span'); chev.className='material-symbols-outlined'; chev.style.cssText='margin-left:auto;display:none'; chev.textContent='chevron_right'; cb.appendChild(chev);
+    const sb=cp.querySelector('[data-k="share"]'), chev2=document.createElement('span'); chev2.className='material-symbols-outlined'; chev2.style.cssText='margin-left:auto;display:none'; chev2.textContent='chevron_right'; sb.appendChild(chev2);   // অনুবাদ করা থাকলে Share-এও তীরচিহ্ন
     const objOf=pr=>{ const x=curX(), c=x&&x.cmts.find(y=>y.id===pr.cid); return c&&(pr.rid?(findR(c.reps,pr.rid)||{}).r:c); };
     const trOf=pr=>{ const o=pr&&objOf(pr); if(!o) return null; const M=window.__trMap||{}; if(M[o.id]!=null) return M[o.id]; const S=window.__cmTrSt; if(!S) return null; if(S.on.has((pr.rid?'r':'c')+o.id)){ const t=S.cache.get(window.__trBtn.key(String(o.txt||''))); if(t!=null) return t; } return null; };
-    const paint=()=>{ chev.style.display=(cp.classList.contains('show')&&trOf(cpO)!=null)?'':'none'; };
+    const paint=()=>{ const v=(cp.classList.contains('show')&&trOf(cpO)!=null)?'':'none'; chev.style.display=v; chev2.style.display=v; };
     new MutationObserver(()=>{ if(!cp.classList.contains('show')) close(); paint(); }).observe(cp,{attributes:true,attributeFilter:['class']});
-    cp.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.dataset.k!=='copy') close(); },true);
-    window.__cmCpSubToggle=b=>{ const pr=cpO; if(trOf(pr)==null) return false; if(sub.classList.contains('show')){ close(); return true; }
+    cp.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.dataset.k!=='copy'&&b.dataset.k!=='share') close(); },true);
+    window.__cmCpSubToggle=(b,mode)=>{ mode=mode||'copy'; const pr=cpO; if(trOf(pr)==null) return false; if(sub.classList.contains('show')&&sub._m===mode){ close(); return true; }
       const ts=document.getElementById('cmTrSub'); if(ts) ts.classList.remove('show');
-      sub._pr=pr; sub.innerHTML='<div data-v="o">Copy original text</div><div data-v="t">Copy translated text</div>';
+      sub._pr=pr; sub._m=mode; sub.innerHTML=mode==='share'?'<div data-v="o">Share original text</div><div data-v="t">Share translated text</div>':'<div data-v="o">Copy original text</div><div data-v="t">Copy translated text</div>';
       const br=b.getBoundingClientRect(), cr=cp.getBoundingClientRect(); sub.style.visibility='hidden'; sub.classList.add('show');
       const w=sub.offsetWidth, h=sub.offsetHeight; let left=cr.right+6; if(left+w>innerWidth-8) left=cr.left-w-6; if(left<8) left=Math.max(8,innerWidth-w-8);
       let top=br.top; if(top+h>innerHeight-8) top=Math.max(8,innerHeight-h-8); sub.style.left=left+'px'; sub.style.top=top+'px'; sub.style.visibility=''; return true; };
-    sub.addEventListener('click',e=>{ const d=e.target.closest('div[data-v]'); if(!d) return; const pr=sub._pr, o=pr&&objOf(pr), t=pr&&trOf(pr); close(); closeCP(); if(!o) return;
+    sub.addEventListener('click',e=>{ const d=e.target.closest('div[data-v]'); if(!d) return; const pr=sub._pr, o=pr&&objOf(pr), t=pr&&trOf(pr), sh=sub._m==='share'; close(); closeCP(); if(!o) return;
+      if(sh){ if(d.dataset.v==='o'){ const M=window.__trMap, LG=window.__trLang, S=window.__cmTrSt; if(M) delete M[o.id]; if(LG) delete LG[o.id]; if(S) S.on.delete((pr.rid?'r':'c')+o.id); drawCm(); }   // Share original text: অনুবাদ মূল লেখায় ফেরে
+        const tx=(d.dataset.v==='t'&&t!=null)?t:o.txt; if(navigator.share){ navigator.share({text:tx}).catch(()=>{}); } else cmCopy(tx,'Share panel খোলা যায়নি, কপি হয়েছে'); return; }   // Share original text / Share translated text
       const el=pr.rid?cmBody.querySelector('[data-rid="'+pr.rid+'"]'):cmBody.querySelector('.thr[data-cid="'+pr.cid+'"] .cmi');
       if(d.dataset.v==='o'){ const M=window.__trMap, LG=window.__trLang, S=window.__cmTrSt; if(M) delete M[o.id]; if(LG) delete LG[o.id]; if(S) S.on.delete((pr.rid?'r':'c')+o.id); drawCm();   // অনুবাদ মূল লেখায় ফেরে
         const el2=pr.rid?cmBody.querySelector('[data-rid="'+pr.rid+'"]'):cmBody.querySelector('.thr[data-cid="'+pr.cid+'"] .cmi'); cmCopy(o.txt,'Copied',el2||el); }
@@ -11582,6 +11592,7 @@ function askDelete(title,cb,yesLabel,slideSel){
   cp.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(b.dataset.k==='trn'){ if(window.__cmTrSubToggle) window.__cmTrSubToggle(b); return; }
     if(b.dataset.k==='copy'&&window.__cmCpSubToggle&&window.__cmCpSubToggle(b)) return;   // অনুবাদ করা থাকলে Copy original / translated text
+    if(b.dataset.k==='share'&&cp.classList.contains('show')&&!(repDraft()&&!b._shOk)&&window.__cmCpSubToggle&&window.__cmCpSubToggle(b,'share')) return;   // অনুবাদ করা থাকলে Share original / translated text
     const x=curX(), pr=cpO; closeCP(); if(!x||!pr) return;
     const c=x.cmts.find(y=>y.id===pr.cid), o=c&&(pr.rid?(findR(c.reps,pr.rid)||{}).r:c); if(!o) return;
     if((b.dataset.k==='reply'||b.dataset.k==='edit')&&((pr.rid&&ancDel(c,pr.rid))||o.hid||(b.dataset.k==='reply'&&(o.rpOff||(pr.rid&&ancRp(c,pr.rid)))))) return;
@@ -12493,7 +12504,16 @@ function askDelete(title,cb,yesLabel,slideSel){
   const atMnShut=()=>{ atMn.classList.remove('show'); atMn.innerHTML=''; atPg.querySelectorAll('.atl.hold,.atl.attsq').forEach(z=>z.classList.remove('hold','attsq')); };
   const atBlob=async src=>{ if(window.__cmBlobs&&window.__cmBlobs[src]) return window.__cmBlobs[src]; const m=/^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(src); if(m){ const bin=m[2]?atob(m[3]):decodeURIComponent(m[3]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:m[1]||'application/octet-stream'}); } return await (await fetch(src)).blob(); };
   const atLink=async(kind,id,share)=>{ try{ const url=typeof window.contentLink==='function'?await window.contentLink({kind:kind,id:id}):null; if(!url){ toast('Link will be available once the server is connected'); return; } if(!share||!navigator.share) await copyLink(url); else await navigator.share({url:url}); }catch(err){ if(err&&err.name==='AbortError') return; toast(share?'Could not share':'Could not copy link'); } };
-  function atMenuItems(it){
+  // ---- Scheduled comments: attachment-এ hold / viewer-এর 3 dot menu-তে Copy link / Copy / Share link / Share থাকে না (link attachment বাদে) ----
+  { const st=document.createElement('style'); st.textContent='body.schview #upPop [data-k="copy"],body.schview #upPop [data-k="share"],body.schview #cmAudMenu [data-k="copy"],body.schview #cmAudMenu [data-k="share"]{display:none!important}'; document.head.appendChild(st);
+    const SCH='#mcList .mci.sch .cmatt,#mcList .mci.sch .cmaud', KEEP='.uppv,#upPop,#cmAudP,#cmPdfWin,#atMenu';
+    document.addEventListener('pointerdown',e=>{ const t=e.target; if(!t||!t.closest) return; if(t.closest(SCH)){ document.body.classList.add('schview'); return; } if(t.closest(KEEP)) return; document.body.classList.remove('schview'); },true); }
+  const SCH_HIDE=/^(Copy link|Copy|Share link|Share)$/;
+  function atMenuItems(it){ const r=atMenuItems0(it), A=it&&it.a; if(!document.body.classList.contains('schview')||(A&&A.k==='link')) return r;
+    const f=r.filter(o=>o.div||!SCH_HIDE.test(String(o.t)));
+    if(A&&A.k==='qr'&&A.qt==='web'&&A.qd&&String(A.qd.u||'').trim()){ const u=linkNorm(String(A.qd.u).trim()); f.unshift({i:'link',t:'Copy link',f:()=>copyLink(u)}); }   // Scheduled: Website QR-এ শুধু Copy link থাকে
+    return f; }
+  function atMenuItems0(it){
     const a=it.a, ic=(n,t,k)=>({n:n,t:t,k:k});
     if(a.k==='contact'&&it.old) return [{i:'content_copy',t:'Copy',f:()=>{ if(window.__ctCopy) window.__ctCopy(a); }}];
     if(a.k==='contact') return [{i:'person_add',t:'Add to Contact',f:()=>{ if(window.__ctAdd) window.__ctAdd(a); }},{i:'content_copy',t:'Copy',f:()=>{ if(window.__ctCopy) window.__ctCopy(a); }}];
