@@ -5523,30 +5523,36 @@ function askDelete(title,cb,yesLabel,slideSel){
     ['Nature & Travel','🌹 🌸 🌻 🌺 🌈 ☀️ 🌙 ☁️ ⛈️ ❄️ 🌊 🏔️ 🌍 🚗 🚌 ✈️ 🚀 ⛵ 🏠 🏝️'],
     ['Activities & Objects','⚽ 🏀 🏏 🎮 🎬 🎵 🎶 🎤 🎧 🎸 🥁 📚 💡 📱 💻 📷 🎥 💰 📺 🕯️ 🎯 🧿']
   ];
-  stkB.innerHTML='<div class="dlg"><div class="stkhd"><h2>Sticker</h2><span id="cmStkClr">Clear</span></div><div id="cmStkTabs"></div><div id="cmStkSw"><input class="ordinp" id="cmStkQ" type="text" placeholder="Search GIPHY stickers" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="cmStkClrQ" role="button" aria-label="Clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div id="cmStkGrid"></div><div id="cmStkPw"><div id="cmStkPtr"><span class="material-symbols-outlined">refresh</span></div></div></div>';
+  stkB.innerHTML='<div class="dlg"><div class="stkhd"><h2>Stickers</h2><span id="cmStkClr">Clear</span></div><div id="cmStkMode"><button type="button" data-m="e" class="on" aria-label="Stickers"><span class="material-symbols-outlined">emoji_emotions</span></button><button type="button" data-m="g" aria-label="GIPHY stickers"><span class="material-symbols-outlined">gif_box</span></button></div><div id="cmStkTabs"></div><div id="cmStkSw"><input class="ordinp" id="cmStkQ" type="text" placeholder="Search GIPHY stickers" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="cmStkClrQ" role="button" aria-label="Clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div id="cmStkGrid"></div><div id="cmStkPw"><div id="cmStkPtr"><span class="material-symbols-outlined">refresh</span></div></div></div>';
   document.body.appendChild(stkB);
   const stkGrid=stkB.querySelector('#cmStkGrid'); let stkTn={};   // বাছা রং শুধু sticker window খোলা থাকা পর্যন্ত মনে থাকে; window থেকে বের হলে আবার আগের (হলুদ) রঙে ফিরে যায়
   const strip=s=>String(s).replace(/\uFE0F/g,'').replace(/[\u{1F3FB}-\u{1F3FF}]/gu,'');
   const STK_TN=new Set('👍 👎 👌 ✌ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝ ✋ 🤚 🖐 🖖 👋 👏 🙌 👐 🤲 🙏 ✍ 💪 🫶'.split(' ').map(strip)), STK_TC=['#FFCC22','#FADCBC','#E0BB95','#BF8F68','#9B643D','#594539'];   // STK_TN = Unicode skin tone modifier আছে এমন হাত / শরীরের emoji
   window.__STK_EMO=STK_EMO; const STK_YC=new Set(), STK_RAW={}; STK_EMO.forEach(c=>c[1].split(' ').forEach(e=>{ STK_RAW[strip(e)]=e; if(c[0]==='Smileys'||c[0]==='Gestures') STK_YC.add(strip(e)); }));
-  let stkRec=[]; try{ stkRec=JSON.parse(localStorage.getItem('stkRecent')||'[]'); }catch(_){ stkRec=[]; }
-  stkRec=(Array.isArray(stkRec)?stkRec:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&(STK_RAW[strip(x[0])]||(/^https:\/\//.test(x[0])&&typeof x[2]==='string'&&/^https:\/\//.test(x[2])))&&(x[1]|0)>=0&&(x[1]|0)<6);   // সম্প্রতি পাঠানো sticker: [emoji, tone]
-  function stkRecAdd(e,n,th){ stkRec=stkRec.filter(x=>!(x[0]===e&&x[1]===n)); stkRec.unshift(th?[e,n,th]:[e,n]); stkRec=stkRec.slice(0,30); try{ localStorage.setItem('stkRecent',JSON.stringify(stkRec)); }catch(_){} }
-  let stkPin=[]; try{ stkPin=JSON.parse(localStorage.getItem('stkPinned')||'[]'); }catch(_){ stkPin=[]; }
-  stkPin=(Array.isArray(stkPin)?stkPin:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&(STK_RAW[strip(x[0])]||(/^https:\/\//.test(x[0])&&typeof x[2]==='string'&&/^https:\/\//.test(x[2])))&&(x[1]|0)>=0&&(x[1]|0)<6).slice(0,100);   // Favorite sticker: [emoji, tone] — সর্বোচ্চ 100টি
-  const stkPinSave=()=>{ try{ localStorage.setItem('stkPinned',JSON.stringify(stkPin)); }catch(_){} };
+  // Recents / Favorites: সাধারণ sticker আর GIPHY sticker-এর জন্য আলাদা আলাদা save হয়
+  const stkKey=(m,t)=>(t==='r'?'stkRecent':'stkPinned')+(m==='g'?'G':'');
+  const stkOk=(x,m)=>Array.isArray(x)&&typeof x[0]==='string'&&(m==='g'?(/^https:\/\//.test(x[0])&&typeof x[2]==='string'&&/^https:\/\//.test(x[2])):!!STK_RAW[strip(x[0])])&&(x[1]|0)>=0&&(x[1]|0)<6;
+  const stkLd=(m,t)=>{ let a=null; try{ a=JSON.parse(localStorage.getItem(stkKey(m,t))); }catch(_){ a=null; }
+    if(!Array.isArray(a)){ let o=[]; try{ o=JSON.parse(localStorage.getItem(stkKey('e',t))||'[]'); }catch(_){ o=[]; } a=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&((x[2]!==undefined)===(m==='g'))); try{ localStorage.setItem(stkKey(m,t),JSON.stringify(a)); }catch(_){} }   // আগের মেশানো তালিকা থেকে একবার ভাগ করা
+    return a.filter(x=>stkOk(x,m)).slice(0,t==='r'?30:100); };
+  let stkMode='e'; const stkStore={e:{r:stkLd('e','r'),p:stkLd('e','p')},g:{r:stkLd('g','r'),p:stkLd('g','p')}};
+  let stkRec=stkStore.e.r, stkPin=stkStore.e.p;   // বর্তমান tab-এর তালিকা; tab বদলালে অদলবদল হয়
+  function stkRecAdd(e,n,th){ stkRec=stkRec.filter(x=>!(x[0]===e&&x[1]===n)); stkRec.unshift(th?[e,n,th]:[e,n]); stkRec=stkRec.slice(0,30); try{ localStorage.setItem(stkKey(stkMode,'r'),JSON.stringify(stkRec)); }catch(_){} }
+  const stkPinSave=()=>{ try{ localStorage.setItem(stkKey(stkMode,'p'),JSON.stringify(stkPin)); }catch(_){} };
   let stkToneSp=null, stkHeld=0, stkLpT=0, stkLpX=0, stkLpY=0, stkToneCb=null;
   const stkToneEl=document.createElement('div'); stkToneEl.id='cmStkTone'; stkToneEl.innerHTML=STK_TC.map((c,i)=>'<i data-n="'+i+'" style="background:'+c+'"></i>').join(''); document.body.appendChild(stkToneEl);
   // Recent-এ sticker hold করলে "Remove from Recent" (কোনো dialog ছাড়াই মুছে যায়)
   let stkRmKey=null;
   const stkRmEl=document.createElement('div'); stkRmEl.id='cmStkRm'; stkRmEl.innerHTML='<div><span class="material-symbols-outlined">delete</span>Remove from Recents</div>'; document.body.appendChild(stkRmEl);
   function stkRmShow(r,label){ stkToneEl.classList.remove('show'); label=label||'Remove from Recents'; stkRmEl.firstChild.innerHTML='<span class="material-symbols-outlined">'+(/^Add to Fav/.test(label)?'favorite':/Fav/.test(label)?'heart_broken':'delete')+'</span>'+label; stkRmEl.classList.add('show'); const w=stkRmEl.offsetWidth||190; stkRmEl.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px'; let t=r.top-54; if(t<8) t=r.bottom+8; stkRmEl.style.top=t+'px'; }
-  const stkRecSave=()=>{ try{ localStorage.setItem('stkRecent',JSON.stringify(stkRec)); }catch(_){} };
+  const stkRecSave=()=>{ try{ localStorage.setItem(stkKey(stkMode,'r'),JSON.stringify(stkRec)); }catch(_){} };
   let stkDt=null;
   function stkClrVis(){ stkB.querySelector('#cmStkClr').classList.toggle('show',(stkCat===-2&&stkRec.length>0)||(stkCat===-4&&stkPin.length>0)); }
   function stkPix(e,n){ const m=stkMake(e,n); if(!m.giphy) return stkRaster(m.src); const im=stkRaster(e), d=im.data, t=stkHex(STK_TC[n]);
     for(let i=0;i<d.length;i+=4){ if(d[i+3]<8) continue; const w=stkW(d[i],d[i+1],d[i+2]); if(!w) continue; const f=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/199.8; for(let c=0;c<3;c++){ const v=Math.min(255,t[c]*f); d[i+c]=d[i+c]+(v-d[i+c])*w; } } return im; }
   // Particle Disintegration Effect: sticker-এর pixel গুলো কণা হয়ে বাঁ থেকে ডানে ঝরে উড়ে যায়
+  // GIPHY sticker remove হলে Particle নয়, Fade out
+  function stkFade(els,done){ const el=els[0]; el.style.pointerEvents='none'; const fin=()=>{ el.style.visibility='hidden'; if(done) done(); }; if(el.animate){ const a=el.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}); a.onfinish=fin; } else fin(); }
   function stkSnap(els,done){
     const gr=stkGrid.getBoundingClientRect(), P=[], step=4, sc=32/104;
     els.forEach((el,ei)=>{ const r=el.getBoundingClientRect(); el.style.visibility='hidden'; if(r.bottom<gr.top||r.top>gr.bottom) return;
@@ -5591,19 +5597,19 @@ function askDelete(title,cb,yesLabel,slideSel){
   ['pointerup','pointercancel'].forEach(n=>stkGrid.addEventListener(n,stkDragFin));
   stkGrid.addEventListener('touchmove',e=>{ if(stkDrag&&e.cancelable) e.preventDefault(); },{passive:false});
   function stkUnpin(el){ const k=[el.dataset.e,+el.dataset.t]; stkPin=stkPin.filter(x=>!(x[0]===k[0]&&x[1]===k[1])); stkPinSave(); stkSay('Removed from Favorites');
-    stkSnap([el],()=>{ if(stkB.classList.contains('show')&&stkCat!==-2) stkRefresh(); }); }   // Unpin-এও Particle Disintegration Effect
+    (el.dataset.gs?stkFade:stkSnap)([el],()=>{ if(stkB.classList.contains('show')&&stkCat!==-2) stkRefresh(); }); }   // Unpin-এও Particle Disintegration Effect
   // GIPHY tab-এর sticker: hold menu / double tap — pin না থাকলে pin, থাকলে unpin
   function stkGToggle(gi){ const fu=gi.dataset.u, th=gi._u||gi.currentSrc||gi.src;
     if(stkPin.some(x=>x[0]===fu&&x[1]===0)){ stkPin=stkPin.filter(x=>!(x[0]===fu&&x[1]===0)); stkPinSave(); stkSay('Removed from Favorites'); if(gi.animate) gi.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.6)',opacity:.35,offset:.5},{transform:'scale(1)',opacity:1}],{duration:320,easing:'ease-out'}); }
     else stkPinAdd(fu,0,gi,th); }
   function stkRemove(el){ const k=[el.dataset.e,+el.dataset.t]; stkRec=stkRec.filter(x=>!(x[0]===k[0]&&x[1]===k[1])); stkRecSave(); stkClrVis();
-    stkSnap([el],()=>{ if(stkCat===-2&&stkB.classList.contains('show')){ const st=stkGrid.scrollTop; stkEmoji(); stkGrid.scrollTop=st; } }); }
+    (el.dataset.gs?stkFade:stkSnap)([el],()=>{ if(stkCat===-2&&stkB.classList.contains('show')){ const st=stkGrid.scrollTop; stkEmoji(); stkGrid.scrollTop=st; } }); }
   stkRmEl.addEventListener('click',()=>{ stkRmEl.classList.remove('show'); const sp=stkRmKey; stkRmKey=null; if(sp){ if(sp.dataset.u) stkGToggle(sp); else if(sp.dataset.p) stkUnpin(sp); else stkRemove(sp); } });
   // Clear → "Remove all stickers from Recent" dialog
   const stkClrB=document.createElement('div'); stkClrB.className='dlg-back'; stkClrB.id='cmStkClrBack';
-  stkClrB.innerHTML='<div class="dlg"><h2>Remove all stickers from Recents</h2><div class="acts"><button type="button" data-a="n">Cancel</button><button type="button" data-a="y">Remove</button></div></div>'; document.body.appendChild(stkClrB);
+  stkClrB.innerHTML='<div class="dlg"><h2>Remove all stickers from Recents?</h2><div class="acts"><button type="button" data-a="n">Cancel</button><button type="button" data-a="y">Remove</button></div></div>'; document.body.appendChild(stkClrB);
   const stkPClrB=document.createElement('div'); stkPClrB.className='dlg-back'; stkPClrB.id='cmStkPClrBack';
-  stkPClrB.innerHTML='<div class="dlg"><h2>Remove all stickers from Favorites</h2><div class="acts"><button type="button" data-a="n">Cancel</button><button type="button" data-a="y">Remove</button></div></div>'; document.body.appendChild(stkPClrB);
+  stkPClrB.innerHTML='<div class="dlg"><h2>Remove all stickers from Favorites?</h2><div class="acts"><button type="button" data-a="n">Cancel</button><button type="button" data-a="y">Remove</button></div></div>'; document.body.appendChild(stkPClrB);
   stkPClrB.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target!==stkPClrB&&!b) return; stkPClrB.classList.remove('show');
     if(b&&b.dataset.a==='y'){ const cells=[...stkGrid.querySelectorAll('.stkpin [data-p]')]; stkPin=[]; stkPinSave(); stkSnap(cells,()=>{ if(stkB.classList.contains('show')&&stkCat!==-2) stkRefresh(); }); } });
   stkClrB.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target!==stkClrB&&!b) return; stkClrB.classList.remove('show'); if(b&&b.dataset.a==='y'){ const cells=[...stkGrid.querySelectorAll('[data-r]')]; stkRec=[]; stkRecSave(); stkClrVis(); stkSnap(cells,()=>{ if(stkCat===-2) stkEmoji(); }); } });
@@ -5635,6 +5641,9 @@ function askDelete(title,cb,yesLabel,slideSel){
   stkGrid.addEventListener('contextmenu',e=>e.preventDefault());
   stkGrid.addEventListener('scroll',()=>{ clearTimeout(stkLpT); stkToneEl.classList.remove('show'); stkRmEl.classList.remove('show'); });
   let stkCat=-1, stkTab='e', stkTk=0, stkTm=null;
+  // প্রতিটি tab-এর scroll position মনে রাখা (window খোলা থাকা পর্যন্ত)
+  const stkScr={}, stkCats={e:-1,g:-3}; let stkRst=false;
+  const stkTop=()=>{ const v=stkRst?(stkScr[stkMode+':'+stkCat]||0):0; stkRst=false; stkGrid.scrollTop=v; };
   // GIPHY tab: ট্যাব/সার্চ অনুযায়ী লোড হওয়া sticker (scroll সহ) মনে রাখা হয়; sticker window খুললে মুছে যায়
   const stkGC=new Map(); let stkGcur=null, stkGwrap=null, stkGpg=0, stkGend=false, stkGbusy=false, stkGseen=new Set(), stkGbase=0, stkGq='';
   const stkGStash=()=>{ if(stkGcur!==null&&stkGwrap&&stkGwrap.isConnected){ stkGC.set(stkGcur,{nodes:[...stkGrid.childNodes].filter(n=>!(n.classList&&n.classList.contains('gphspm'))),sc:stkGrid.scrollTop,pg:stkGbusy?Math.max(0,stkGpg-1):stkGpg,end:stkGend,seen:stkGseen,base:stkGbase,wrap:stkGwrap}); } stkGwrap=null; stkGcur=null; };
@@ -5649,11 +5658,11 @@ function askDelete(title,cb,yesLabel,slideSel){
     sp.remove(); if(my===stkTk) stkGbusy=false; }
   const stkGFill=()=>{ if(stkCat===-3&&stkGwrap&&!stkGend&&!stkGbusy&&stkGrid.scrollHeight<=stkGrid.clientHeight+100) stkGMore().then(()=>setTimeout(stkGFill,300)); };
   const stkSpan=(x,extra)=>'<span data-e="'+esc(x[0])+'" data-t="'+x[1]+'"'+(x[2]?' data-gs="'+esc(x[2])+'"':'')+extra+'>'+(x[2]?'<img src="'+esc(x[2])+'" alt="" draggable="false">':stkCell(x[0],x[1]))+'</span>';   // GIPHY sticker হলে data-gs-এ thumbnail URL, data-e-তে আসল URL
-  const stkEmoji=()=>{ if(stkCat!==-3) stkGStash(); stkToneEl.classList.remove('show'); stkRmEl.classList.remove('show'); stkB.querySelector('#cmStkClr').classList.toggle('show',(stkCat===-2&&stkRec.length>0)||(stkCat===-4&&stkPin.length>0)); const tb=stkB.querySelector('#cmStkTabs'), gOn=!window.__qkPick; if(!tb.children.length||tb.dataset.g!==(gOn?'1':'0')){ tb.dataset.g=gOn?'1':'0'; tb.innerHTML=[['All',-1],['Recents',-2],['Favorites',-4]].concat(gOn?[['GIPHY',-3]]:[]).concat(STK_EMO.map((c,i)=>[c[0],i])).map(x=>'<a data-c="'+x[1]+'">'+x[0]+'</a>').join(''); }   // GIPHY tab শুধু attachment-এর sticker window-এ; Quick reaction-এর sticker window-এ নেই
-    [...tb.children].forEach(a=>a.classList.toggle('on',+a.dataset.c===stkCat)); const on=tb.querySelector('.on'); if(on) tb.scrollLeft=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2); { const qi=stkB.querySelector('#cmStkQ'); stkB.querySelector('#cmStkSw').classList.toggle('on',stkCat===-3); if(stkCat===-3){ stkGiphy(qi.value.trim()); return; } stkTk++; }
-    if(stkCat===-2){ stkGrid.innerHTML=stkRec.length?'<div class="stke">'+stkRec.map(x=>stkSpan(x,' data-r="1"')).join('')+'</div>':'<div class="gphm">No recent stickers</div>'; stkGrid.scrollTop=0; return; }
-    if(stkCat===-4){ stkGrid.innerHTML=stkPin.length?'<div class="stke stkpin">'+stkPin.map(x=>stkSpan(x,' data-p="1"')).join('')+'</div>':'<div class="gphm">No favorite stickers</div>'; stkGrid.scrollTop=0; return; }
-    const list=stkCat<0?STK_EMO:[STK_EMO[stkCat]]; stkGrid.innerHTML=list.map(c=>{ const y=c[0]==='Smileys'||c[0]==='Gestures'; return (stkCat<0?'<h3>'+c[0]+'</h3>':'')+'<div class="stke">'+c[1].split(' ').map(e=>'<span data-e="'+e+'"'+(y?' data-y="1"':'')+'>'+stkCell(e,y?(stkTn[strip(e)]||0):0)+'</span>').join('')+'</div>'; }).join(''); stkGrid.scrollTop=0; };
+  const stkEmoji=()=>{ if(stkCat!==-3) stkGStash(); stkToneEl.classList.remove('show'); stkRmEl.classList.remove('show'); stkB.querySelector('#cmStkClr').classList.toggle('show',(stkCat===-2&&stkRec.length>0)||(stkCat===-4&&stkPin.length>0)); const tb=stkB.querySelector('#cmStkTabs'), gOn=true; if(!tb.children.length||tb.dataset.g!==stkMode){ tb.dataset.g=stkMode; tb.innerHTML=(stkMode==='g'?[['All',-3],['Recents',-2],['Favorites',-4]]:[['All',-1],['Recents',-2],['Favorites',-4]].concat(STK_EMO.map((c,i)=>[c[0],i]))).map(x=>'<a data-c="'+x[1]+'">'+x[0]+'</a>').join(''); }   // GIPHY tab শুধু attachment-এর sticker window-এ; Quick reaction-এর sticker window-এ নেই
+    [...tb.children].forEach(a=>a.classList.toggle('on',+a.dataset.c===stkCat)); const on=tb.querySelector('.on'); if(on) tb.scrollLeft=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2); { const qi=stkB.querySelector('#cmStkQ'); stkB.querySelector('#cmStkSw').classList.toggle('on',stkCat===-3); if(stkCat===-3){ stkRst=false; stkGiphy(qi.value.trim()); return; } stkTk++; }
+    if(stkCat===-2){ stkGrid.innerHTML=stkRec.length?'<div class="stke">'+stkRec.map(x=>stkSpan(x,' data-r="1"')).join('')+'</div>':'<div class="gphm">No recent stickers</div>'; stkTop(); return; }
+    if(stkCat===-4){ stkGrid.innerHTML=stkPin.length?'<div class="stke stkpin">'+stkPin.map(x=>stkSpan(x,' data-p="1"')).join('')+'</div>':'<div class="gphm">No favorite stickers</div>'; stkTop(); return; }
+    const list=stkCat<0?STK_EMO:[STK_EMO[stkCat]]; stkGrid.innerHTML=list.map(c=>{ const y=c[0]==='Smileys'||c[0]==='Gestures'; return (stkCat<0?'<h3>'+c[0]+'</h3>':'')+'<div class="stke">'+c[1].split(' ').map(e=>'<span data-e="'+e+'"'+(y?' data-y="1"':'')+'>'+stkCell(e,y?(stkTn[strip(e)]||0):0)+'</span>').join('')+'</div>'; }).join(''); stkTop(); };
   async function stkGiphy(q,rf){
     if(!GIPHY_API_KEY){ stkGrid.innerHTML='<div class="gphm">GIPHY is not connected yet</div>'; return; }
     const key='q:'+q;
@@ -5674,7 +5683,7 @@ function askDelete(title,cb,yesLabel,slideSel){
     }catch(e){ if(my===stkTk&&!rf) stkGrid.innerHTML='<div class="gphm">Could not load GIPHY</div>'; }
   }
   const stkPaint=()=>{ stkEmoji(); };
-  { const qi=stkB.querySelector('#cmStkQ'), qc=stkB.querySelector('#cmStkClrQ'); const st=document.createElement('style'); st.textContent='#cmStkSw{display:none;position:relative;margin:10px 0}#cmStkSw.on{display:block}#cmStkQ,#cmStkQ.on{display:block;width:100%;margin:0;padding-right:42px;box-sizing:border-box}#cmStkClrQ{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:none;align-items:center;justify-content:center;color:#aaa;cursor:pointer;border-radius:50%}#cmStkClrQ.show{display:flex}#cmStkClrQ:active{background:#333}#cmStkBack .dlg{position:relative}#cmStkGrid .stke span img{object-fit:contain}#cmStkGrid .gphm{color:#aaa;text-align:center;padding:30px 0;font-size:15px}#cmStkPw{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:5;display:none}#cmStkPtr{position:absolute;top:0;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#2b2b2b;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.6);transform:translateY(-60px);opacity:0}#cmStkPtr .material-symbols-outlined{font-size:24px;cursor:default}#cmStkPtr .spin{animation:ptrSpin .8s linear infinite}'; document.head.appendChild(st);
+  { const qi=stkB.querySelector('#cmStkQ'), qc=stkB.querySelector('#cmStkClrQ'); const st=document.createElement('style'); st.textContent='#cmStkMode{display:flex;width:fit-content;margin:8px auto 4px;padding:3px;gap:2px;background:#2b2b2b;border-radius:999px}#cmStkMode button{border:0;background:transparent;color:#aaa;padding:5px 24px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s}#cmStkMode button .material-symbols-outlined{font-size:24px}#cmStkMode button.on{background:#e8e8e8;color:#111}#cmStkSw{display:none;position:relative;margin:10px 0}#cmStkSw.on{display:block}#cmStkQ,#cmStkQ.on{display:block;width:100%;margin:0;padding-right:42px;box-sizing:border-box}#cmStkClrQ{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:none;align-items:center;justify-content:center;color:#aaa;cursor:pointer;border-radius:50%}#cmStkClrQ.show{display:flex}#cmStkClrQ:active{background:#333}#cmStkBack .dlg{position:relative}#cmStkGrid .stke span img{object-fit:contain}#cmStkGrid .gphm{color:#aaa;text-align:center;padding:30px 0;font-size:15px}#cmStkPw{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:5;display:none}#cmStkPtr{position:absolute;top:0;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#2b2b2b;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.6);transform:translateY(-60px);opacity:0}#cmStkPtr .material-symbols-outlined{font-size:24px;cursor:default}#cmStkPtr .spin{animation:ptrSpin .8s linear infinite}'; document.head.appendChild(st);
     const qp=()=>qc.classList.toggle('show',!!qi.value); qi.addEventListener('input',qp); window.__stkQp=qp;
     qc.addEventListener('click',()=>{ qi.value=''; qp(); clearTimeout(stkTm); if(stkCat===-3) stkGiphy(''); qi.focus(); });
     stkGrid.addEventListener('scroll',()=>{ if(stkCat===-3&&stkGrid.scrollTop+stkGrid.clientHeight>=stkGrid.scrollHeight-300) stkGMore(); },{passive:true});
@@ -5696,12 +5705,15 @@ function askDelete(title,cb,yesLabel,slideSel){
       stkGrid.addEventListener('touchend',end); stkGrid.addEventListener('touchcancel',end); }
     qi.addEventListener('input',()=>{ clearTimeout(stkTm); stkTm=setTimeout(()=>{ if(stkCat===-3&&stkB.classList.contains('show')) stkGiphy(qi.value.trim()); },400); });
     qi.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(stkTm); qi.blur(); stkGiphy(qi.value.trim()); } }); }
-  const stkOrd=()=>[-1,-2,-4].concat(window.__qkPick?[]:[-3]).concat(STK_EMO.map((_,i)=>i));   // All, Recent, তারপর category-গুলো
-  const stkGo=c=>{ if(c===stkCat) return; const O=stkOrd(), d=O.indexOf(c)>O.indexOf(stkCat)?1:-1; stkCat=c; stkEmoji(); if(stkGrid.animate) stkGrid.animate([{transform:'translateX('+(d*28)+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'}); };
+  const stkOrd=()=>stkMode==='g'?[-3,-2,-4]:[-1,-2,-4].concat(STK_EMO.map((_,i)=>i));   // All, Recent, তারপর category-গুলো
+  const stkGo=c=>{ if(c===stkCat) return; const O=stkOrd(), d=O.indexOf(c)>O.indexOf(stkCat)?1:-1; stkScr[stkMode+':'+stkCat]=stkGrid.scrollTop; stkCat=c; stkRst=true; stkEmoji(); if(stkGrid.animate) stkGrid.animate([{transform:'translateX('+(d*28)+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'}); };
+  const stkModeUI=()=>{ [...stkB.querySelector('#cmStkMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===stkMode)); };
+  const stkSetMode=m=>{ if(m===stkMode) return; if(stkDt){ clearTimeout(stkDt.tm); stkDt=null; } stkScr[stkMode+':'+stkCat]=stkGrid.scrollTop; stkStore[stkMode]={r:stkRec,p:stkPin}; stkCats[stkMode]=stkCat; stkMode=m; stkRec=stkStore[m].r; stkPin=stkStore[m].p; stkCat=stkCats[m]; stkRst=true; stkModeUI(); stkEmoji(); if(stkGrid.animate) stkGrid.animate([{transform:'translateX('+(m==='g'?28:-28)+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'}); };
+  stkB.querySelector('#cmStkMode').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b) stkSetMode(b.dataset.m); });
   let stkSx=0, stkSy=0, stkSt=0, stkSw=0;
   stkGrid.addEventListener('pointerdown',e=>{ stkSx=e.clientX; stkSy=e.clientY; stkSt=Date.now(); });
   stkGrid.addEventListener('pointerup',e=>{ const dx=e.clientX-stkSx, dy=e.clientY-stkSy; if((stkDrag&&stkDrag.on)||Date.now()-stkDgT<500||Date.now()-stkSt>700||Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5) return; const O=stkOrd(), i=O.indexOf(stkCat)+(dx<0?1:-1); if(i<0||i>=O.length) return; stkSw=Date.now(); stkGo(O[i]); });   // ডানে-বামে swipe করে tab বদল
-  const stkOpen=()=>{ if(stkDt){ clearTimeout(stkDt.tm); stkDt=null; } stkTn={}; stkCat=-1; stkGC.clear(); stkGcur=null; stkGwrap=null; stkB.querySelector('#cmStkQ').value=''; if(window.__stkQp) window.__stkQp(); stkPaint(); stkB.classList.add('show'); };   // প্রতিবার খুললে সব sticker আগের (হলুদ) রঙে
+  const stkOpen=()=>{ if(stkDt){ clearTimeout(stkDt.tm); stkDt=null; } stkTn={}; if(stkMode!=='e'){ stkStore[stkMode]={r:stkRec,p:stkPin}; stkMode='e'; stkRec=stkStore.e.r; stkPin=stkStore.e.p; } stkCat=-1; stkCats.e=-1; stkCats.g=-3; Object.keys(stkScr).forEach(k=>delete stkScr[k]); stkRst=false; stkModeUI(); stkB.querySelector('#cmStkTabs').dataset.g=''; stkGC.clear(); stkGcur=null; stkGwrap=null; stkB.querySelector('#cmStkQ').value=''; if(window.__stkQp) window.__stkQp(); stkPaint(); stkB.classList.add('show'); };   // প্রতিবার খুললে সব sticker আগের (হলুদ) রঙে
   stkB.addEventListener('click',e=>{ if(stkHeld){ stkHeld=0; return; } if(Date.now()-stkSw<350) return;
     if(e.target.closest('#cmStkClr')){ (stkCat===-4?stkPClrB:stkClrB).classList.add('show'); return; }
     if(e.target.closest('.stkpc')){ stkPClrB.classList.add('show'); return; }
