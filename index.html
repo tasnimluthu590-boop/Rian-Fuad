@@ -4744,7 +4744,7 @@ function askDelete(title,cb,yesLabel,slideSel){
   const findR=(list,id,d)=>{ d=d||0; for(const r of (list||[])){ if(String(r.id)===String(id)) return {r,list,d}; const f=findR(r.reps,id,d+1); if(f) return f; } return null; };
   const cmOv=document.createElement('div'); cmOv.className='cmov';
   const cmS=document.createElement('div'); cmS.className='cmsheet';
-  cmS.innerHTML='<div class="hd"></div><div class="cmhead"><span class="material-symbols-outlined" id="cmBack" style="display:none;cursor:pointer">arrow_back</span><span class="ttl" id="cmTtl">Comments</span><span class="cmtyp" id="cmTyp" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span><span class="n">1</span></span><input class="avinp" id="cmInp" type="text" enterkeyhint="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="material-symbols-outlined" id="cmClr" style="display:none" aria-label="Clear text">cancel</span><span class="material-symbols-outlined" id="cmMore" style="cursor:pointer">more_horiz</span><span class="material-symbols-outlined" id="cmClose" style="cursor:pointer">close</span><div class="sortmenu cmsort" id="cmMenu"><div data-m="0" class="on">Latest</div><div data-m="4">Oldest</div><div data-m="1">Most replied</div><div data-m="2">Most liked</div><div data-m="3">Most disliked</div></div></div><div class="cmbody" id="cmBody"></div><div class="cmwv" id="cmWv"><canvas id="cmWvC"></canvas></div><div class="cmfoot"><div class="cmrt" id="cmRt" style="display:none"><span id="cmRtT"></span><span class="material-symbols-outlined" id="cmRtX" style="cursor:pointer">close</span></div><div class="cmrow" id="cmRow"><div class="cminput" id="cmBox"><textarea id="cmIn" rows="1" placeholder="Comment…" autocomplete="off"></textarea><span class="material-symbols-outlined" id="cmClrT" aria-label="Clear text">close</span><span class="material-symbols-outlined" id="cmSend">send</span></div><span class="material-symbols-outlined" id="cmAdd" title="Add files">attach_file</span></div></div><div class="cmfab" id="cmFabH"><span class="material-symbols-outlined">visibility_off</span></div><div class="cmfab" id="cmFabS" title="Save selected" aria-label="Save selected"><span class="material-symbols-outlined">bookmark_add</span></div><div class="cmfab" id="cmFab"><span class="material-symbols-outlined">delete</span></div>';
+  cmS.innerHTML='<div class="hd"></div><div class="cmhead"><span class="material-symbols-outlined" id="cmBack" style="display:none;cursor:pointer">arrow_back</span><span class="ttl" id="cmTtl">Comments</span><span class="cmtyp" id="cmTyp" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span><span class="n">1</span></span><input class="avinp" id="cmInp" type="text" enterkeyhint="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="material-symbols-outlined" id="cmClr" style="display:none" aria-label="Clear text">cancel</span><span class="material-symbols-outlined" id="cmMore" style="cursor:pointer">more_horiz</span><span class="material-symbols-outlined" id="cmClose" style="cursor:pointer">close</span><div class="sortmenu cmsort" id="cmMenu"><div data-m="0" class="on">Latest</div><div data-m="4">Oldest</div><div data-m="1">Most replied</div><div data-m="2">Most liked</div><div data-m="3">Most disliked</div></div></div><div class="cmbody" id="cmBody"></div><div class="cmwv" id="cmWv"><canvas id="cmWvC"></canvas></div><div class="cmfoot"><div class="cmrt" id="cmRt" style="display:none"><span id="cmRtT"></span><span class="material-symbols-outlined" id="cmRtX" style="cursor:pointer">close</span></div><div class="cmrow" id="cmRow"><div class="cminput" id="cmBox"><textarea id="cmIn" rows="1" placeholder="Comment…" autocomplete="off"></textarea><span class="material-symbols-outlined" id="cmClrT" aria-label="Clear text">close</span><span class="material-symbols-outlined" id="cmSend">send</span></div><span class="material-symbols-outlined" id="cmAdd" title="Add files">attach_file</span></div></div><div class="cmfab" id="cmFabH"><span class="material-symbols-outlined">visibility_off</span></div><div class="cmfab" id="cmFabU"><span class="material-symbols-outlined">visibility</span></div><div class="cmfab" id="cmFabS" title="Save selected" aria-label="Save selected"><span class="material-symbols-outlined">bookmark_add</span></div><div class="cmfab" id="cmFabV" title="Unsave selected" aria-label="Unsave selected"><span class="material-symbols-outlined">bookmark_remove</span></div><div class="cmfab" id="cmFab"><span class="material-symbols-outlined">delete</span></div>';
   document.body.append(cmOv,cmS);
   const cmBody=$('cmBody'), cmIn=$('cmIn'), cmBox=$('cmBox'), cmMenu=$('cmMenu'), cmInp=$('cmInp');
   const cmExp=new Set(), cmMainMin=new Set(), cmColl=new Set();   // cmColl = sub reply লুকানো (minimize) করা main reply-র id   // cmExp = expand করা কমেন্ট/রিপ্লাই; cmMainMin = রিপ্লাই স্ক্রিনের উপরের মূল কমেন্ট minimize করা হলে
@@ -10738,7 +10738,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   cmCss2.textContent='#cmInp{margin-left:0}#cmClr{cursor:pointer;color:#aaa}.cmpop button .dl{flex:1}'
     +'.cmbody.flat .cmi::before,.cmbody.flat .cmi::after,.cmbody.flat .tl{display:none}.cmbody.flat .cmi.sub{padding-left:16px}'
     +'.cmbody .thr.on,.cmbody .cmi.on{background:rgba(62,166,255,.2)}.cmsheet.sel .cmfoot{display:none}.cmsheet.sel .cmmore,.cmsheet.sel .cmad{visibility:hidden}'
-    +'.cmfab.mr{background:#3ea6ff;color:#0f0f0f}#cmFabH{right:88px;background:#3a3a3a;transform:translateX(210px)}.cmsheet.selhas #cmFabH{transform:translateX(0)}.cmsheet.mrsel #cmFabH{display:none}#cmFabS{right:88px;background:#3ea6ff;color:#0f0f0f;transform:translateX(210px)}.cmsheet.selhas #cmFabS{transform:translateX(0)}.cmsheet.mrsel #cmFabS,.cmsheet.sssel #cmFabS,.cmsheet:not(.cansv) #cmFabS{display:none}.cmsheet.cansv #cmFabH{right:156px}.cmsheet.nohd #cmFabH{display:none}.cmsheet{overflow-x:clip}.cmfab{position:absolute;right:20px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#e53935;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:5;cursor:pointer;transform:translateX(120px);visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility 0s .25s}.cmsheet.selhas .cmfab{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .25s ease}'
+    +'.cmfab.mr{background:#3ea6ff;color:#0f0f0f}#cmFabH,#cmFabU,#cmFabS,#cmFabV{right:88px;display:none;transform:translateX(260px)}#cmFabH,#cmFabU{background:#3a3a3a}#cmFabS,#cmFabV{background:#3ea6ff;color:#0f0f0f}.cmsheet.selhas #cmFabH,.cmsheet.selhas #cmFabU,.cmsheet.selhas #cmFabS,.cmsheet.selhas #cmFabV{transform:translateX(0)}.cmsheet.shH:not(.mrsel):not(.sssel):not(.nohd) #cmFabH,.cmsheet.shU:not(.mrsel):not(.sssel):not(.nohd) #cmFabU,.cmsheet.shS:not(.mrsel):not(.sssel) #cmFabS,.cmsheet.shV:not(.mrsel):not(.sssel) #cmFabV{display:flex}.cmsheet{overflow-x:clip}.cmfab{position:absolute;right:20px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#e53935;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:5;cursor:pointer;transform:translateX(260px);visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility 0s .25s}.cmsheet.selhas .cmfab{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .25s ease}'
     +'.cmbody mark{background:#ffd54f;color:#000;border-radius:3px;padding:0 1px}.cminput #cmClrT{display:none;cursor:pointer;padding:6px;color:#aaa}.cmrow.foc .cminput.txt #cmClrT{display:block}';
   document.head.appendChild(cmCss2);
   const cmP=document.createElement('div'); cmP.className='popup cmpop';
@@ -10757,10 +10757,11 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const rep=cmMode==='rep';
     if(!cmSelMode){ cmMulti=false; cmShot=false; } { const fb=$('cmFab'); if(fb){ fb.classList.toggle('mr',cmMulti); fb.classList.toggle('ss',cmShot); cmS.classList.toggle('mrsel',cmMulti); cmS.classList.toggle('sssel',cmShot); const ic=fb.querySelector('.material-symbols-outlined'); if(ic) ic.textContent=cmMulti?'reply':cmShot?'screenshot':'delete'; fb.title=cmShot?(rep?(cmSel.has(String(cmOpen))?(cmSel.size>1?'Capture selected comments and replies':'Capture selected comments'):'Capture selected replies'):'Capture selected comments'):cmMulti?'Reply to selected comments':(rep?'Delete selected replies':'Delete selected comments'); fb.setAttribute('aria-label',fb.title); } }
     cmS.classList.toggle('sel',cmSelMode); cmS.classList.toggle('selhas',cmSelMode&&cmSel.size>(cmMulti?1:0)); try{ const x_=curX(), rp_=cmMode==='rep', oc_=(x_&&rp_)?x_.cmts.find(z=>z.id===cmOpen):null; const os_=x_?[...cmSel].map(id=>{ if(rp_){ if(oc_&&String(oc_.id)===String(id)) return oc_; const f_=oc_&&findR(oc_.reps,id); return f_?f_.r:null; } return x_.cmts.find(y=>String(y.id)===String(id))||null; }).filter(o=>o&&!o.del):[];
-      const uh_=!!os_.length&&os_.every(o=>o.hid), us_=!!os_.length&&os_.every(o=>o.sv);
-      cmS.classList.toggle('unhd',uh_); cmS.classList.toggle('unsv',us_); cmS.classList.toggle('cansv',us_||os_.some(o=>!o.hid&&!o.sv));
-      const fh_=$('cmFabH'), fs_=$('cmFabS'); if(fh_){ const i=fh_.querySelector('.material-symbols-outlined'); if(i) i.textContent=uh_?'visibility':'visibility_off'; fh_.title=uh_?(rp_?'Unhide selected replies':'Unhide selected comments'):(rp_?'Hide selected replies':'Hide selected comments'); fh_.setAttribute('aria-label',fh_.title); }
-      if(fs_){ const i=fs_.querySelector('.material-symbols-outlined'); if(i) i.textContent=us_?'bookmark_remove':'bookmark_add'; fs_.title=us_?'Unsave selected':'Save selected'; fs_.setAttribute('aria-label',fs_.title); } }catch(_){ }
+      const anyN_=os_.some(o=>!o.hid), anyH_=os_.some(o=>o.hid), anyS_=os_.some(o=>!o.hid&&!o.sv), anyV_=os_.some(o=>o.sv), nm_=rp_?'replies':'comments';
+      cmS.classList.toggle('shH',anyN_); cmS.classList.toggle('shU',anyH_); cmS.classList.toggle('shS',anyS_); cmS.classList.toggle('shV',anyV_);
+      // বাম থেকে ডানে: Hide, Unhide, Save, Unsave, Delete — যেগুলো দেখা যাচ্ছে সেগুলো পাশাপাশি বসে
+      let r_=88; [['cmFabV','bookmark_remove','Unsave selected',anyV_],['cmFabS','bookmark_add','Save selected',anyS_],['cmFabU','visibility','Unhide selected '+nm_,anyH_],['cmFabH','visibility_off','Hide selected '+nm_,anyN_]].forEach(a_=>{ const el_=$(a_[0]); if(!el_) return; const ic_=el_.querySelector('.material-symbols-outlined'); if(ic_) ic_.textContent=a_[1]; el_.title=a_[2]; el_.setAttribute('aria-label',a_[2]); if(a_[3]){ el_.style.right=r_+'px'; r_+=68; } });
+      }catch(_){ }
     $('cmBack').style.display=(rep||cmSearch||cmSelMode)?'':'none';
     { const x=curX(), n=(x&&x.cmts)?cLive(x):0;   // শুধু comment-এর সংখ্যা (reply বাদ)
       if(cmSelMode) selRoll($('cmTtl'),cmSel.size+' selected');
@@ -11459,30 +11460,40 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     },'Delete',(rep?'#cmBody [data-rid],#cmBody .rpl[data-exp]':'#cmBody .thr')); return; }
   });
   // Select mode: Delete icon-এর বামে Hide selected (Multiple reply-এর select mode-এ আসে না)
-  $('cmFabS').onclick=()=>{
-    const x=curX(); if(!x||!cmSelMode||cmMulti||cmShot||!cmSel.size) return; const rep=cmMode==='rep', oc=rep?x.cmts.find(z=>z.id===cmOpen):null;
+  const fabObjs=()=>{
+    const x=curX(); if(!x||!cmSelMode||cmMulti||cmShot||!cmSel.size) return null; const rep=cmMode==='rep', oc=rep?x.cmts.find(z=>z.id===cmOpen):null;
     const all=[...cmSel].map(id=>{ if(rep){ if(oc&&String(oc.id)===String(id)) return oc; const f=oc&&findR(oc.reps,id); return f?f.r:null; } return x.cmts.find(y=>String(y.id)===String(id))||null; }).filter(o=>o&&!o.del);
-    const uns=all.length&&all.every(o=>o.sv), objs=uns?all:all.filter(o=>!o.hid&&!o.sv);
-    if(!objs.length){ toast(rep?'No replies to save':'No comments to save'); return; }
+    return {rep,oc,all};
+  };
+  const fabEnd=()=>{ cmSelMode=false; cmMulti=false; cmSel.clear(); cmReplyTo=null; if(cmEdit) resetIn(); };
+  // Save / Unsave আলাদা আইকন (mixed selection-এ দুটোই দেখায়)
+  const fabSave=uns=>{
+    const c=fabObjs(); if(!c) return; const rep=c.rep, objs=uns?c.all.filter(o=>o.sv):c.all.filter(o=>!o.hid&&!o.sv);
+    if(!objs.length){ toast(uns?(rep?'No replies to unsave':'No comments to unsave'):(rep?'No replies to save':'No comments to save')); return; }
     cmInp.blur();
     askDelete(uns?(rep?'Unsave selected replies?':'Unsave selected comments?'):(rep?'Save selected replies?':'Save selected comments?'),()=>{
       const now=new Date().toISOString(); objs.forEach(o=>{ if(uns){ delete o.sv; delete o.svAt; } else { o.sv=true; o.svAt=now; } });
-      cmSelMode=false; cmMulti=false; cmSel.clear(); cmReplyTo=null; if(cmEdit) resetIn(); saveC(); if(window.__svRefresh) window.__svRefresh(); if(window.__acCounts) try{ window.__acCounts(); }catch(_){}
+      fabEnd(); saveC(); if(window.__svRefresh) window.__svRefresh(); if(window.__acCounts) try{ window.__acCounts(); }catch(_){}
       drawCm(); toast(uns?(rep?'Replies unsaved':'Comments unsaved'):(rep?'Replies saved':'Comments saved'));
     },uns?'Unsave':'Save');
   };
+  $('cmFabS').onclick=()=>fabSave(false);
+  $('cmFabV').onclick=()=>fabSave(true);
+  // Hide / Unhide আলাদা আইকন (mixed selection-এ দুটোই দেখায়)
+  $('cmFabU').onclick=()=>{
+    const c=fabObjs(); if(!c) return; const rep=c.rep, objs=c.all.filter(o=>o.hid);
+    if(!objs.length){ toast(rep?'Selected replies are not hidden':'Selected comments are not hidden'); return; }
+    cmInp.blur(); askDelete(rep?'Unhide selected replies?':'Unhide selected comments?',()=>{
+      objs.forEach(o=>{ delete o.hid; delete o.hidAt; }); fabEnd(); saveC(); drawCm(); if(!rep) drawPosts(); toast(rep?'Replies unhidden':'Comments unhidden');
+    },'Unhide');
+  };
   $('cmFabH').onclick=()=>{
-    const x=curX(); if(!x||!cmSelMode||cmMulti||cmShot||!cmSel.size) return; const rep=cmMode==='rep', oc=rep?x.cmts.find(z=>z.id===cmOpen):null;
-    const all=[...cmSel].map(id=>{ if(rep){ if(oc&&String(oc.id)===String(id)) return oc; const f=oc&&findR(oc.reps,id); return f?f.r:null; } return x.cmts.find(y=>String(y.id)===String(id))||null; }).filter(o=>o&&!o.del);
-    if(all.length&&all.every(o=>o.hid)){ cmInp.blur(); askDelete(rep?'Unhide selected replies?':'Unhide selected comments?',()=>{
-      all.forEach(o=>{ delete o.hid; delete o.hidAt; }); cmSelMode=false; cmMulti=false; cmSel.clear(); cmReplyTo=null; if(cmEdit) resetIn(); saveC(); drawCm(); if(!rep) drawPosts(); toast(rep?'Replies unhidden':'Comments unhidden');
-    },'Unhide'); return; }
-    const objs=[...cmSel].map(id=>{ if(rep){ const f=oc&&findR(oc.reps,id); return f?f.r:null; } return x.cmts.find(y=>String(y.id)===String(id))||null; }).filter(o=>o&&!o.del&&!o.hid);
+    const c=fabObjs(); if(!c) return; const rep=c.rep, objs=c.all.filter(o=>!o.hid&&!(rep&&o===c.oc));
     if(!objs.length){ toast(rep?'Selected replies are already hidden':'Selected comments are already hidden'); return; }
-    askDelete(rep?'Hide selected replies?':'Hide selected comments?',()=>{
+    cmInp.blur(); askDelete(rep?'Hide selected replies?':'Hide selected comments?',()=>{
       const y=curX(); if(!y) return; const now=new Date().toISOString();
       objs.forEach(o=>{ o.hid=true; o.hidAt=now; (o.hidH=o.hidH||[]).push(now); if(!rep&&PINS.has(pinT(),o.id)) PINS.toggle(pinT(),o.id); });
-      cmSelMode=false; cmMulti=false; cmSel.clear(); cmReplyTo=null; if(cmEdit) resetIn(); saveC(); drawCm(); if(!rep) drawPosts(); toast(rep?'Replies hidden':'Comments hidden');
+      fabEnd(); saveC(); drawCm(); if(!rep) drawPosts(); toast(rep?'Replies hidden':'Comments hidden');
     },'Hide');
   };
   // ---- Word effects: Settings > Word effects (Colour Tags-এর পরে)। শব্দ/বাক্য + emoji; ওই শব্দ লিখে comment / reply পাঠালে নিচ থেকে emoji উড়ে ওঠে ----
