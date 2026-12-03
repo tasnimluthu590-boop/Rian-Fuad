@@ -2995,7 +2995,7 @@ window.__cmEntry=function(els){
 };
 function askDelete(title,cb,yesLabel,slideSel,sub){
   const b=document.getElementById('delBack'); document.getElementById('delT').textContent=title;
-  { let sd=document.getElementById('delSub'); if(!sd&&sub){ sd=document.createElement('p'); sd.id='delSub'; sd.style.cssText='margin:-4px 0 18px;color:#aaa;font-size:14px;line-height:1.4'; document.getElementById('delT').after(sd); } if(sd){ sd.textContent=sub||''; sd.style.display=sub?'':'none'; } } document.getElementById('delYes').textContent=yesLabel||'Delete';
+  { let sd=document.getElementById('delSub'); if(!sd&&sub){ sd=document.createElement('p'); sd.id='delSub'; sd.style.cssText='margin:12px 0 18px;color:#aaa;font-size:14px;line-height:1.4'; document.getElementById('delT').after(sd); } if(sd){ sd.textContent=sub||''; sd.style.display=sub?'':'none'; } } document.getElementById('delYes').textContent=yesLabel||'Delete';
   const close=()=>b.classList.remove('show');
   document.getElementById('delNo').onclick=close;
   document.getElementById('delYes').onclick=()=>{ close(); window.slideDo(slideSel||[],()=>{ cb(); if(window.searchRedraw) window.searchRedraw(); }); };
@@ -8715,7 +8715,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     let gEd=null, gImg='', gSel=new Set(), gInit={n:'',img:'',s:''};
     const gCur=()=>({n:gT.value.trim(),img:gImg,s:items.filter(i=>gSel.has(i.id)).map(i=>i.id).join(',')});
     const gSame=(a,b)=>a.n===b.n&&a.img===b.img&&a.s===b.s;
-    const gPaint=()=>{ gCv.style.backgroundImage=gImg?'url("'+gImg+'")':''; gCv.classList.toggle('has',!!gImg); gS.disabled=gSame(gCur(),gInit)||!gT.value.trim()||!gSel.size; };
+    const gPaint=()=>{ gCv.style.backgroundImage=gImg?'url("'+gImg+'")':''; gCv.classList.toggle('has',!!gImg); gS.disabled=gSame(gCur(),gInit)||!gT.value.trim()||(!gSel.size&&(!gEd||!!gInit.s)); };   // New: item ছাড়া Add নয়; Edit: সব item unselect করলে Save নয় (আগে থেকেই খালি collection-এ নাম / cover বদলালে Save চলে)
     const gDraw=()=>{ gL.innerHTML=items.length?items.map(it=>'<div class="cgr'+(gSel.has(it.id)?' on':'')+'" data-id="'+q(it.id)+'" role="checkbox" aria-checked="'+gSel.has(it.id)+'">'+thumb(it)+'<span class="ctn">'+q(it.n)+'</span><span class="cgk"><span class="material-symbols-outlined">check</span></span></div>').join(''):'<div class="cte">No items yet</div>'; };
     const openCForm=c=>{ gEd=c||null; gImg=c?c.img:''; gSel=new Set(c?c.items.filter(id=>items.some(x=>x.id===id)):[]); gT.value=c?c.n:''; gInit=gCur(); cgb.querySelector('#cmCatGT').textContent=c?'Edit collection':'New collection'; gS.textContent=c?'Save':'Add'; gDraw(); gPaint(); cgb.classList.add('show'); gScr.scrollTop=0; requestAnimationFrame(()=>grow(gT)); };
     const closeCForm=()=>{ cgb.classList.remove('show'); try{ gT.blur(); }catch(_){} };
@@ -10071,7 +10071,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const tDl=document.createElement('div'), tDr=document.createElement('div'); tDl.className='tdim l'; tDr.className='tdim r'; tBar.insertBefore(tDl,tSel); tBar.insertBefore(tDr,tSel);
   const tSlop=document.createElement('div'); tSlop.className='tslop'; tBar.insertBefore(tSlop,tBar.firstChild);   // Hit slop: playhead সরাসরি না ধরেও strip-এর উপর-নিচের এই অদৃশ্য জায়গায় টাচ করে playhead নড়ানো যায়
   const tPaint=()=>{ if(!tc) return; const p=100/tc.dur; tSel.style.left=(tc.s*p)+'%'; tSel.style.width=((tc.e-tc.s)*p)+'%'; tDl.style.width=(tc.s*p)+'%'; tDr.style.width=((tc.dur-tc.e)*p)+'%';
-    if(document.activeElement!==tS) tS.textContent=tFmt(tc.s); if(document.activeElement!==tE) tE.textContent=tFmt(tc.e); const len=tc.e-tc.s; if(tc.audio){ tL.style.color=''; tL.innerHTML='Length <b class="'+(len>MAXSEC+.05?'bad':'')+'">'+tFmt(len)+'</b>'; } else { tL.style.color='#fff'; tL.textContent=tFmt(Math.max(0,Math.min(tc.dur,tV.currentTime||0)))+' / '+tFmt(tc.dur); }   // Trim Video: Running Time / Total Time (সাদা); Trim Audio: Length tOk.disabled=tc.busy||len<Math.min(tMin,tc.dur)-.01||len>MAXSEC+.05||(tc.edit&&!tDirty());
+    if(document.activeElement!==tS) tS.textContent=tFmt(tc.s); if(document.activeElement!==tE) tE.textContent=tFmt(tc.e); const len=tc.e-tc.s; if(tc.audio){ tL.style.color=''; tL.innerHTML='Length <b class="'+(len>MAXSEC+.05?'bad':'')+'">'+tFmt(len)+'</b>'; } else { tL.style.color='#fff'; tL.textContent=tFmt(Math.max(0,Math.min(tc.dur,tV.currentTime||0)))+' / '+tFmt(tc.dur); }   tOk.disabled=tc.busy||len<Math.min(tMin,tc.dur)-.01||len>MAXSEC+.05||(tc.edit&&!tDirty());   // Trim Video: Running Time / Total Time (সাদা); Trim Audio: Length
     const ct=tV.currentTime; if(ct>=tc.s-.05&&ct<=tc.e+.05){ tPh.style.display='block'; tPh.style.left=(ct*p)+'%'; } else tPh.style.display='none'; };
   const tSetPlay=on=>{ tPl.classList.toggle('hid',on); tPl.querySelector('span').textContent=on?'pause':'play_arrow'; };
   const tPlayRange=()=>{ if(!tc) return; if(tV.currentTime<tc.s-.05||tV.currentTime>=tc.e-.05) tV.currentTime=tc.s; const r=tV.play(); if(r&&r.catch) r.catch(()=>{}); };
@@ -13860,9 +13860,11 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const sqOff=()=>{ if(sqEl){ sqEl.classList.remove('attsq'); sqEl=null; } atPg.querySelectorAll('.atl.attsq').forEach(z=>z.classList.remove('attsq')); };
     const sqOn=el=>{ sqOff(); if(!el||!el.isConnected) return; sqEl=el; void el.offsetWidth; el.classList.add('attsq'); };
     new MutationObserver(()=>{ if(!atMn.classList.contains('show')) sqOff(); }).observe(atMn,{attributes:true,attributeFilter:['class']});
-    const pickA=el=>{ const t=(el&&el.closest)?el.closest(SEL):null; if(!t) return null; if(t.closest('#mcList .mci.sch')&&t.matches('.cmtimer')) return null; const a=attOf(t); if(a&&a.k==='event'&&t.closest('#ehList .ehi:not([data-cur="1"])')) return null; if(a&&a.k==='catalog') return (t.closest('#cmBody')&&!t.closest('.mci.sch'))?a:null;   // Catalog: শুধু Comments window-এ Copy link / Share link
+    // Catalog hold menu: Comments, Tagged comments / replies, this channel, this post, My comments, Saved comments, Edit history-র current version (Hidden / Scheduled / পুরোনো version বাদে)
+    const catOk=t=>!!(t.closest('#cmBody')||t.closest('#ehList .ehi[data-cur="1"]')||(t.closest('#mcList')&&!t.closest('.mci.sch,.mci.mchid,.mci[data-hid="1"],#mcPage[data-hi="2"],#mcPage[data-hi="3"]')));
+    const pickA=el=>{ const t=(el&&el.closest)?el.closest(SEL):null; if(!t) return null; if(t.closest('#mcList .mci.sch')&&t.matches('.cmtimer')) return null; const a=attOf(t); if(a&&a.k==='event'&&t.closest('#ehList .ehi:not([data-cur="1"])')) return null; if(a&&a.k==='catalog') return catOk(t)?a:null;   // Catalog: শুধু Comments window-এ Copy link / Share link
       return (a&&a.src&&(OKK.test(a.k)||window.__attLiveOn(a)||(window.__attTimerOn&&window.__attTimerOn(a))||(window.__attSwOn&&window.__attSwOn(a))))?a:null; };
-    const pickN=el=>{ const t=(el&&el.closest)?el.closest(SEL):null; if(!t) return null; const a=attOf(t); if(a&&a.k==='catalog'&&t.closest('#cmBody')&&!t.closest('.mci.sch')) return null; return (a&&(NM.test(a.k)||((a.k==='event'||a.k==='catalog'||a.k==='card'||a.k==='exam')&&t.closest('#ehList .ehi:not([data-cur="1"])'))))?a:null; };   // Sticker / Poll / Quiz / Table / Form: hold -> squish only (no menu, no hold dialog)
+    const pickN=el=>{ const t=(el&&el.closest)?el.closest(SEL):null; if(!t) return null; const a=attOf(t); if(a&&a.k==='catalog'&&catOk(t)) return null; return (a&&(NM.test(a.k)||((a.k==='event'||a.k==='catalog'||a.k==='card'||a.k==='exam')&&t.closest('#ehList .ehi:not([data-cur="1"])'))))?a:null; };   // Sticker / Poll / Quiz / Table / Form: hold -> squish only (no menu, no hold dialog)
     window.__attHoldable=el=>!!(pickA(el)||pickN(el));
     const seFind=key=>{ try{ const w=l=>{ for(const r of (l||[])){ if(r.att&&r.att.k==='event'&&String(r.att.src)===key) return r; const q=w(r.reps); if(q) return q; } return null; };
       for(const x of posts){ for(const c of (x.cmts||[])){ if(c.att&&c.att.k==='event'&&String(c.att.src)===key) return {p:x.id,c:c.id,r:false,id:c.id}; const r=w(c.reps); if(r) return {p:x.id,c:c.id,r:true,id:r.id}; } } }catch(e){} return null; };
@@ -17932,15 +17934,17 @@ body:has(#cmExBack.show) #cwBack{z-index:140}body:has(#cmExBack.show) #cropWin.c
   const setLs=()=>{ const o=LSD.find(z=>z[0]===ls)||LSD[0]; LB.value=o[0]; LB.querySelector('b').textContent=o[1]+'  '+o[2]; };
   const state=()=>JSON.stringify([N.value.trim(),D.value.trim(),SJ.value.trim(),vals(),dv,ds,ls]);
   const rows=()=>[...R.children].filter(r=>!r._rm);
-  const vals=()=>rows().map(r=>{ const t=r.querySelectorAll('textarea'); const o={q:t[0].value.trim(),a:[1,2,3,4].map(i=>t[i].value.trim())}; if(r._img) o.img=r._img; return o; });
+  const vals=()=>rows().map(r=>{ const t=r.querySelectorAll('textarea'); const o={q:t[0].value.trim(),a:[1,2,3,4].map(i=>t[i].value.trim()),k:[...r.querySelectorAll('.exaw')].map((w,j)=>w.classList.contains('ok')?j:-1).filter(j=>j>=0)}; if(r._img) o.img=r._img; return o; });
   const grow=t=>{ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; };
   function paint(){ const v=vals();
     rows().forEach((r,i)=>{ const t=r.querySelectorAll('textarea'); t[0].placeholder='Question '+(i+1); for(let k=1;k<=4;k++) t[k].placeholder='Answer '+k; });
     add.disabled=v.length>=MAX;
-    ok.disabled=!N.value.trim()||!SJ.value.trim()||!v.every(c=>c.q&&c.a.every(Boolean))||(!!before&&state()===before); }
+    ok.disabled=!N.value.trim()||!SJ.value.trim()||!v.every(c=>c.q&&c.a.every(Boolean)&&c.k.length)||(!!before&&state()===before); }
   function look(r){ const i=r.querySelector('.fcimg'); i.hidden=!r._img; if(r._img) i.src=r._img; else i.removeAttribute('src'); }
-  function row(c){ const r=document.createElement('div'); r.className='fcrow'; r.innerHTML='<div class="fcbox"><img class="fcimg" alt="" draggable="false" hidden><textarea rows="1" maxlength="300"></textarea><textarea rows="1" maxlength="200"></textarea><textarea rows="1" maxlength="200"></textarea><textarea rows="1" maxlength="200"></textarea><textarea rows="1" maxlength="200"></textarea></div><span class="material-symbols-outlined fcmore" role="button" aria-label="More options">more_horiz</span>';
-    const t=r.querySelectorAll('textarea'); t[0].value=(c&&c.q)||''; for(let k=1;k<=4;k++) t[k].value=(c&&c.a&&c.a[k-1])||''; r._img=(c&&c.img)||''; look(r); R.appendChild(r); return r; }
+  function row(c){ const r=document.createElement('div'); r.className='fcrow'; r.innerHTML='<div class="fcbox"><img class="fcimg" alt="" draggable="false" hidden><textarea rows="1" maxlength="300"></textarea>'+[0,1,2,3].map(()=>'<div class="exaw"><span class="material-symbols-outlined exok" role="checkbox" aria-checked="false" aria-label="Correct answer">check_box_outline_blank</span><textarea rows="1" maxlength="200"></textarea></div>').join('')+'</div><span class="material-symbols-outlined fcmore" role="button" aria-label="More options">more_horiz</span>';
+    const t=r.querySelectorAll('textarea'); t[0].value=(c&&c.q)||''; for(let k=1;k<=4;k++) t[k].value=(c&&c.a&&c.a[k-1])||''; const kk=(c&&Array.isArray(c.k))?c.k:[]; r.querySelectorAll('.exaw').forEach((w,j)=>exSet(w,kk.indexOf(j)>=0)); r._img=(c&&c.img)||''; look(r); R.appendChild(r); return r; }
+  // প্রত্যেক Answer-এর আগে সঠিক উত্তরের Checkbox (Quiz window-এর মতো)
+  function exSet(w,on){ w.classList.toggle('ok',on); const k=w.querySelector('.exok'); k.textContent=on?'check_box':'check_box_outline_blank'; k.setAttribute('aria-checked',on); }
   const durLabel=()=>{ if(dv==='custom'){ const a=[]; if(dc.h) a.push(dc.h+'h'); if(dc.m) a.push(dc.m+'m'); if(dc.s) a.push(dc.s+'s'); return a.join(' ')||'Custom'; } const o=DUR.find(z=>z[0]===dv); return o?o[1]:'15 minutes'; };
   const setDur=()=>{ P.value=dv; P.querySelector('b').textContent=durLabel(); };
   window.__exOpen=function(att){ const old=att&&att.qs; R.innerHTML=''; (old||[null,null]).forEach(row); N.value=(att&&att.exn)||''; D.value=(att&&att.exd)||''; SJ.value=(att&&att.exj)||'';
@@ -17967,6 +17971,9 @@ body:has(#cmExBack.show) #cwBack{z-index:140}body:has(#cmExBack.show) #cropWin.c
   add.onclick=()=>{ if(rows().length>=MAX) return; const r=row(); r.style.transition='none'; r.style.transform='translateX(110%)'; r.style.opacity='0'; void r.offsetWidth; r.style.transition=''; r.style.transform=''; r.style.opacity=''; paint(); S.scrollTop=S.scrollHeight; try{ r.querySelector('textarea').focus({preventScroll:true}); }catch(_){} };
   // মুছলে বাম পাশ দিয়ে চলে যায়
   const remove=r=>{ if(r._rm||rows().length<=2) return; r._rm=true; r.style.pointerEvents='none'; r.style.transform='translateX(-110%)'; r.style.opacity='0'; paint(); setTimeout(()=>r.remove(),260); };
+  R.addEventListener('click',e=>{ const ck=e.target.closest('.exok'); if(!ck) return; const w=ck.closest('.exaw'), r=ck.closest('.fcrow'); if(!w||!r||r._rm) return; e.stopPropagation(); const on=!w.classList.contains('ok');
+    if(on&&r.querySelectorAll('.exaw.ok').length>=3){ if(typeof toast==='function') toast('At least one answer must stay incorrect'); return; } exSet(w,on); paint(); });
+  { const st=document.createElement('style'); st.textContent='#cmExBack .exaw{display:flex;align-items:stretch;border-top:1px solid #3f3f3f}#cmExBack .exaw textarea{flex:1;min-width:0;padding-left:10px}#cmExBack .exok{flex:none;width:24px;overflow:hidden;font-size:24px;padding:0 0 0 12px;color:#aaa;cursor:pointer;display:flex;align-items:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#cmExBack .exaw.ok .exok{color:#3fb950}body:has(#cmExBack.show) .toast,body:has(#cmExView.show) .toast{z-index:2100!important}body:has(#cmExView.show) #delBack.show{z-index:2000!important}'; document.head.appendChild(st); }
   // ৩ ডট মেনু: Add (Change) image / Remove image / Delete  (Color / Remove color নেই)
   const M=el('<div id="cmExMenu" role="menu"></div>'); B.appendChild(M);
   const file=el('<input type="file" id="cmExFile" accept="image/*" hidden>'); let target=null;
@@ -18036,7 +18043,9 @@ body:has(#cmExBack.show) #cwBack{z-index:140}body:has(#cmExBack.show) #cropWin.c
     const k=LSD.some(z=>z[0]===a.exl)?a.exl:'N';
     vq('#cmExVBody').innerHTML=(a.qs||[]).map((c,i)=>'<div class="exq"><div class="exqt"><span class="exqm">'+escH(mark(k,i+1))+'</span><span>'+escH(c.q)+'</span></div>'+(c.img?'<img class="exqi" alt="" draggable="false" src="'+escH(c.img)+'">':'')+(c.a||[]).map((t,j)=>'<div class="exa" data-q="'+i+'" data-a="'+j+'" role="checkbox" aria-checked="false"><span class="exck"></span><span>'+escH(t)+'</span></div>').join('')+'</div>').join('<div class="exdv"></div>');
     vAns(); vPaint(); VW.classList.add('show'); vq('#cmExVBody').scrollTop=0; }
-  const vClose=()=>VW.classList.remove('show');
+  const vClose0=()=>VW.classList.remove('show');
+  // Exam চালু থাকা অবস্থায় back: Stop this Exam? dialog
+  const vClose=()=>{ if(cur&&exState().k==='run'){ askDelete('Stop this Exam?',()=>{ const o=jr(ST_K); if(o[cur.id]){ o[cur.id].x=Date.now(); jw(ST_K,o); } vPaint(); vClose0(); if(typeof toast==='function') toast('Exam stopped'); },'Stop'); return; } vClose0(); };
   vq('#cmExVBack').onclick=vClose;
   vq('#cmExVAct').onclick=()=>{ if(!cur) return; const s=exState(), o=jr(ST_K);
     if(s.k==='idle'){ o[cur.id]={s:Date.now(),x:0}; jw(ST_K,o); const an=jr(AN_K); delete an[cur.id]; jw(AN_K,an); vAns(); vPaint(); if(typeof toast==='function') toast('Exam started'); }
@@ -18045,7 +18054,7 @@ body:has(#cmExBack.show) #cwBack{z-index:140}body:has(#cmExBack.show) #cropWin.c
     if(s.k!=='run'){ if(typeof toast==='function') toast(s.k==='idle'?'Start the exam to answer':'This exam is over'); return; }
     const qi=+x.dataset.q, ai=+x.dataset.a, an=jr(AN_K), m=an[cur.id]||(an[cur.id]={}); if(m[qi]===ai) delete m[qi]; else m[qi]=ai; jw(AN_K,an); vAns(); });
   setInterval(()=>{ if(VW.classList.contains('show')) vPaint(); },1000);
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&VW.classList.contains('show')){ e.stopPropagation(); vClose(); } },true);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&VW.classList.contains('show')){ e.stopPropagation(); if(document.querySelector('#delBack.show')){ document.getElementById('delNo').click(); return; } vClose(); } },true);
   document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.cmex[data-exid]'); if(!c||(window.__attHeldNow&&window.__attHeldNow())) return; const a=(window.__exReg||{})[c.dataset.exid]; if(!a||!(a.qs||[]).length) return; e.preventDefault(); e.stopPropagation(); vOpen(a); },true);
 })();
 </script>
