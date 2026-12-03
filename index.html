@@ -498,6 +498,15 @@ html.zlock,html.zlock body{overflow:hidden!important;overscroll-behavior:none;to
 .cvlb .cvimg{width:min(94vw,900px);aspect-ratio:3.6/1;border-radius:14px;background:#1c1c1c center/cover no-repeat;cursor:default;animation:lbIn .2s ease-out}
 .cvlb.closing .cvimg{animation:lbOut .2s ease-in forwards}
 @media (prefers-reduced-motion:reduce){.cvlb.show,.cvlb.closing,.cvlb .cvimg,.cvlb.closing .cvimg{animation:none}}
+.cvlb.cvcat .cvimg{display:none}
+.cvlb .cvcar{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+.cvlb .cvcar::-webkit-scrollbar{display:none}
+.cvlb .cvsl{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:60px 8px 52px;box-sizing:border-box}
+.cvlb .cvsl img{max-width:100%;max-height:100%;object-fit:contain;cursor:default;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.cvlb .cvdots{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:2px;pointer-events:none}
+.cvlb .cvdot{width:20px;height:20px;padding:6px;box-sizing:border-box;border-radius:50%;background:#6b6b6b;background-clip:content-box}
+.cvlb .cvdot.on{background:#fff;background-clip:content-box}
+html.zlock:has(.cvlb.cvcat.show),html.zlock:has(.cvlb.cvcat.show) body{touch-action:pan-x}
 </style>
 <style>#poTitle::placeholder{color:#aaa;opacity:1}.sinw{position:relative;flex:1;min-width:0;display:flex;border-radius:24px;overflow:hidden}.sinw input{flex:1;min-width:0;padding-right:48px!important}#sInput::-webkit-search-cancel-button,#sInput::-webkit-search-decoration{-webkit-appearance:none;display:none}.sclr{position:absolute;right:8px;top:50%;padding:4px;color:#fff;cursor:pointer;transform:translate(160%,-50%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .2s ease}.sinw.has .sclr{transform:translate(0,-50%);opacity:1;pointer-events:auto}.rthumb.priv{opacity:.45}.rres .ri .rx{margin-top:4px;line-height:1}.rres .ri .rx .material-symbols-outlined{font-size:15px;color:var(--sub)}i.lv{background:#e53935!important;color:#fff!important;font-weight:700;letter-spacing:.5px}</style>
 <script>(function(){ try{ if(location.hash==='#reset'&&!sessionStorage.getItem('__resetDone')){ localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('__resetDone','1'); } }catch(e){} })();
@@ -6800,7 +6809,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       }
       // ---- Catalog item viewer (tap on a Catalog attachment): Event viewer-এর shell, cover add item window-এর মতো 16:9 ----
       { const cs2=document.createElement('style'); cs2.textContent='#evDt .catsc{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}#evDt .catsc::-webkit-scrollbar{display:none}#evDt .catsc img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}#evDt .catdots{display:flex;justify-content:center;gap:2px;margin:4px 18px 0}#evDt .catdot{width:20px;height:20px;padding:6px;box-sizing:border-box;border:0;border-radius:50%;background:#6b6b6b;background-clip:content-box;cursor:pointer;-webkit-tap-highlight-color:transparent}#evDt .catdot.on{background:#fff;background-clip:content-box}#evDt .evcv.catcv{width:auto;margin:18px 18px 0;border-radius:12px}#evDt .evcv.catcv .material-symbols-outlined.catph{font-size:84px;color:#6f6f6f;font-variation-settings:\'FILL\' 1,\'wght\' 300}'; document.head.appendChild(cs2); }
-      { const cs3=document.createElement('style'); cs3.textContent='#evDt .evcv.catcv{max-height:62vh;transition:aspect-ratio .2s}#evDt .catsc img{object-fit:contain;background:#000}#evDt .evcv.catcv .catvs{background-size:contain}#evDt .catvs video{object-fit:contain}'; document.head.appendChild(cs3); }
+      { const cs3=document.createElement('style'); cs3.textContent='#evDt .evcv.catcv{width:calc(100% - 36px);margin:18px auto 0;max-height:62vh;transition:aspect-ratio .2s}#evDt .catsc img,#evDt .catvs video{object-position:center}#evDt .catvs{background-position:center}#evDt .catsc img{object-fit:contain;background:#000}#evDt .evcv.catcv .catvs{background-size:contain}#evDt .catvs video{object-fit:contain}'; document.head.appendChild(cs3); }
       window.__catDetail=e=>{ if(!e) return; const box=bk.firstChild;
         const rw=(ic,lb,v)=>v?'<div class="evrw"><span class="material-symbols-outlined">'+ic+'</span><div><small>'+lb+'</small><span class="v" style="white-space:pre-wrap">'+eh(v)+'</span></div></div>':'';
         box.setAttribute('aria-label','Item details');
@@ -8578,10 +8587,10 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     { const sm=document.createElement('style'); sm.textContent='#cmCatFBack .cfcm{display:none}#cmCatFBack .cfcv.has .cfcm{display:flex}'
       +'#cmCatFMn{position:fixed;z-index:130;min-width:180px;background:#212121;border-radius:14px;padding:6px 0;box-shadow:0 4px 24px rgba(0,0,0,.5);display:none}#cmCatFMn.show{display:block}#cmCatFMn button{display:flex;align-items:center;gap:18px;width:100%;padding:13px 18px;background:none;border:0;color:#fff;font-size:16px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}#cmCatFMn button:active{background:#333}#cmCatFMn button.dis{opacity:.4}'
       +'#cmCatRoBack{z-index:120}#cmCatRoBack .dlg{max-width:360px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;padding:20px 12px 12px}#cmCatRoBack h2{margin:0 0 0 6px;font-size:20px;font-weight:500;color:#fff}'
-      +'#cmCatRoGrid{flex:1;min-height:0;margin-top:12px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:4px;padding:6px;align-content:start}#cmCatRoGrid::-webkit-scrollbar{display:none}'
+      +'#cmCatRoGrid{flex:1;min-height:0;margin-top:12px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:4px;padding:6px 16px;align-content:start}#cmCatRoGrid::-webkit-scrollbar{display:none}'
       +'#cmCatRoGrid .rot{position:relative;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#272727 center/cover no-repeat;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}#cmCatRoGrid .rot.drag{z-index:6;box-shadow:0 8px 26px rgba(0,0,0,.7);transition:none}'
       +'#cmCatRoGrid .rob{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.72);padding:1px 5px;border-radius:4px;pointer-events:none}'
-      +'#cmCatRoBack .rof{display:flex;align-items:center;gap:12px;margin-top:10px}#cmCatRoBack .rof .sp{flex:1}#cmCatRoBack .rof button{background:none;border:0;color:#fff;font-size:16px;padding:10px 14px;cursor:pointer;border-radius:20px}#cmCatRoBack .rof #cmCatRoD{color:#3ea6ff;font-weight:500}';
+      +'#cmCatRoBack .rof{display:flex;align-items:center;gap:12px;margin-top:10px}#cmCatRoBack .rof .sp{flex:1}#cmCatRoBack .rof button{background:none;border:0;color:#fff;font-size:16px;padding:10px 14px;cursor:pointer;border-radius:20px}#cmCatRoBack .rof #cmCatRoD{color:#3ea6ff;font-weight:500}#cmCatRoBack .rof button:disabled{opacity:.4;pointer-events:none}';
       document.head.appendChild(sm); }
     const mn=document.createElement('div'); mn.id='cmCatFMn'; mn.innerHTML='<button type="button" data-k="c"><span class="material-symbols-outlined">swap_horiz</span>Change</button><button type="button" data-k="a"><span class="material-symbols-outlined">add</span>Add</button><button type="button" data-k="r"><span class="material-symbols-outlined">reorder</span>Reorder</button>'; document.body.appendChild(mn);
     const mnHide=()=>mn.classList.remove('show'); window.__catMnHide=mnHide;
@@ -8596,7 +8605,8 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     ro.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h2>Reorder</h2><div id="cmCatRoGrid"></div><div class="rof"><span class="sp"></span><button type="button" id="cmCatRoC">Cancel</button><button type="button" id="cmCatRoD">Done</button></div></div>'; document.body.appendChild(ro);
     const roG=ro.querySelector('#cmCatRoGrid'); let roD=null, roHold=0, roPend=null;
     const roTiles=()=>[...roG.children];
-    const roOpen=()=>{ roG.innerHTML=''; fMed.forEach((m,i)=>{ const d=document.createElement('div'); d.className='rot'; d.dataset.i=i; const p=mPost(m); if(p) d.style.backgroundImage='url("'+p+'")'; if(m.t==='v') d.innerHTML='<i class="rob">'+fmtD(m.dur)+'</i>'; roG.appendChild(d); }); ro.classList.add('show'); roG.scrollTop=0; };
+    const roDone=ro.querySelector('#cmCatRoD'), roPaint=()=>{ roDone.disabled=!roTiles().some((c,j)=>+c.dataset.i!==j); };   // क्रम না বদলালে Done disabled
+    const roOpen=()=>{ roG.innerHTML=''; fMed.forEach((m,i)=>{ const d=document.createElement('div'); d.className='rot'; d.dataset.i=i; const p=mPost(m); if(p) d.style.backgroundImage='url("'+p+'")'; if(m.t==='v') d.innerHTML='<i class="rob">'+fmtD(m.dur)+'</i>'; roG.appendChild(d); }); ro.classList.add('show'); roG.scrollTop=0; roPaint(); };
     const roShut=()=>{ clearTimeout(roHold); roHold=0; roPend=null; if(roD){ cancelAnimationFrame(roD.raf); roD=null; } ro.classList.remove('show'); }; window.__catRoShut=roShut;
     const roFlip=(fn,skip)=>{ const ts=roTiles(), b=new Map(ts.map(c=>[c,c.getBoundingClientRect()])); fn();
       ts.forEach(c=>{ if(c===skip) return; const r=c.getBoundingClientRect(), o=b.get(c), dx=o.left-r.left, dy=o.top-r.top; if(!dx&&!dy) return;
@@ -8606,7 +8616,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       d.cx=L+r.width/2; d.cy=T+r.height/2; c.style.transform='translate('+(L-r.left)+'px,'+(T-r.top)+'px) scale(1.04)'; };
     const roMove=()=>{ const d=roD; if(!d) return; roPlace(); if(Date.now()-d.lk<240) return; const cs=roTiles(), c=d.c; let tg=null;
       for(const o of cs){ if(o===c) continue; const r=o.getBoundingClientRect(), mx=r.width*.2, my=r.height*.2; if(d.cx>=r.left+mx&&d.cx<=r.right-mx&&d.cy>=r.top+my&&d.cy<=r.bottom-my){ tg=o; break; } }
-      if(!tg) return; d.lk=Date.now(); roFlip(()=>{ if(cs.indexOf(tg)>cs.indexOf(c)) tg.after(c); else tg.before(c); },c); roPlace(); };
+      if(!tg) return; d.lk=Date.now(); roFlip(()=>{ if(cs.indexOf(tg)>cs.indexOf(c)) tg.after(c); else tg.before(c); },c); roPlace(); roPaint(); };
     const roTick=()=>{ const d=roD; if(!d) return; const g=roG.getBoundingClientRect(); let v=0;
       if(d.py<g.top+50) v=-Math.ceil((g.top+50-d.py)/6); else if(d.py>g.bottom-50) v=Math.ceil((d.py-(g.bottom-50))/6);
       v=Math.max(-14,Math.min(14,v)); if(v&&roG.scrollHeight>roG.clientHeight){ const b=roG.scrollTop; roG.scrollTop+=v; if(roG.scrollTop!==b) roMove(); }
@@ -8623,7 +8633,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     roG.addEventListener('touchmove',e=>{ if(roD) e.preventDefault(); },{passive:false});
     roG.addEventListener('contextmenu',e=>e.preventDefault());
     ro.querySelector('#cmCatRoC').onclick=roShut; ro.addEventListener('click',e=>{ if(e.target===ro) roShut(); });
-    ro.querySelector('#cmCatRoD').onclick=()=>{ roEnd(); const ord=roTiles().map(c=>+c.dataset.i); if(ord.some((v,j)=>v!==j)){ fMed=ord.map(i=>fMed[i]); fRender(0); fPaint(); } roShut(); };
+    ro.querySelector('#cmCatRoD').onclick=()=>{ if(roDone.disabled) return; roEnd(); const ord=roTiles().map(c=>+c.dataset.i); if(ord.some((v,j)=>v!==j)){ fMed=ord.map(i=>fMed[i]); fRender(0); fPaint(); } roShut(); };
     fR.onclick=()=>{ if(fR.disabled) return; fillForm(fInit); };
     fb.querySelector('#cmCatFC').onclick=closeForm;
     fb.addEventListener('click',e=>{ if(e.target===fb&&same(cur(),fInit)) closeForm(); });
@@ -12147,7 +12157,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const gOf=v=>{ const s=(v&&v.name)||''; return FEM.test(s)?'female':MALE.test(s)?'male':''; };
     // ডিভাইসে বেছে নেওয়া gender-এর ভয়েস থাকলে সেটা; না থাকলে আগের মতো ভাষার ভয়েস (Male হলে pitch কমিয়ে)
     function pickVoice(pool){ const gp=pool.filter(v=>gOf(v)===CFG.voice); SK.gm=gp.length>0; const pr=a=>a.find(v=>/google/i.test(v.name))||a[0]; return gp.length?pr(gp):pr(pool); }
-    const pitchFor=pick=>{ let p=CFG.pitch; if(!SK.gm){ if(CFG.voice==='male') p*=.7; else if(pick&&gOf(pick)==='male') p*=1.3; } return Math.min(2,Math.max(0,p)); };
+    const pitchFor=pick=>{ let p=CFG.pitch; if(!SK.gm){ if(CFG.voice==='male') p*=.65; else if(pick&&gOf(pick)==='male') p*=1.3; } return Math.min(2,Math.max(0,p)); };
     const applyLive=()=>{ if(SK.act&&!SK.paused) run(SK.pos); };
     let setB=null, setList=null;
     function buildSet(){ if(setB) return;
@@ -12251,20 +12261,22 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       if(/[\u00F1\u00BF\u00A1]/.test(t)) sc.es+=2; if(/[\u00E3\u00F5]/.test(t)) sc.pt+=2; if(/[\u00DF]/.test(t)) sc.de+=2; if(/[\u0153]/.test(t)) sc.fr+=2;
       let bk='en',bv=0; Object.keys(sc).forEach(k=>{ if(sc[k]>bv){ bv=sc[k]; bk=k; } }); return bv>=1?bk:'en'; };
     // from = লেখার যে অবস্থান থেকে পড়া শুরু / আবার শুরু (Pause-এর পর Play)
-    function run(from){ const g=++SK.gen; try{ sy.cancel(); }catch(_){}
+    function run(from,nv){ const g=++SK.gen; try{ sy.cancel(); }catch(_){}   // nv=true হলে নির্দিষ্ট voice না বেছে শুধু ভাষার কোড দিয়ে পড়ে (fallback)
       const go=()=>{ if(g!==SK.gen) return; const want=norm(CODE[SK.code]||SK.code), base=want.split('-')[0], vs=(()=>{ try{ return sy.getVoices()||[]; }catch(_){ return []; } })();
-        const exact=vs.filter(v=>norm(v.lang)===want), pool=exact.length?exact:vs.filter(v=>norm(v.lang).split('-')[0]===base);
-        const pick=pickVoice(pool); let failed=false;
+        const ALT={fil:['fil','tl'],tl:['tl','fil'],id:['id','in'],he:['he','iw']}, bases=ALT[base]||[base];   // Android-এর পুরোনো/বিকল্প ভাষা কোডও ধরে
+        const exact=vs.filter(v=>norm(v.lang)===want), pool=exact.length?exact:vs.filter(v=>bases.includes(norm(v.lang).split('-')[0]));
+        const pick=nv?null:pickVoice(pool); let failed=false, started=false; SK.us=[]; try{ sy.resume(); }catch(_){}
         const cs=chunks(SK.text.slice(from)).map(c=>({t:c.t,a:c.a+from}));
         if(!cs.length){ finish(); return; }
         cs.forEach((c,ix)=>{ const u=new SpeechSynthesisUtterance(c.t); u.volume=SK.muted?0:1; u.rate=CFG.rate; u.pitch=pitchFor(pick); if(pick){ u.voice=pick; u.lang=pick.lang; } else u.lang=CODE[SK.code]||SK.code;
-          u.onstart=()=>{ if(g!==SK.gen) return; SK.pos=c.a; setHL(c.a,c.a+c.t.length); };
+          SK.us.push(u); u.onstart=()=>{ started=true; if(g!==SK.gen) return; SK.pos=c.a; setHL(c.a,c.a+c.t.length); };
           u.onboundary=e=>{ if(g!==SK.gen||(e.name&&e.name!=='word')) return; const ci=c.a+(e.charIndex||0); let len=e.charLength; if(!len){ const m=/^\S+/.exec(SK.text.slice(ci)); len=m?m[0].length:1; } SK.pos=ci; setHL(ci,ci+len); };
           u.onend=()=>{ if(g!==SK.gen) return; if(ix===cs.length-1) finish(); };
-          u.onerror=e=>{ if(g!==SK.gen||failed||(e&&(e.error==='canceled'||e.error==='interrupted'))) return; failed=true; toast('Could not speak in this language'); finish(); };
-          try{ sy.speak(u); }catch(_){ if(!failed){ failed=true; toast('Could not speak in this language'); finish(); } } }); };
+          u.onerror=e=>{ if(g!==SK.gen||failed||(e&&(e.error==='canceled'||e.error==='interrupted'))) return; failed=true; if(!nv&&pick){ run(from,true); return; } toast('Could not speak in this language'); finish(); };
+          try{ sy.speak(u); }catch(_){ if(!failed){ failed=true; toast('Could not speak in this language'); finish(); } } });
+        setTimeout(()=>{ if(g!==SK.gen||started||SK.paused||!SK.act) return; if(!nv){ run(from,true); } else if(!failed){ failed=true; toast('Could not speak in this language'); finish(); } },4500); };   // শুরু না হলে একবার শুধু ভাষার কোড দিয়ে আবার চেষ্টা
       let vs0=[]; try{ vs0=sy.getVoices()||[]; }catch(_){}
-      if(vs0.length) go(); else{ let done=false; const f=()=>{ if(done) return; done=true; go(); }; try{ sy.addEventListener('voiceschanged',f,{once:true}); }catch(_){} setTimeout(f,700); } }
+      if(vs0.length) setTimeout(go,60); else{ let done=false; const f=()=>{ if(done) return; done=true; go(); }; try{ sy.addEventListener('voiceschanged',f,{once:true}); }catch(_){} setTimeout(f,700); } }
     window.__spkSay=(text,code,ctx)=>{ text=String(text==null?'':text).trim(); if(!text) return;
       if(!sy||typeof SpeechSynthesisUtterance==='undefined'){ toast('Speak is not supported on this device'); return; }
       SK.text=text; SK.code=code; SK.ctx=ctx||null; SK.act=true; SK.paused=false; SK.pos=0; SK.ws=SK.we=-1; clearHL();
@@ -16172,17 +16184,28 @@ body:has(#lcPage.prx.show) .xfab,body:has(#dcPage.prx.show) .xfab{z-index:100}
   const cvlb=document.createElement('div'); cvlb.className='cvlb'; cvlb.innerHTML='<div class="cvimg"></div>';
   document.body.appendChild(cvlb);
   const cimg=cvlb.firstChild, cb=mk(); cvlb.appendChild(cb);
-  cvlb.addEventListener('touchmove',noScroll,{passive:false}); cvlb.addEventListener('wheel',noScroll,{passive:false});
+  cvlb.addEventListener('touchmove',e=>{ if(e.target.closest&&e.target.closest('.cvcar')) return; noScroll(e); },{passive:false}); cvlb.addEventListener('wheel',e=>{ if(e.target.closest&&e.target.closest('.cvcar')) return; noScroll(e); },{passive:false});
   let cvSrc='', cvName='cover-image';
-  const openCv=(u,name,z)=>{ cvSrc=u; cvName=name; cb.style.display=''; cvlb.style.zIndex=z||''; cimg.style.aspectRatio=name==='event-cover'?'16/9':''; cimg.style.backgroundImage='url("'+u+'")'; cvlb.classList.add('show'); sync(); };
+  const openCv=(u,name,z)=>{ cvlb.classList.remove('cvcat'); cvlb.querySelectorAll('.cvcar,.cvdots').forEach(n=>n.remove()); cvSrc=u; cvName=name; cb.style.display=''; cvlb.style.zIndex=z||''; cimg.style.aspectRatio=name==='event-cover'?'16/9':''; cimg.style.backgroundImage='url("'+u+'")'; cvlb.classList.add('show'); sync(); };
   cover.addEventListener('click',()=>{ const u=bgUrl(cover); if(!u||cover.hidden) return; openCv(u,'cover-image'); });
   // Scheduled comments থেকে খোলা event হলে zoom-এ Save button থাকবে না
   let evSch=false;
   window.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('.cmev[data-evk],.cmatt.cmcat[data-ck]'); if(t) evSch=!!t.closest('#mcList .mci.sch')||(t.matches('.cmcat')&&!!t.closest('#ehList .ehi:not([data-cur="1"])')); },true);   // Event ও Catalog attachment, দুটোতেই
   // Event viewer window-এর cover image চাপলে: channel cover-এর মতোই বড় করে দেখায় + Save button
-  document.addEventListener('click',e=>{ const im=e.target.closest&&e.target.closest('#evDt .evcv img'); if(!im) return; e.stopPropagation(); openCv(im.getAttribute('src'),'event-cover',145); if(evSch) cb.style.display='none'; });
+  // Catalog viewer-এর ছবি: swipe করা যায়, নিচে dot indicator, ছবি crop ছাড়া পুরো আকারে
+  const catLb=(sc,im)=>{ const pics=[...sc.children].filter(x=>x.tagName==='IMG'); if(!pics.length) return false;
+    cvlb.querySelectorAll('.cvcar,.cvdots').forEach(n=>n.remove());
+    const car=document.createElement('div'); car.className='cvcar';
+    pics.forEach(p=>{ const sl=document.createElement('div'); sl.className='cvsl'; const g=document.createElement('img'); g.src=p.getAttribute('src'); g.alt=''; g.draggable=false; sl.appendChild(g); car.appendChild(sl); });
+    const dots=document.createElement('div'); dots.className='cvdots'; if(pics.length>1) pics.forEach((_,j)=>{ const d=document.createElement('span'); d.className='cvdot'+(j?'':' on'); dots.appendChild(d); });
+    cvlb.insertBefore(car,cb); cvlb.insertBefore(dots,cb);
+    const at=Math.max(0,pics.indexOf(im)); cvName='catalog-photo'; cvSrc=pics[at].getAttribute('src'); cb.style.display=''; cvlb.style.zIndex=145; cvlb.classList.add('cvcat','show'); sync();
+    car.scrollLeft=at*car.clientWidth; requestAnimationFrame(()=>{ car.scrollLeft=at*car.clientWidth; });
+    car.addEventListener('scroll',()=>{ const i=Math.max(0,Math.min(pics.length-1,Math.round(car.scrollLeft/(car.clientWidth||1)))); [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i)); cvSrc=pics[i].getAttribute('src'); },{passive:true});
+    return true; };
+  document.addEventListener('click',e=>{ const im=e.target.closest&&e.target.closest('#evDt .evcv img'); if(!im) return; e.stopPropagation(); { const sc=im.closest('.catsc'); if(sc&&catLb(sc,im)){ if(evSch) cb.style.display='none'; return; } } openCv(im.getAttribute('src'),'event-cover',145); if(evSch) cb.style.display='none'; });
   // Event cover খোলা থাকলে Escape শুধু এটাই বন্ধ করবে, নিচের Event window নয়
-  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cvName==='event-cover'&&cvlb.classList.contains('show')){ e.stopImmediatePropagation(); closeCv(); } },true);
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(cvName==='event-cover'||cvName==='catalog-photo')&&cvlb.classList.contains('show')){ e.stopImmediatePropagation(); closeCv(); } },true);
   function closeCv(){
     if(!cvlb.classList.contains('show')||cvlb.classList.contains('closing')) return;
     const done=()=>{ cvlb.classList.remove('show','closing'); sync(); };
