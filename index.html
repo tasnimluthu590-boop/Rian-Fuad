@@ -504,7 +504,7 @@ html.zlock,html.zlock body{overflow:hidden!important;overscroll-behavior:none;to
 .cvlb .cvsl{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:60px 8px 52px;box-sizing:border-box}
 .cvlb .cvsl img{max-width:100%;max-height:100%;object-fit:contain;cursor:default;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .cvlb .cvdots{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:2px;pointer-events:none}
-.cvlb .cvdot{width:20px;height:20px;padding:6px;box-sizing:border-box;border-radius:50%;background:#6b6b6b;background-clip:content-box}
+.cvlb .cvdot{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;width:20px;height:20px;padding:6px;box-sizing:border-box;border-radius:50%;background:#6b6b6b;background-clip:content-box}
 .cvlb .cvdot.on{background:#fff;background-clip:content-box}
 html.zlock:has(.cvlb.cvcat.show),html.zlock:has(.cvlb.cvcat.show) body{touch-action:pan-x}
 </style>
@@ -2761,8 +2761,9 @@ const EXTRA_VIEWS=0;       // লিস্টে নেই এমন পুর�
       zm.addEventListener('pointermove',e=>{ if(sd!==e.pointerId) return; e.stopPropagation(); setFromX(e.clientX); });
       ['pointerup','pointercancel','lostpointercapture'].forEach(t=>zm.addEventListener(t,e=>{ if(sd===e.pointerId) sd=null; })); }
     addEventListener('resize',()=>{ if(isOpen) layout(); });
-    const close=()=>{ if(!isOpen) return; isOpen=false; free=false; opts=null; base=null; crOk.textContent='Done'; crOk.disabled=false; fr.innerHTML=''; fr.style.pointerEvents='none'; zm.parentNode.style.display='flex'; root.style.display='none'; ptrs.clear(); img.removeAttribute('src'); const c=onClose; onClose=null; if(c) c(); };
+    const close=()=>{ if(!isOpen) return; isOpen=false; free=false; multi=null; strip.classList.remove('show'); strip.innerHTML=''; opts=null; base=null; crOk.textContent='Done'; crOk.disabled=false; fr.innerHTML=''; fr.style.pointerEvents='none'; zm.parentNode.style.display='flex'; root.style.display='none'; ptrs.clear(); img.removeAttribute('src'); const c=onClose; onClose=null; if(c) c(); };
     const ask=()=>{ if(!isOpen) return;
+      if(multi){ if(!mDirty()){ close(); return; } askDelete('Discard these photos?',close,'Discard'); return; }
       if(opts&&opts.cm){ if(!dirtyFree()){ close(); return; } askDelete(opts.edit?'Discard this edit?':'Discard this photo?',close,'Discard'); return; }   // comment photo: বদল না হলে dialog ছাড়াই বন্ধ
       askDelete('Discard this photo?',close,'Discard'); };
     q('#crX').onclick=ask;
@@ -2792,17 +2793,30 @@ const EXTRA_VIEWS=0;       // লিস্টে নেই এমন পুর�
       else{ if(h.indexOf('w')>=0) x1=Math.max(0,Math.min(x2-MIN,c.x+dx)); if(h.indexOf('e')>=0) x2=Math.min(iw,Math.max(x1+MIN,c.x+c.w+dx)); if(h.indexOf('n')>=0) y1=Math.max(0,Math.min(y2-MIN,c.y+dy)); if(h.indexOf('s')>=0) y2=Math.min(ih,Math.max(y1+MIN,c.y+c.h+dy)); }
       cr={x:x1,y:y1,w:x2-x1,h:y2-y1}; paintFree(); });
     ['pointerup','pointercancel'].forEach(t=>fr.addEventListener(t,e=>{ if(fd&&fd.id===e.pointerId) fd=null; }));
-    const doneFree=()=>{
-      try{
-        const sw=cr.w, sh=cr.h, rc={x:cr.x,y:cr.y,w:cr.w,h:cr.h,rot:rot,fine:fine,fl:fl}; let k=Math.min(1,1280/Math.max(sw,sh)), url='';
+    const freeUrl=()=>{ const sw=cr.w, sh=cr.h; let k=Math.min(1,1280/Math.max(sw,sh)), url='';
         for(let t=0;t<6;t++){   // ছবি সেভ রাখার সীমার ভেতরে থাকতে দরকারে মাপ/মান কমায়
           const W=Math.max(1,Math.round(sw*k)), H=Math.max(1,Math.round(sh*k)), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,W,H);
           g.drawImage(work||im,cr.x,cr.y,sw,sh,0,0,W,H); url=c.toDataURL('image/jpeg',t<2?.88:.78); if(url.length<=560000) break; k*=.8; }
+        return url; };
+    // ---- একাধিক ছবি: নিচে filmstrip; ছবি বদলালে প্রতিটার crop / rotate / flip আলাদা মনে থাকে, Done-এ সব একসাথে ----
+    let multi=null;
+    const strip=document.createElement('div'); strip.id='crStrip'; root.appendChild(strip);
+    { const sty=document.createElement('style'); sty.textContent='#crStrip{display:none;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));scrollbar-width:none;touch-action:pan-x;flex:0 0 auto}#crStrip::-webkit-scrollbar{display:none}#crStrip.show{display:flex}#crStrip button{flex:0 0 auto;width:58px;height:58px;padding:0;border:2px solid transparent;border-radius:8px;background:#222 center/cover no-repeat;opacity:.6;cursor:pointer;-webkit-tap-highlight-color:transparent}#crStrip button.on{border-color:#fff;opacity:1}'; document.head.appendChild(sty); }
+    strip.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
+    const mSave=()=>{ if(multi) multi.st[multi.i]={x:cr.x,y:cr.y,w:cr.w,h:cr.h,rot:rot,fl:fl}; };
+    const mLoad=j=>{ multi.i=j; im=multi.ims[j]; const s0=multi.st[j]; rot=s0?s0.rot:0; fl=s0?s0.fl:false; fine=0; buildWork(); cr=s0?{x:s0.x,y:s0.y,w:s0.w,h:s0.h}:{x:0,y:0,w:iw,h:ih}; base={x:0,y:0,w:iw,h:ih,rot:0,fine:0,fl:false}; if(s0&&(s0.rot||s0.fl)){ const ow=im.naturalWidth||im.width, oh=im.naturalHeight||im.height; base.w=ow; base.h=oh; } layoutFree();
+      [...strip.children].forEach((b,k)=>b.classList.toggle('on',k===j)); const b=strip.children[j]; if(b&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); };
+    const mDirty=()=>{ if(!multi) return false; mSave(); return multi.st.some((s0,j)=>{ if(!s0) return false; if(s0.rot||s0.fl) return true; const im0=multi.ims[j], ow=im0.naturalWidth||im0.width, oh=im0.naturalHeight||im0.height; return s0.x>1||s0.y>1||Math.abs(s0.w-ow)>1||Math.abs(s0.h-oh)>1; }); };
+    strip.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!multi) return; const j=[...strip.children].indexOf(b); if(j<0||j===multi.i) return; mSave(); mLoad(j); });
+    const doneMulti=()=>{ try{ mSave(); const urls=[]; for(let j=0;j<multi.ims.length;j++){ mLoad(j); urls.push(freeUrl()); } const d=multi.done; close(); if(d) d(urls); }catch(err){ toast('Could not save photo'); close(); } };
+    const doneFree=()=>{
+      try{
+        const rc={x:cr.x,y:cr.y,w:cr.w,h:cr.h,rot:rot,fine:fine,fl:fl}, url=freeUrl();
         const d=onDone; onDone=null; close(); if(d) d(url,rc);
       }catch(err){ toast('Could not save photo'); close(); }
     };
     q('#crOk').onclick=()=>{
-      if(free){ doneFree(); return; }
+      if(free){ if(multi) doneMulti(); else doneFree(); return; }
       try{
         const s=min*z, sw=fw/s, sh=fh/s, ox=iw/2-cx/s-sw/2, oy=ih/2-cy/s-sh/2, W=outW, H=Math.round(outW/ratio);
         const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.imageSmoothingQuality='high';
@@ -2817,7 +2831,10 @@ const EXTRA_VIEWS=0;       // লিস্টে নেই এমন পুর�
       if(free){ const rr=opts&&opts.rect; if(rr&&(rr.rot||rr.fl)){ rot=((rr.rot|0)%4+4)%4; fine=0; fl=!!rr.fl; buildWork(); }
         cr=(rr&&rr.w>0&&rr.h>0&&rr.x+rr.w<=iw+1&&rr.y+rr.h<=ih+1)?{x:rr.x,y:rr.y,w:rr.w,h:rr.h}:{x:0,y:0,w:iw,h:ih}; base={x:cr.x,y:cr.y,w:cr.w,h:cr.h,rot:rot,fine:fine,fl:fl}; freeBuild(); }
       fr.style.left='50%'; fr.style.top='50%'; fr.style.borderRadius=round?'50%':'0'; img.style.width=iw+'px'; img.style.height=ih+'px'; if(!work) img.src=im.src;
-      root.style.display='flex'; isOpen=true; layout(); } };
+      root.style.display='flex'; isOpen=true; layout(); },
+      openMulti(ims,done,closed,o){ this.open(ims[0],1,1280,false,null,closed,true,o); multi={ims:ims,st:[],i:0,done:done};
+        strip.innerHTML=''; ims.forEach(x=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Photo'); b.style.backgroundImage='url("'+x.src+'")'; strip.appendChild(b); });
+        strip.classList.add('show'); mLoad(0); } };
   })();
 
   window.cropUI=cropUI;
@@ -8456,7 +8473,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     { const sc=document.createElement('style'); sc.textContent='#cmCatFBack .cfr{display:flex;align-items:flex-start;gap:10px;margin-top:10px}#cmCatFBack .cfr .cff{flex:1;min-width:0;margin-top:0}#cmCatFBack .cfcu{flex:none;box-sizing:border-box;width:96px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:2px;border:1px solid #4a4a4a;border-radius:8px;padding:0 4px 0 10px;font-size:14px;background:#181818;cursor:pointer;user-select:none;-webkit-user-select:none}#cmCatFBack .cfcu.open{border-color:#3ea6ff}#cmCatFBack .cfcu .cmsv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}#cmCatFBack .cfcu .material-symbols-outlined{font-size:22px;color:#aaa}'; document.head.appendChild(sc); }
     const fb=document.createElement('div'); fb.className='dlg-back'; fb.id='cmCatFBack';
     fb.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h2 id="cmCatFT">New item</h2><div id="cmCatFScroll"><div class="cfcv" id="cmCatFCv" role="button" aria-label="Cover image"><div class="cfsc" id="cmCatFSc"></div><div class="cfpw"><span class="material-symbols-outlined cfph">storefront</span><span class="cfab" role="button">+ Add photos and videos</span></div><span class="material-symbols-outlined cfx" id="cmCatFX" role="button" aria-label="Remove cover image">close</span><span class="material-symbols-outlined cfcm" role="button" aria-label="More options">more_horiz</span></div><div class="cfdots" id="cmCatFDots" role="group" aria-label="Image pages"></div>'
-      +FD.map(d=>(d[0]==='price'||d[0]==='sale')?CFR(d):d[0]==='country'?'<div class="cfs" data-f="country"><span class="cfsn">'+d[1]+'</span><span id="cmCatCBox" role="button" tabindex="0" aria-haspopup="listbox" aria-label="'+d[1]+'"><span class="cmsv">None</span><span class="material-symbols-outlined">arrow_drop_down</span></span></div>':'<div class="cff" data-f="'+d[0]+'"><textarea rows="1" maxlength="'+d[2]+'" placeholder="'+d[1]+'" autocomplete="off"'+((d[0]==='price'||d[0]==='sale')?' inputmode="decimal"':'')+'></textarea></div>').join('')
+      +FD.map(d=>(d[0]==='price'||d[0]==='sale')?CFR(d):d[0]==='country'?'<div class="cfs" data-f="country"><span class="cfsn">'+d[1]+'</span><span id="cmCatCBox" role="button" tabindex="0" aria-haspopup="listbox" aria-label="'+d[1]+'"><span class="cmsv"></span><span class="material-symbols-outlined">arrow_drop_down</span></span></div>':'<div class="cff" data-f="'+d[0]+'"><textarea rows="1" maxlength="'+d[2]+'" placeholder="'+d[1]+'" autocomplete="off"'+((d[0]==='price'||d[0]==='sale')?' inputmode="decimal"':'')+'></textarea></div>').join('')
       +'</div><div class="cfb"><button type="button" id="cmCatFR" disabled>Reset</button><span class="sp"></span><button type="button" id="cmCatFC">Cancel</button><button type="button" id="cmCatFS" disabled>Save</button></div></div>';
     document.body.appendChild(fb);
     const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*,video/*'; fi.multiple=true; fi.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px'; document.body.appendChild(fi);
@@ -8466,11 +8483,11 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const fScr=fb.querySelector('#cmCatFScroll'), cBox=fb.querySelector('#cmCatCBox');
     const COUNTRIES='Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo (Brazzaville)|Congo (Kinshasa)|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Cyprus|Czechia|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe'.split('|').sort((a,b)=>a.localeCompare(b,'en'));
     let cVal='';
-    fT.country={ get value(){ return cVal; }, set value(v){ cVal=v||''; cBox.querySelector('.cmsv').textContent=cVal||'None'; } };
+    fT.country={ get value(){ return cVal; }, set value(v){ cVal=v||''; cBox.querySelector('.cmsv').textContent=cVal; } };
     const cList=document.createElement('div'); cList.id='cmCatCList'; cList.setAttribute('role','listbox'); document.body.appendChild(cList);
     const cClose=()=>{ cList.classList.remove('show'); cBox.classList.remove('open'); fb.querySelectorAll('.cfcu.open').forEach(x=>x.classList.remove('open')); };
     const cOpen=()=>{ if(cList.classList.contains('show')){ cClose(); return; } try{ document.activeElement&&document.activeElement.blur(); }catch(_){}
-      cList.innerHTML=[''].concat(COUNTRIES).map(c=>'<div role="option" data-v="'+q(c)+'"'+(c===cVal?' class="on"':'')+'>'+q(c||'None')+'</div>').join('');
+      cList.innerHTML=COUNTRIES.map(c=>'<div role="option" data-v="'+q(c)+'"'+(c===cVal?' class="on"':'')+'>'+q(c)+'</div>').join('');
       cList.style.visibility='hidden'; cList.style.maxHeight=''; cList.classList.add('show'); cBox.classList.add('open');
       const r=cBox.getBoundingClientRect(), below=window.innerHeight-r.bottom-12, above=r.top-12, down=below>=220||below>=above, h=Math.max(120,Math.min(cList.scrollHeight,320,down?below:above));
       cList.style.maxHeight=h+'px'; cList.style.width=Math.max(r.width,170)+'px'; cList.style.right=Math.max(8,window.innerWidth-r.right)+'px'; cList.style.left='auto';
@@ -8492,6 +8509,12 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       if(!CUR_REG[r]){ r=''; const ls=[].concat(navigator.languages||[],navigator.language||[]); for(const l of ls){ const m=/[-_]([A-Za-z]{2})(?![A-Za-z])/.exec(String(l)); if(m&&CUR_REG[m[1].toUpperCase()]){ r=m[1].toUpperCase(); break; } } }
       c=CUR_REG[r]||'USD'; return c; }; })();
     window.__catCurDef=curDefault;
+    // Country of Origin default = device-এর দেশ (time zone, না পেলে browser language)
+    const ctryDefault=(()=>{ let c=''; return ()=>{ if(c) return c; let r=''; try{ r=CUR_TZ[Intl.DateTimeFormat().resolvedOptions().timeZone||'']||''; }catch(_){}
+      if(!r){ const ls=[].concat(navigator.languages||[],navigator.language||[]); for(const l of ls){ const m=/[-_]([A-Za-z]{2})(?![A-Za-z])/.exec(String(l)); if(m){ r=m[1].toUpperCase(); break; } } }
+      let nm=''; try{ if(r&&Intl.DisplayNames) nm=new Intl.DisplayNames(['en'],{type:'region'}).of(r)||''; }catch(_){}
+      const L=COUNTRIES, lc=x=>String(x).toLowerCase().replace(/[^a-z]/g,''), n=lc(nm);
+      c=(n&&(L.find(x=>lc(x)===n)||L.find(x=>lc(x).indexOf(n)>=0||n.indexOf(lc(x))>=0)))||(L.indexOf('United States')>=0?'United States':L[0]); return c; }; })();
     const CUR_LIST=(()=>{ const fb0='AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'.split(' ');
       let a=[]; try{ if(Intl.supportedValuesOf) a=Intl.supportedValuesOf('currency')||[]; }catch(_){}
       const set=new Set(a.concat(fb0)); set.add(curDefault()); let dn=null; try{ dn=new Intl.DisplayNames(['en'],{type:'currency'}); }catch(_){}
@@ -8512,9 +8535,9 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     let fEd=null, fMed=[], fInit=null, fCb=null; const fBlobs=new Map(), fPut=new Set(), vURL=new Map();
     const cur=()=>{ const o={img:mPost(fMed[0]),imgs:fMed.map(mPost),media:fMed.map(m=>Object.assign({},m))}; FD.forEach(d=>{ o[d[0]]=fT[d[0]].value.trim(); }); CK.forEach(k=>{ o[k]=fT[k].value; }); return o; };
     const same=(a,b)=>a.media.length===b.media.length&&a.media.every((m,i)=>mKey(m)===mKey(b.media[i]))&&FD.every(d=>a[d[0]]===b[d[0]])&&CK.every(k=>a[k]===b[k]);
-    const fPaint=()=>{ fCv.classList.toggle('has',fMed.length>0); const dirty=!same(cur(),fInit); fR.disabled=!dirty; fS.disabled=!dirty||!fT.n.value.trim()||!fT.country.value; };
+    const fPaint=()=>{ fCv.classList.toggle('has',fMed.length>0); const dirty=!same(cur(),fInit); fR.disabled=!dirty; fS.disabled=!dirty||!fMed.length||!fT.n.value.trim()||!fT.country.value; };
     const fillForm=o=>{ fMed=mNorm(o.media,Array.isArray(o.imgs)&&o.imgs.length?o.imgs:(o.img?[o.img]:[])).map(m=>Object.assign({},m)); fRender(0); FD.forEach(d=>{ fT[d[0]].value=o[d[0]]||''; }); CK.forEach(k=>{ fT[k].value=o[k]||''; }); fb.querySelectorAll('.cff').forEach(w=>w.classList.remove('bad')); fb.querySelectorAll('textarea').forEach(grow); fPaint(); };
-    const openForm=it=>{ fCb=null; fEd=it||null; fInit=(md=>({img:mPost(md[0]),imgs:md.map(mPost),media:md}))(it?mNorm(it.media,Array.isArray(it.imgs)&&it.imgs.length?it.imgs:(it.img?[it.img]:[])):[]); FD.forEach(d=>{ fInit[d[0]]=it?(it[d[0]]||''):''; }); CK.forEach(k=>{ fInit[k]=(it&&it[k])||curDefault(); }); fb.querySelector('#cmCatFT').textContent=it?'Edit item':'New item'; fS.textContent='Save'; fillForm(fInit); fb.classList.add('show'); fScr.scrollTop=0; requestAnimationFrame(()=>fb.querySelectorAll('textarea').forEach(grow)); };
+    const openForm=it=>{ fCb=null; fEd=it||null; fInit=(md=>({img:mPost(md[0]),imgs:md.map(mPost),media:md}))(it?mNorm(it.media,Array.isArray(it.imgs)&&it.imgs.length?it.imgs:(it.img?[it.img]:[])):[]); FD.forEach(d=>{ fInit[d[0]]=it?(it[d[0]]||''):''; }); if(!fInit.country) fInit.country=ctryDefault(); CK.forEach(k=>{ fInit[k]=(it&&it[k])||curDefault(); }); fb.querySelector('#cmCatFT').textContent=it?'Edit item':'New item'; fS.textContent=it?'Save':'Add'; fillForm(fInit); fb.classList.add('show'); fScr.scrollTop=0; requestAnimationFrame(()=>fb.querySelectorAll('textarea').forEach(grow)); };
     const closeForm=()=>{ fb.classList.remove('show'); if(window.__catMnHide) window.__catMnHide(); if(window.__catRoShut) window.__catRoShut(); fb.querySelectorAll('video').forEach(v=>{ try{ v.pause(); }catch(_){} }); fb.querySelectorAll('textarea').forEach(t=>t.blur()); };
     fb.addEventListener('input',e=>{ const t=e.target; if(!t||t.tagName!=='TEXTAREA') return; const f=t.closest('.cff').dataset.f;
       if(f==='desc'){ /* newline allowed */ } else if(/[\r\n]/.test(t.value)) t.value=t.value.replace(/[\r\n]+/g,' ');
@@ -8574,7 +8597,30 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
         try{ v.currentTime=Math.min(0.1,d/2); }catch(_){ mk(''); } };
       tmo=setTimeout(()=>{ if(bid) mk(''); else{ toast('Could not open this video'); fin(null); } },8000);
       v.src=url; });
+    // একটি মাত্র ছবি / ভিডিও: photo / video attachment-এর মতো Crop photo / Trim video window
+    const oneEdit=(f,put)=>{ const url=URL.createObjectURL(f);
+      if(/^video\//.test(f.type)){ const v=document.createElement('video'); v.preload='metadata'; v.muted=true;
+        v.onerror=()=>{ URL.revokeObjectURL(url); toast('Could not open this video'); };
+        v.onloadedmetadata=()=>{ const d=v.duration; if(!isFinite(d)||d<=0||!window.__catTrim){ URL.revokeObjectURL(url); toast('Could not open this video'); return; }
+          window.__catTrim(f,url,d,async b=>{ const nf=(b instanceof File)?b:new File([b],'video.'+(/mp4/.test(b.type)?'mp4':'webm'),{type:b.type||'video/webm'}); const m=await vidEntry(nf); if(m) put(m); }); };
+        v.src=url; return; }
+      const im=new Image(); im.onerror=()=>{ URL.revokeObjectURL(url); toast('Could not open this photo'); };
+      im.onload=()=>{ const cw=document.getElementById('cropWin'); if(cw) cw.classList.add('cttop');
+        window.cropUI.open(im,4/3,1600,false,out=>{ const x=new Image(); x.onload=()=>put({t:'i',u:out,r:x.naturalWidth/x.naturalHeight}); x.src=out; },()=>{ if(cw) cw.classList.remove('cttop'); URL.revokeObjectURL(url); },true,{cm:true}); };
+      im.src=url; };
     fi.onchange=async()=>{ const all=[...(fi.files||[])]; if(!all.length) return; const fl=all.filter(f=>/^(image|video)\//.test(f.type)); if(!fl.length){ toast('Please choose a photo or video'); return; }
+      const nv=fl.filter(f=>/^video\//.test(f.type)).length;
+      if(nv&&nv<fl.length){ toast('Photos and videos can\'t be selected together'); return; }
+      if(nv>1){ toast('You can select only one video at a time'); return; }
+      if(fl.length>1){ const room=10-fMed.length; if(room<=0){ toast('Maximum 10 photos or videos'); return; } if(fl.length>room) toast('Maximum 10 photos or videos');
+        const urls=fl.slice(0,room).map(f=>URL.createObjectURL(f)), free=()=>urls.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(_){} });
+        const ims=(await Promise.all(urls.map(u=>new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=u; })))).filter(Boolean);
+        if(!ims.length){ free(); toast('Could not open this photo'); return; }
+        const cw=document.getElementById('cropWin'); if(cw) cw.classList.add('cttop');
+        window.cropUI.openMulti(ims,async outs=>{ const ms=await Promise.all(outs.map(u=>new Promise(res=>{ const x=new Image(); x.onload=()=>res({t:'i',u:u,r:x.naturalWidth/x.naturalHeight}); x.onerror=()=>res(null); x.src=u; })));
+          ms.forEach(m=>{ if(m&&fMed.length<10) fMed.push(m); }); fRender(fMed.length-1); fPaint(); },()=>{ if(cw) cw.classList.remove('cttop'); free(); },{cm:true});
+        return; }
+      if(fl.length===1){ if(fMed.length>=10){ toast('Maximum 10 photos or videos'); return; } oneEdit(fl[0],m=>{ if(fMed.length<10){ fMed.push(m); fRender(fMed.length-1); fPaint(); } }); return; }
       const room=10-fMed.length; if(room<=0){ toast('Maximum 10 photos or videos'); return; } if(fl.length>room) toast('Maximum 10 photos or videos');
       const out=await Promise.all(fl.slice(0,room).map(f=>/^video\//.test(f.type)?vidEntry(f):imgEntry(f)));
       out.forEach(m=>{ if(m&&fMed.length<10) fMed.push(m); }); if(out.some(Boolean)){ fRender(fMed.length-1); fPaint(); } };
@@ -8583,7 +8629,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const addPick=()=>{ if(fMed.length>=10){ toast('Maximum 10 photos or videos'); return; } try{ fi.value=''; }catch(_){} fi.click(); };
     const fc=document.createElement('input'); fc.type='file'; fc.accept='image/*,video/*'; fc.style.cssText=hid; document.body.appendChild(fc); let fCi=0;
     fc.onchange=async()=>{ const f=(fc.files||[])[0]; if(!f) return; if(!/^(image|video)\//.test(f.type)){ toast('Please choose a photo or video'); return; }
-      const m=await (/^video\//.test(f.type)?vidEntry(f):imgEntry(f)); if(!m||fCi<0||fCi>=fMed.length) return; fMed[fCi]=m; fRender(fCi); fPaint(); };
+      const ci=fCi; oneEdit(f,m=>{ if(ci<0||ci>=fMed.length) return; fMed[ci]=m; fRender(ci); fPaint(); }); };
     { const sm=document.createElement('style'); sm.textContent='#cmCatFBack .cfcm{display:none}#cmCatFBack .cfcv.has .cfcm{display:flex}'
       +'#cmCatFMn{position:fixed;z-index:130;min-width:180px;background:#212121;border-radius:14px;padding:6px 0;box-shadow:0 4px 24px rgba(0,0,0,.5);display:none}#cmCatFMn.show{display:block}#cmCatFMn button{display:flex;align-items:center;gap:18px;width:100%;padding:13px 18px;background:none;border:0;color:#fff;font-size:16px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}#cmCatFMn button:active{background:#333}#cmCatFMn button.dis{opacity:.4}'
       +'#cmCatRoBack{z-index:120}#cmCatRoBack .dlg{max-width:360px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;padding:20px 12px 12px}#cmCatRoBack h2{margin:0 0 0 6px;font-size:20px;font-weight:500;color:#fff}'
@@ -10101,19 +10147,24 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const next=()=>{ if(!tc||tc.tok!==tok||i>=N){ vv.removeAttribute('src'); try{ vv.load(); }catch(_){} return; } vv.currentTime=Math.min(dur-.05,(i+.5)*dur/N); };
     vv.addEventListener('seeked',()=>{ try{ const c=cvs[i], x=c.getContext('2d'), w=vv.videoWidth||56, h=vv.videoHeight||56, sc=Math.max(56/w,56/h); x.drawImage(vv,(56-w*sc)/2,(56-h*sc)/2,w*sc,h*sc); const o=document.createElement('canvas'); o.width=o.height=56; o.getContext('2d').drawImage(c,0,0); tThumbs[i]=o; tStripT(i); }catch(_){} i++; next(); });
     vv.addEventListener('loadeddata',next); vv.addEventListener('error',()=>{}); };
-  const trimShut=(keepUrl)=>{ if(!tc) return; const c=tc; tc=null; tV.pause(); tV.removeAttribute('src'); tV.style.cssText=''; try{ tV.load(); }catch(_){} trimB.classList.remove('show'); tProg.style.display='none'; if(!keepUrl&&!c.edit){ try{ URL.revokeObjectURL(c.url); }catch(_){} } };
+  let tExt=null;
+  const trimShut=(keepUrl)=>{ if(!tc) return; const c=tc; tc=null; tExt=null; trimB.classList.remove('cattop'); tV.pause(); tV.removeAttribute('src'); tV.style.cssText=''; try{ tV.load(); }catch(_){} trimB.classList.remove('show'); tProg.style.display='none'; if(!keepUrl&&!c.edit){ try{ URL.revokeObjectURL(c.url); }catch(_){} } };
   // Close: handle নড়ানো থাকলে Discard dialog (নতুন বাছাই = "Discard this selection?", Edit = "Discard this edit?"); আগের অবস্থায় থাকলে dialog ছাড়াই বন্ধ
   const tClose=()=>{ if(!tc) return; if(tc.busy){ tc.abort=true; return; } if(!tDirty()){ trimShut(false); return; } tV.pause(); const c=tc; askDelete(c.edit?'Discard this edit?':(c.audio?'Discard this audio?':'Discard this video?'),()=>{ if(tc===c) trimShut(false); },'Discard'); };
   tNo.onclick=tClose;
   trimB.addEventListener('click',e=>{ if(e.target===trimB&&tc&&!tc.busy) tClose(); });
   // trim / edit শেষ: নতুন attachment বসানো; আগের অপ্রয়োজনীয় blob ছেড়ে দেওয়া; edit-এর জন্য আসল ফাইল মনে রাখা
-  const tApply=(c,src2,dur2,blob)=>{ const old=cmAtt&&cmAtt.src, oldTr=cmAttTr; trimShut(true);
+  const tApply=(c,src2,dur2,blob)=>{ if(tExt){ const cb=tExt; trimShut(true); cb(blob||c.file,dur2); return; }
+    const old=cmAtt&&cmAtt.src, oldTr=cmAttTr; trimShut(true);
     const isB=u=>String(u||'').indexOf('blob:')===0, own=u=>!!(cmEdit&&cmEdit.o.att&&cmEdit.o.att.src===u), free=u=>isB(u)&&u!==src2&&u!==c.url&&!own(u);
     if(old&&free(old)){ try{ URL.revokeObjectURL(old); }catch(_){} }
     if(oldTr&&oldTr.out===old&&oldTr.url!==c.url&&oldTr.url!==old&&isB(oldTr.url)&&!own(oldTr.url)&&oldTr.url!==src2){ try{ URL.revokeObjectURL(oldTr.url); }catch(_){} }
     setAtt({k:c.audio?'voice':'video',src:src2,dur:dur2,blob:blob});
     cmAttTr={file:c.file,url:c.url,dur:c.dur,s:c.s,e:c.e,rot:c.rot|0,fl:!!c.fl,audio:c.audio,out:src2}; };
   // comment box-এর edit icon (video / audio): আসল ফাইল + আগের trim range নিয়ে Edit window খোলে
+  // Catalog form: একটি ভিডিও বাছলে একই Trim video window; ফলাফল callback-এ
+  window.__catTrim=(f,url,d,cb)=>{ openTrim(f,url,d,false); tExt=cb; trimB.classList.add('cattop'); };
+  { const st=document.createElement('style'); st.textContent='#cmTrimBack.cattop{z-index:130}body:has(#cmTrimBack.cattop.show) #cmCatFBack.show{z-index:100!important}'; document.head.appendChild(st); }
   function openTrimEdit(){
     if(!cmAtt||cmBlocked||(cmAtt.k!=='video'&&cmAtt.k!=='voice')) return;
     const a=cmAtt, audio=a.k==='voice', tr=(cmAttTr&&cmAttTr.out===a.src)?cmAttTr:null;
@@ -16201,13 +16252,16 @@ body:has(#lcPage.prx.show) .xfab,body:has(#dcPage.prx.show) .xfab{z-index:100}
     cvlb.insertBefore(car,cb); cvlb.insertBefore(dots,cb);
     const at=Math.max(0,pics.indexOf(im)); cvName='catalog-photo'; cvSrc=pics[at].getAttribute('src'); cb.style.display=''; cvlb.style.zIndex=145; cvlb.classList.add('cvcat','show'); sync();
     car.scrollLeft=at*car.clientWidth; requestAnimationFrame(()=>{ car.scrollLeft=at*car.clientWidth; });
-    car.addEventListener('scroll',()=>{ const i=Math.max(0,Math.min(pics.length-1,Math.round(car.scrollLeft/(car.clientWidth||1)))); [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i)); cvSrc=pics[i].getAttribute('src'); },{passive:true});
-    return true; };
+    car.addEventListener('scroll',()=>{ const i=Math.max(0,Math.min(pics.length-1,Math.round(car.scrollLeft/(car.clientWidth||1)))); [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i)); cvSrc=pics[i].getAttribute('src'); cvIdx=i; },{passive:true});
+    dots.addEventListener('click',e=>{ const d=e.target.closest('.cvdot'); if(!d) return; e.stopPropagation(); car.scrollTo({left:[...dots.children].indexOf(d)*car.clientWidth,behavior:'smooth'}); });
+    cvIdx=at; cvSc=sc; return true; };
+  let cvIdx=0, cvSc=null;
   document.addEventListener('click',e=>{ const im=e.target.closest&&e.target.closest('#evDt .evcv img'); if(!im) return; e.stopPropagation(); { const sc=im.closest('.catsc'); if(sc&&catLb(sc,im)){ if(evSch) cb.style.display='none'; return; } } openCv(im.getAttribute('src'),'event-cover',145); if(evSch) cb.style.display='none'; });
   // Event cover খোলা থাকলে Escape শুধু এটাই বন্ধ করবে, নিচের Event window নয়
   window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(cvName==='event-cover'||cvName==='catalog-photo')&&cvlb.classList.contains('show')){ e.stopImmediatePropagation(); closeCv(); } },true);
   function closeCv(){
     if(!cvlb.classList.contains('show')||cvlb.classList.contains('closing')) return;
+    if(cvName==='catalog-photo'&&cvSc&&cvSc.isConnected){ const sc=cvSc; sc.style.scrollSnapType='none'; sc.scrollLeft=cvIdx*sc.clientWidth; sc.style.scrollSnapType=''; sc.dispatchEvent(new Event('scroll')); }
     const done=()=>{ cvlb.classList.remove('show','closing'); sync(); };
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
     cvlb.classList.add('closing'); cimg.addEventListener('animationend',e=>{ if(e.animationName==='lbOut') done(); },{once:true}); setTimeout(done,400);
