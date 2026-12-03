@@ -10148,7 +10148,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     vv.addEventListener('seeked',()=>{ try{ const c=cvs[i], x=c.getContext('2d'), w=vv.videoWidth||56, h=vv.videoHeight||56, sc=Math.max(56/w,56/h); x.drawImage(vv,(56-w*sc)/2,(56-h*sc)/2,w*sc,h*sc); const o=document.createElement('canvas'); o.width=o.height=56; o.getContext('2d').drawImage(c,0,0); tThumbs[i]=o; tStripT(i); }catch(_){} i++; next(); });
     vv.addEventListener('loadeddata',next); vv.addEventListener('error',()=>{}); };
   let tExt=null;
-  const trimShut=(keepUrl)=>{ if(!tc) return; const c=tc; tc=null; tExt=null; trimB.classList.remove('cattop'); tV.pause(); tV.removeAttribute('src'); tV.style.cssText=''; try{ tV.load(); }catch(_){} trimB.classList.remove('show'); tProg.style.display='none'; if(!keepUrl&&!c.edit){ try{ URL.revokeObjectURL(c.url); }catch(_){} } };
+  const trimShut=(keepUrl)=>{ if(!tc) return; const c=tc; tc=null; tExt=null; if(trimB.classList.contains('cattop')){ trimB.classList.remove('cattop'); trimB.style.zIndex=''; } tV.pause(); tV.removeAttribute('src'); tV.style.cssText=''; try{ tV.load(); }catch(_){} trimB.classList.remove('show'); tProg.style.display='none'; if(!keepUrl&&!c.edit){ try{ URL.revokeObjectURL(c.url); }catch(_){} } };
   // Close: handle নড়ানো থাকলে Discard dialog (নতুন বাছাই = "Discard this selection?", Edit = "Discard this edit?"); আগের অবস্থায় থাকলে dialog ছাড়াই বন্ধ
   const tClose=()=>{ if(!tc) return; if(tc.busy){ tc.abort=true; return; } if(!tDirty()){ trimShut(false); return; } tV.pause(); const c=tc; askDelete(c.edit?'Discard this edit?':(c.audio?'Discard this audio?':'Discard this video?'),()=>{ if(tc===c) trimShut(false); },'Discard'); };
   tNo.onclick=tClose;
@@ -10163,8 +10163,9 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     cmAttTr={file:c.file,url:c.url,dur:c.dur,s:c.s,e:c.e,rot:c.rot|0,fl:!!c.fl,audio:c.audio,out:src2}; };
   // comment box-এর edit icon (video / audio): আসল ফাইল + আগের trim range নিয়ে Edit window খোলে
   // Catalog form: একটি ভিডিও বাছলে একই Trim video window; ফলাফল callback-এ
-  window.__catTrim=(f,url,d,cb)=>{ openTrim(f,url,d,false); tExt=cb; trimB.classList.add('cattop'); };
-  { const st=document.createElement('style'); st.textContent='#cmTrimBack.cattop{z-index:130}body:has(#cmTrimBack.cattop.show) #cmCatFBack.show{z-index:100!important}'; document.head.appendChild(st); }
+  window.__catTrim=(f,url,d,cb)=>{ openTrim(f,url,d,false); tExt=cb; trimB.classList.add('cattop');
+    const fb=document.getElementById('cmCatFBack'), fz=fb?(parseInt(getComputedStyle(fb).zIndex,10)||0):0; trimB.style.zIndex=String(Math.max(130,fz)+10); };   // Add / Edit item window-এর উপরে
+  { const st=document.createElement('style'); st.textContent='body:has(#cmTrimBack.cattop.show) #delBack.show{z-index:2000!important}body:has(#cmCatFBack.show) .toast{z-index:2100!important}'; document.head.appendChild(st); }
   function openTrimEdit(){
     if(!cmAtt||cmBlocked||(cmAtt.k!=='video'&&cmAtt.k!=='voice')) return;
     const a=cmAtt, audio=a.k==='voice', tr=(cmAttTr&&cmAttTr.out===a.src)?cmAttTr:null;
