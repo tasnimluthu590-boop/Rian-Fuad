@@ -4797,7 +4797,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     URLRE.lastIndex=0; let m; while((m=URLRE.exec(t))){ const st=m.index+m[1].length, en=st+m[2].length; if(st>=r.length) break; if(en>r.length){ r=r.slice(0,st); break; } }   // লিংকের মাঝখানে কাটা যাবে না
     return r; };   // null = ১০০ বা কম অক্ষর
   const pinT=()=>'c'+cmPost, pinOk=x=>id=>x.cmts.some(c=>c.id===id);
-  let cmGrpL='none', cmGrpR='none'; let cmSeen=null, cmPost=null, cmMode='list', cmOpen=null, cmSort=0, cmRSort=0, cdPt=null, cdDr=null, cmReplyTo=null, cmEdit=null, cmSearch=false, cmQ='', cmSMode='text', cmSelMode=false; let cmMultiTo=null, cmMulti=false, cmShot=false; const cmSel=new Set();   // 'list' = কমেন্ট স্ক্রিন, 'rep' = রিপ্লাই স্ক্রিন
+  let cmGrpL='none', cmGrpR='none'; let cmSeen=null, cmPost=null, cmMode='list', cmOpen=null, cmSort=0, cmRSort=0, cdPt=null, cdDr=null, cmReplyTo=null, cmEdit=null, cmSearch=false, cmQ='', cmSMode='text', cmSelMode=false; let cmMultiTo=null, cmMulti=false, cmShot=false; const cmSel=new Set();   const cmExpSync=()=>{ if(!cmShot||cmMode!=='rep') return; cmBody.querySelectorAll('.rpl[data-exp]').forEach(e=>e.classList.toggle('on',cmSel.has(String(e.dataset.exp)))); };   // Capture-এর select mode: reply select করলে তার নিচের "N replies" বাটনও select দেখায়   // 'list' = কমেন্ট স্ক্রিন, 'rep' = রিপ্লাই স্ক্রিন
   const curX=()=>posts.find(y=>y.id===cmPost);
   const likeN=c=>c.l+(c.my==='like'?1:0), disN=c=>c.dl+(c.my==='dislike'?1:0);
   const sortedC=x=>{
@@ -5046,7 +5046,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     else if(rep) html='<div class="thr" data-cid="'+oc.id+'">'+itemHTML(oc,'comment',false,false,!!oc.reps.length,false,true)+(cmGrpR==='date'?cmGrpRep(sortedR(oc.reps)):repRows(sortedR(oc.reps)))+'</div>';
     else if(!x.cmts.length) html='<div class="cmempty"><div>No comments yet</div><div>Say something to start the conversation</div></div>';
     else{ x.cmts.forEach(c=>{ if(c.del&&PINS.has(pinT(),c.id)) PINS.toggle(pinT(),c.id); }); let cs=PINS.first(pinT(),sortedC(x)); if(cmQ) cs=cs.filter(c=>hit(c.del?'':c.txt,c)); if(cmMulti) cs=cs.filter(c=>!c.rpOff); const mkT=c=>'<div class="thr" data-cid="'+c.id+'"'+(PINS.has(pinT(),c.id)?' data-pin="1"':'')+'>'+itemHTML(c,'comment',false,true,!!c.reps.length)+(c.reps.length&&!c.hid?'<div class="rpl" data-open="1"><span>'+rTot(c.reps)+(rTot(c.reps)===1?' reply':' replies')+'</span><span class="material-symbols-outlined">chevron_right</span></div>':'')+'</div>'; html=cs.length?(cmGrpL==='date'?cmGrpHTML(cs,mkT):cs.map(mkT).join('')):'<div class="cmempty"><div>No results</div></div>'; }
-    cmBody.innerHTML=((!rep&&!cmSelMode&&!cmSearch&&window.__glBar)?window.__glBar(x.id):'')+html;   // Select mode ও Search mode-এ Guidelines দেখাবে না cmBody.classList.toggle('flat',flat);
+    cmBody.innerHTML=((!rep&&!cmSelMode&&!cmSearch&&!(window.__bxOn&&window.__bxOn())&&window.__glBar)?window.__glBar(x.id):'')+html;   // Select mode ও Search mode-এ Guidelines দেখাবে না cmBody.classList.toggle('flat',flat);
     cmTrScan();
     if(oc) cmBody.querySelectorAll('.cmi[data-rid]').forEach(el=>el.classList.toggle('rdis',ancDel(oc,el.dataset.rid)||ancRp(oc,el.dataset.rid)));
     cmBody.querySelectorAll('[data-reply]').forEach(el=>el.classList.toggle('cpdis',!!(cmBlocked||cmOffX(x)||repCount(x)>=MAXR)));   // Reply limit reached / Blocked from commenting / Post-এ Comments off: reply-to-reply icon dim + disable
@@ -5058,7 +5058,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     { const L=rep?oc.reps:x.cmts, has={1:L.some(c=>c.reps.length),2:L.some(c=>likeN(c)>0),3:L.some(c=>disN(c)>0)};
       if(has[getS()]===false) setS(0);   // বেছে নেওয়া filter-এর ডাটা আর না থাকলে Latest-এ ফেরা
       cmMenu.querySelectorAll('div').forEach(z=>{ const m=+z.dataset.m; z.classList.toggle('dis',has[m]===false); z.classList.toggle('on',m===getS()); }); }
-    if(cmSelMode) cmRows().forEach(e=>e.classList.toggle('on',cmSel.has(cmRid(e))));
+    if(cmSelMode){ cmRows().forEach(e=>e.classList.toggle('on',cmSel.has(cmRid(e)))); cmExpSync(); }
     paintCmHead();
     if(window.__paintPr) window.__paintPr();
     cmBody.querySelectorAll('.cav2,.glav').forEach(e=>{ if(e.hasAttribute('data-an')) return; const a=document.querySelector('.head .avatar'); if(a&&a.style.backgroundImage){ e.style.backgroundImage=a.style.backgroundImage; e.style.backgroundSize='cover'; e.style.backgroundPosition='center'; } });
@@ -5120,7 +5120,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
       }
     };
     const tick=()=>{ raf=0; const a=playing();
-      const ok=!!a&&visible(a)&&!!ac&&ac.state==='running'&&nodes.has(a);
+      const ok=!!a&&cmS.classList.contains('show')&&!!ac&&ac.state==='running'&&nodes.has(a);   // audio attachment scroll করে বাইরে গেলেও waveform থাকে
       cv.classList.toggle('on',ok);
       if(ok) draw(); else bars.length=0;
       if(a) raf=requestAnimationFrame(tick); };
@@ -10964,7 +10964,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const cmCss2=document.createElement('style');
   cmCss2.textContent='#cmInp{margin-left:0}#cmClr{cursor:pointer;color:#aaa}.cmpop button .dl{flex:1}'
     +'.cmbody.flat .cmi::before,.cmbody.flat .cmi::after,.cmbody.flat .tl{display:none}.cmbody.flat .cmi.sub{padding-left:16px}'
-    +'.cmbody .thr.on,.cmbody .cmi.on{background:rgba(62,166,255,.2)}.cmsheet.sel .cmfoot{display:none}.cmsheet.sel .cmmore,.cmsheet.sel .cmad{visibility:hidden}'
+    +'.cmbody .thr.on,.cmbody .cmi.on,.cmbody .rpl.rx.on{background:rgba(62,166,255,.2)}.cmsheet.sel .cmfoot{display:none}.cmsheet.sel .cmmore,.cmsheet.sel .cmad{visibility:hidden}'
     +'.cmfab.mr{background:#3ea6ff;color:#0f0f0f}#cmFabH,#cmFabU,#cmFabS,#cmFabV{right:88px;display:none;transform:translateX(260px)}#cmFabH,#cmFabU{background:#3a3a3a}#cmFabS,#cmFabV{background:#3ea6ff;color:#0f0f0f}.cmsheet.selhas #cmFabH,.cmsheet.selhas #cmFabU,.cmsheet.selhas #cmFabS,.cmsheet.selhas #cmFabV{transform:translateX(0)}.cmfab .material-symbols-outlined{flex:none;width:24px;height:24px;overflow:hidden;font-size:24px;line-height:24px}.cmsheet.shH:not(.mrsel):not(.sssel):not(.nohd) #cmFabH,.cmsheet.shU:not(.mrsel):not(.sssel):not(.nohd) #cmFabU,.cmsheet.shS:not(.mrsel):not(.sssel) #cmFabS,.cmsheet.shV:not(.mrsel):not(.sssel) #cmFabV{display:flex}.cmsheet{overflow-x:clip}.cmfab{position:absolute;right:20px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#e53935;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:5;cursor:pointer;transform:translateX(260px);visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility 0s .25s}.cmsheet.selhas .cmfab{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .25s ease}'
     +'.cmbody mark{background:#ffd54f;color:#000;border-radius:3px;padding:0 1px}.cminput #cmClrT{display:none;cursor:pointer;padding:6px;color:#aaa}.cmrow.foc .cminput.txt #cmClrT{display:block}';
   document.head.appendChild(cmCss2);
@@ -11052,7 +11052,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
         if(mr&&mr.reps.length){ e.stopImmediatePropagation(); const k=String(mr.id); if(cmColl.has(k)) cmColl.delete(k); else cmColl.add(k); drawCm(); return; } } }
     const it=e.target.closest(cmMode==='rep'?(cmShot?'.cmi':'.cmi[data-rid]'):'.thr[data-cid]'); if(!it) return;
     const id=cmRid(it); if(cmSel.has(id)) cmSel.delete(id); else cmSel.add(id);
-    it.classList.toggle('on',cmSel.has(id));
+    it.classList.toggle('on',cmSel.has(id)); cmExpSync();
     // Main reply select / unselect করলে তার সব sub reply ও reply-to-reply-ও একসাথে select / unselect হয়
     if(cmMode==='rep'&&!cmShot){ const x=curX(), oc=x?x.cmts.find(y=>y.id===cmOpen):null, m=oc?oc.reps.find(r=>String(r.id)===String(id)):null;   // Search-এর ভেতরেও main reply select / unselect করলে তার সব sub reply একসাথে select / unselect
       if(m){ const on=cmSel.has(id), walk=l=>l.forEach(r=>{ if(on) cmSel.add(r.id); else cmSel.delete(r.id); walk(r.reps); }); walk(m.reps);
@@ -11068,7 +11068,9 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const set=(k,show,dis)=>{ const b=cmP.querySelector('[data-k="'+k+'"]'); b.style.display=show?'':'none'; b.disabled=!!dis; };
     const rows=cmRows(), nSel=rows.filter(r=>cmSel.has(cmRid(r))).length;
     cmP.classList.remove('subshow','shotsub','grpsub'); cmP.querySelector('[data-k="sort"]').classList.toggle('blue',getS()!==0); cmGSub.querySelectorAll('button').forEach(d=>d.classList.toggle('on',d.dataset.g===cmGget()));
-    set('sort',idle,n===0); set('grp',idle,n===0); set('search',!cmSearch,n===0); set('att',idle,n===0); set('hid',idle,false); set('tgd',idle,false); set('gl',idle&&!rep,false); set('blk',idle,false); set('shot',idle,n===0); set('select',idle,n===0); set('bg',idle,false);
+    const hidIn=(l,ih)=>(l||[]).some(r=>(!r.del&&(ih||!!r.hid))||hidIn(r.reps,ih||!!r.hid)), tagIn=l=>(l||[]).some(r=>(!r.del&&r.ct&&String(r.ct.v||'').trim())||tagIn(r.reps));
+    const hasHid=rep?(!!oc&&hidIn(oc.reps,!!oc.hid)):x.cmts.some(c=>(!c.del&&!!c.hid)||hidIn(c.reps,!!c.hid)), hasTgd=!!(rep?(oc&&tagIn(oc.reps)):x.cmts.some(c=>(!c.del&&c.ct&&String(c.ct.v||'').trim())||tagIn(c.reps))), hasAtt=!window.__atHasView||window.__atHasView();   // attachment / hidden / tagged কিছু না থাকলে ওই option disable
+    set('sort',idle,n===0); set('grp',idle,n===0); set('search',!cmSearch,n===0); set('att',idle,n===0||!hasAtt); set('hid',idle,!hasHid); set('tgd',idle,!hasTgd); set('gl',idle&&!rep,false); set('blk',idle,false); set('shot',idle,n===0); set('select',idle,n===0); set('bg',idle,false);
     set('all',cmSelMode,!rows.length||nSel===rows.length); set('none',cmSelMode,nSel===0); set('del',idle,n===0); cmP.querySelector('.cmdiv2').style.display='none';
     set('byuser',cmSearch); set('bytext',cmSearch); $('cmByT').textContent=rep?'Search by reply':'Search by comment';
     cmP.querySelector('[data-k="byuser"] .cmtk').style.visibility=cmSMode==='user'?'visible':'hidden'; cmP.querySelector('[data-k="bytext"] .cmtk').style.visibility=cmSMode==='user'?'hidden':'visible';
@@ -11147,6 +11149,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const ZK='cmZoom', ZL=[['Small',.85],['Large',1]]; let zi=0; try{ const v=+localStorage.getItem(ZK); if(v===0||v===1) zi=v; }catch(e){}
     const zcss=document.createElement('style'); zcss.textContent='#cmBody .thr{zoom:var(--cmz,1)}#cmBody .cmi.sub .cmaud{gap:4px;padding-right:10px}#cmBody .cmi.sub .cmaud .aseek{min-width:0!important}#cmBody .cmi.sub .cmaud .atm{min-width:0}#cmBody .cmi.sub .cmaud .aspd{min-width:34px}#cmBody .cmi.sub .cmaud .aop,#cmBody .cmi.sub .cmaud .amt{width:28px}@keyframes lkBounce{0%{transform:scale(1)}25%{transform:scale(1.55)}45%{transform:scale(.8)}65%{transform:scale(1.2)}85%{transform:scale(.95)}100%{transform:scale(1)}}#cmBody .lkb{display:inline-block;animation:lkBounce .55s ease}'; document.head.appendChild(zcss);
     const applyZ=()=>{ cmBody.style.setProperty('--cmz',ZL[zi][1]); }; applyZ();
+    window.__cmZoomStep=d=>{ const n=Math.max(0,Math.min(ZL.length-1,zi+d)); if(n===zi) return; zi=n; try{ localStorage.setItem(ZK,String(zi)); }catch(_){} applyZ(); if(typeof toast==='function') toast(ZL[zi][0]); };
     let pd=0, pz=false; const pdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
     cmBody.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pd=pdist(e.touches); pz=true; } },{passive:true});
     cmBody.addEventListener('touchmove',e=>{ if(!pz||e.touches.length!==2) return; e.preventDefault(); const d=pdist(e.touches), q=d/pd; let n=zi; if(q>1.22) n=Math.min(1,zi+1); else if(q<.82) n=Math.max(0,zi-1); if(n!==zi){ zi=n; pd=d; try{ localStorage.setItem(ZK,String(zi)); }catch(_){} applyZ(); if(typeof toast==='function') toast(ZL[zi][0]); } else if(q>1.22||q<.82) pd=d; },{passive:false});
@@ -11551,6 +11554,11 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     bxR.w=Math.min(Math.max(bxR.w,BXMIN),cr.width); bxR.h=Math.min(Math.max(bxR.h,BXMIN),cr.height);
     bxR.x=Math.min(Math.max(bxR.x,0),cr.width-bxR.w); bxR.y=Math.min(Math.max(bxR.y,0),cr.height-bxR.h); bxDraw(); };
   try{ new ResizeObserver(bxLayout).observe(cmBody); }catch(_){} addEventListener('resize',bxLayout);
+  // Bounding box window-এও দুই আঙুলে pinch করে Small / Large বদলানো যায় (box-এর handle-এর উপর আঙুল পড়লেও)
+  { let bpd=0, bpz=false; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+    cmS.addEventListener('touchstart',e=>{ if(!cmBx||e.touches.length!==2) return; e.stopPropagation(); bpd=dist(e.touches); bpz=true; },{capture:true,passive:true});
+    cmS.addEventListener('touchmove',e=>{ if(!cmBx||!bpz||e.touches.length!==2) return; e.preventDefault(); e.stopPropagation(); const d=dist(e.touches), q=d/bpd; if(q>1.22){ window.__cmZoomStep(1); bpd=d; } else if(q<.82){ window.__cmZoomStep(-1); bpd=d; } },{capture:true,passive:false});
+    cmS.addEventListener('touchend',e=>{ if(!e.touches.length) bpz=false; },true); }
   let bd=null;
   bxr.addEventListener('pointerdown',e=>{ const h=e.target.closest&&e.target.closest('.bxh'); if(!h) return; e.preventDefault(); e.stopPropagation(); bd={h:h.dataset.h,x:e.clientX,y:e.clientY,r:{x:bxR.x,y:bxR.y,w:bxR.w,h:bxR.h},id:e.pointerId}; try{ h.setPointerCapture(e.pointerId); }catch(_){} });
   bxr.addEventListener('pointermove',e=>{ if(!bd||e.pointerId!==bd.id) return; e.preventDefault();
@@ -11564,7 +11572,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>bxr.addEventListener(t,e=>{ if(bd&&e.pointerId===bd.id) bd=null; }));
   const bxPaint=()=>{ const t=$('cmTtl'); cmS.classList.toggle('bxsrch',!!cmSearch); if(cmSearch){ t.style.display='none'; return; } t.style.display=''; if(t.textContent!=='Bounding box') t.textContent='Bounding box'; };
   { const ph=paintCmHead; paintCmHead=function(){ ph.apply(this,arguments); if(cmBx) bxPaint(); }; }
-  const bxExit=()=>{ if(!cmBx) return; cmBx=false; bd=null; bxDirty=false; cmS.classList.remove('bxmode','bxsrch','bxrep'); bxP.classList.remove('show'); bxSetB.classList.remove('show'); if(cmSearch) cmSetSearch(false); else paintCmHead(); };
+  const bxExit=()=>{ if(!cmBx) return; cmBx=false; bd=null; bxDirty=false; cmS.classList.remove('bxmode','bxsrch','bxrep'); bxP.classList.remove('show'); bxSetB.classList.remove('show'); const st0=cmBody.scrollTop; if(cmSearch) cmSetSearch(false); else{ paintCmHead(); drawCm(); } cmBody.scrollTop=st0; };   // বেরোলে Guidelines bar আবার ফিরে আসে
   // Close icon / নিচে swipe / বাইরে চাপ: box-এ selection করা থাকলে আগে "Discard this selection?"
   const bxClose=()=>{ if(!cmBx||window.__cmShotBusy) return; bxP.classList.remove('show'); if(bxDirty){ cmInp.blur(); askDelete('Discard this selection?',()=>bxExit(),'Discard'); } else bxExit(); };
   window.__bxClose=bxClose; window.__bxOn=()=>cmBx;
@@ -11934,7 +11942,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
         if(!window.html2canvas){ if(window.__loadH2C) window.__loadH2C(); for(let i=0;i<120&&!window.html2canvas;i++){ await wait(100); if(i===60&&!window.__h2cL&&window.__loadH2C) window.__loadH2C(); } }
         if(!window.html2canvas){ toast('Could not load screenshot engine. Check internet.'); return; }
         let bg=getComputedStyle(cmBody).backgroundColor; if(!solid(bg)) bg=getComputedStyle(cmS).backgroundColor; if(!solid(bg)) bg='#0f0f0f';
-        const wCss=Math.ceil(Math.max(...rows.map(r=>r.getBoundingClientRect().width))), hCss=rows.reduce((a,r)=>a+r.getBoundingClientRect().height,0);
+        const wCss=Math.ceil(Math.max(...rows.map(r=>r.getBoundingClientRect().width))), hCss=rows.reduce((a,r)=>{ const nx=r.nextElementSibling; return a+r.getBoundingClientRect().height+((rep&&nx&&nx.matches&&nx.matches('.rpl[data-exp]'))?nx.getBoundingClientRect().height:0); },0);
         let sc=Math.min(3,Math.max(2,window.devicePixelRatio||2)); sc=Math.max(1,Math.min(sc,Math.sqrt(14e6/Math.max(1,wCss*(hCss+16))),30000/Math.max(1,hCss+16)));   // canvas সীমা ছাড়ালে scale কমে
         const cvs=[];
         for(const r of rows){   // হুবহু একই row-এর কপি আলাদা, transform / scroll / animation-মুক্ত জায়গায় এনে ছবি তোলা হয় (live sheet-এর ভেতরে নয়) — তাই লেখা উপরে ওঠে না বা উল্টে যায় না
@@ -11943,7 +11951,8 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
           stage.style.cssText='position:fixed;left:0;top:0;width:'+rw+'px;height:auto;max-height:none;transform:none;transition:none;visibility:visible;display:block;border-radius:0;overflow:visible;z-index:-2;pointer-events:none;background:'+bg+';';
           const sty=document.createElement('style'); sty.textContent='.__cs,.__cs *{transition:none!important;animation:none!important;transform:none!important}.__cs .cmt{word-break:normal!important;overflow-wrap:break-word!important}.__cs .cmmore,.__cs .cmad{visibility:hidden}';
           const wrap=document.createElement('div'); wrap.className='__cs '+cmBody.className; wrap.style.cssText='position:static;overflow:visible;height:auto;max-height:none;width:100%;margin:0;padding:0;transform:none;';
-          const cl=r.cloneNode(true); cl.classList.remove('on'); cl.style.opacity='1'; cl.style.transition='none'; cl.style.background='transparent';
+          const cl0=r.cloneNode(true); cl0.classList.remove('on'); cl0.style.opacity='1'; cl0.style.transition='none'; cl0.style.background='transparent'; let cl=cl0;
+          { const nx=r.nextElementSibling; if(rep&&nx&&nx.matches&&nx.matches('.rpl[data-exp]')&&String(nx.dataset.exp)===String(cmRid(r))){ const ec=nx.cloneNode(true); ec.classList.remove('on'); ec.style.background='transparent'; cl=document.createElement('div'); cl.appendChild(cl0); cl.appendChild(ec); } }   // reply-র নিচের "N replies" expand বাটনও একসাথে ছবিতে
           if(BS.act) cl.querySelectorAll('.cma,.cmmore,.cmtr,.cmad,.rpl').forEach(n=>{ n.style.display='none'; });   // like / dislike / reply icon ও count, 3 dot, translate, auto-delete ring, "N replies" — সব লুকায়
           if(BS.att) cl.querySelectorAll('.cmatt,.cmfsub,.cmevsub,.cmexcnt').forEach(n=>{ n.style.display='none'; });
           try{ if(window.__cmVidFix) await window.__cmVidFix(r,cl); }catch(_){}
@@ -13414,6 +13423,8 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     else x.cmts.forEach(c=>{ add(c,c.id,0,false); walk(c.reps,c.id,!!c.hid); });   // Comments page: কমেন্টবক্সের সব
     return out.sort((p,q)=>new Date(q.at)-new Date(p.at));
   }
+  window.__atHasView=()=>{ const v=atMine; atMine=false; try{ return atCollect().length>0; } finally{ atMine=v; } };   // Comments / Replies page-এ কোনো attachment আছে কিনা
+  window.__maHas=(pid,sv)=>{ const v=atSv; atSv=!!sv; try{ return atCollectMine(pid==null?null:pid).length>0; } finally{ atSv=v; } };   // Channel / Post / Saved comments window-এ attachment আছে কিনা
   const atPfC={};
   async function atPfRender(el,it){ if(!it||!it.a) return; const key=String(it.a.bid||it.a.src);
     try{ if(!atPfC[key]){ const lib=await window.__pdfLoad(), bl=await atBlob(it.a.src), doc=await lib.getDocument({data:new Uint8Array(await bl.arrayBuffer())}).promise, pg=await doc.getPage(1), v0=pg.getViewport({scale:1}), v=pg.getViewport({scale:360/v0.width}), cv=document.createElement('canvas');
@@ -14197,7 +14208,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     e.stopPropagation(); if(mcP.classList.contains('show')){ mcP.classList.remove('show','subshow'); return; }
     const all=mcFlat(), vis=mcVis().filter(mcSelOk), idle=!mcSearch&&!mcSelMode, n=all.length;
     const set=(k,show,dis)=>{ const b=mcP.querySelector('[data-k="'+k+'"]'); b.style.display=show?'':'none'; b.disabled=!!dis; };
-    set('sort',idle,n===0); set('group',idle&&['0','1','2','3','4','5'].includes(mcPg.dataset.hi),n===0); mcGSub.querySelectorAll('button').forEach(d=>d.classList.toggle('on',d.dataset.g===mcGrp)); set('select',idle,n===0); set('att',idle&&(mcPg.dataset.hi==='1'||mcPg.dataset.hi==='4'),n===0); set('rotg',idle&&mcPg.dataset.hi==='5'&&mcTgList().length>1); set('bytext',mcSearch&&!mcH25()); set('bycont',mcSearch&&mcPid==null);   // Hidden / Tagged window-এ 'Search by comment' option নেই (এটাই default)
+    set('sort',idle,n===0); set('group',idle&&['0','1','2','3','4','5'].includes(mcPg.dataset.hi),n===0); mcGSub.querySelectorAll('button').forEach(d=>d.classList.toggle('on',d.dataset.g===mcGrp)); set('select',idle,n===0); set('att',idle&&(mcPg.dataset.hi==='1'||mcPg.dataset.hi==='4'),n===0||(window.__maHas&&!window.__maHas(mcPid,mcPg.dataset.hi==='4'))); set('rotg',idle&&mcPg.dataset.hi==='5'&&mcTgList().length>1); set('bytext',mcSearch&&!mcH25()); set('bycont',mcSearch&&mcPid==null);   // Hidden / Tagged window-এ 'Search by comment' option নেই (এটাই default)
     { const nSel=vis.filter(i=>mcSel.has(mcKey(i))).length; set('all',mcSelMode,!vis.length||nSel===vis.length); set('none',mcSelMode,nSel===0); }
     { const lv=mcAll0(); const hc=idle||(mcH25()&&(mcSearch||mcSelMode)); set('del',hc,!lv.some(i=>!i.r)); set('delr',hc,!lv.some(i=>i.r)); }   // Hidden / Tagged comments: search ও select চলার সময়ও 'all comments' ও 'all replies' দুটোই থাকে
     [['bytext','text'],['bycont','content']].forEach(z=>{ const b=mcP.querySelector('[data-k="'+z[0]+'"]'), on=mcSMode===z[1]; b.querySelector('.cmtk').style.visibility=on?'visible':'hidden'; b.style.fontWeight=on?'700':''; });
