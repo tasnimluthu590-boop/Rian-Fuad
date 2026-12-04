@@ -11137,6 +11137,8 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const SHK='cmBgShow', TXK='cmBgTxt'; let show='b', txt='g';
     const ICK='cmBgIcon'; let ic='#ffffff'; try{ const v=localStorage.getItem(ICK); if(v&&/^#[0-9a-f]{6}$/i.test(v)) ic=v; }catch(e){}
     let curBgCol=''; const nrm=c=>{ const e=document.createElement('i'); e.style.color=c; document.body.appendChild(e); const v=getComputedStyle(e).color; e.remove(); return v; }; const icEff=()=>(curBgCol&&nrm(ic)===curBgCol)?'#ffffff':ic; const applyIc=()=>{ cmBody.style.setProperty('--cmic',icEff()); }; applyIc();
+    const CCK='cmBgCard'; let cardC='#262626'; try{ const v=localStorage.getItem(CCK); if(v&&/^#[0-9a-f]{6}$/i.test(v)) cardC=v; }catch(e){} const applyCard=()=>{ cmBody.style.setProperty('--cmcc',cardC); }; applyCard();
+    { const ccs=document.createElement('style'); ccs.textContent='html.cmcards #cmBody .cmi{--cmcard:var(--cmcc,#262626)}'; document.head.appendChild(ccs); }
     const DAK='cmBgDelAnim'; let dAnim='l'; try{ const v=localStorage.getItem(DAK); if(v==='l'||v==='r'||v==='z'||v==='p') dAnim=v; }catch(e){}
     const LAK='cmBgLikeAnim'; let lAnim='b'; try{ const v=localStorage.getItem(LAK); if(v==='b'||v==='p'||v==='u'||v==='o') lAnim=v; }catch(e){} window.__cmLikeAnim=lAnim;
     window.__cmStkAnim='n'; try{ const v=localStorage.getItem('cmBgStkAnim'); if(v==='n'||v==='d'||v==='f'||v==='r') window.__cmStkAnim=v; }catch(e){}   // Sticker animation: d=Default (expression), f=Floating particle, r=Radial burst
@@ -11382,15 +11384,15 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       +'#cmCuBack .wvtg{margin-left:auto;width:40px;height:22px;border-radius:11px;background:#555;position:relative;flex:none;transition:background .15s}#cmCuBack .wvtg i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#ddd;transition:transform .15s}#cmCuBack .wvtg.on{background:#3ea6ff}#cmCuBack .wvtg.on i{transform:translateX(18px);background:#fff}#cmCuBack .cmsrow.wvoff .icsw{opacity:.35}#cmCuBack .cuhd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px 22px}#cmCuBack .cuhd h2{padding:0;margin:0}#cmCuBack .cuhd .material-symbols-outlined{cursor:pointer;font-size:24px;color:#ccc}'
       +'#cmCuList{position:fixed;z-index:300;display:none;background:#383838;border-radius:10px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.55);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#cmCuList.show{display:block}#cmCuList div{padding:12px 16px;font-size:15px;cursor:pointer;white-space:nowrap}#cmCuList div:active{background:#4a4a4a}#cmCuList div.on{color:#3ea6ff}#cmCuList div.dis{opacity:.38;pointer-events:none}';
     document.head.appendChild(cucss);
-    const CUR=[['bg','wallpaper','Background'],['txt','format_color_text','Text color'],['ic','palette','Icon color'],['wv','graphic_eq','Waveform'],['ea','animation','Entry animation'],['da','delete','Delete animation'],['la','thumb_up','Like animation'],['sa','emoji_emotions','Sticker animation']];
+    const CUR=[['bg','wallpaper','Background'],['txt','format_color_text','Text color'],['card','rounded_corner','Card color'],['ic','palette','Icon color'],['wv','graphic_eq','Waveform'],['ea','animation','Entry animation'],['da','delete','Delete animation'],['la','thumb_up','Like animation'],['sa','emoji_emotions','Sticker animation']];
     const CUB=document.createElement('div'); CUB.className='dlg-back'; CUB.id='cmCuBack';
-    CUB.innerHTML='<div class="dlg"><div class="cuhd"><h2>Customization</h2><span class="material-symbols-outlined" id="cmCuX" role="button" aria-label="Close">close</span></div>'+CUR.map(r=>{ const bx=['txt','ea','da','la','sa'].indexOf(r[0])>=0; return '<div class="cmsrow'+(bx?' cmsad':'')+'" data-k="'+r[0]+'"><span class="material-symbols-outlined">'+r[1]+'</span><span class="cmsn">'+r[2]+'</span>'+(r[0]==='wv'?'<span class="wvtg" role="switch"><i></i></span>':'')+((r[0]==='ic'||r[0]==='wv')?'<span class="icsw"></span>':'')+(bx?'<span class="cmssel" data-b="'+r[0]+'"><span class="cmsv"></span><span class="material-symbols-outlined">arrow_drop_down</span></span>':'')+'</div>'; }).join('')+'</div>';
+    CUB.innerHTML='<div class="dlg"><div class="cuhd"><h2>Customization</h2><span class="material-symbols-outlined" id="cmCuX" role="button" aria-label="Close">close</span></div>'+CUR.map(r=>{ const bx=['txt','ea','da','la','sa'].indexOf(r[0])>=0; return '<div class="cmsrow'+(bx?' cmsad':'')+'" data-k="'+r[0]+'"><span class="material-symbols-outlined">'+r[1]+'</span><span class="cmsn">'+r[2]+'</span>'+(r[0]==='wv'?'<span class="wvtg" role="switch"><i></i></span>':'')+((r[0]==='ic'||r[0]==='wv'||r[0]==='card')?'<span class="icsw"></span>':'')+(bx?'<span class="cmssel" data-b="'+r[0]+'"><span class="cmsv"></span><span class="material-symbols-outlined">arrow_drop_down</span></span>':'')+'</div>'; }).join('')+'</div>';
     document.body.appendChild(CUB);
     const CUL=document.createElement('div'); CUL.id='cmCuList'; document.body.appendChild(CUL);
     const cuCur=k=>k==='ea'?eAnim:k==='da'?dAnim:k==='la'?lAnim:k==='sa'?(window.__cmStkAnim||'n'):k==='txt'?txt:'';
     const cuLbl=k=>{ const o=(OPTS[k]||[]).find(z=>z[0]===cuCur(k)); return o?o[1]:''; };
     const cuPaint=()=>{ CUB.querySelectorAll('.cmssel').forEach(b=>{ b.querySelector('.cmsv').textContent=cuLbl(b.dataset.b); });
-      CUB.querySelector('[data-k="ic"] .icsw').style.background=ic; CUB.querySelector('[data-k="wv"] .icsw').style.background=window.__cmWvCol||'#3ea6ff';
+      CUB.querySelector('[data-k="ic"] .icsw').style.background=ic; CUB.querySelector('[data-k="card"] .icsw').style.background=cardC; CUB.querySelector('[data-k="wv"] .icsw').style.background=window.__cmWvCol||'#3ea6ff';
       CUB.querySelector('.wvtg').classList.toggle('on',!!window.__cmWvOn); CUB.querySelector('[data-k="wv"]').classList.toggle('wvoff',!window.__cmWvOn); };   // Default background-এ Text color বদলানোর দরকার নেই
     const cuListClose=()=>{ CUL.classList.remove('show'); CUL._k=''; CUB.querySelectorAll('.cmssel.open').forEach(b=>b.classList.remove('open')); };
     const cuListOpen=(k,anchor,box)=>{ CUL._k=k; const cur=cuCur(k);
@@ -11415,6 +11417,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       const row=e.target.closest('.cmsrow'); if(!row||row.classList.contains('cmsdis')) return; const k=row.dataset.k;
       if(e.target.closest('.wvtg')){ window.__cmWvOn=!window.__cmWvOn; try{ localStorage.setItem('cmBgWaveOn',window.__cmWvOn?'1':'0'); }catch(_){} cuPaint(); return; }
       if(k==='bg'){ closeCu(); if(window.__cmBgOpen) window.__cmBgOpen(); return; }   // Background window খুললে Customization বন্ধ
+      if(k==='card'){ cuWheel(cardC,hx=>{ cardC=hx; try{ localStorage.setItem(CCK,cardC); }catch(_){} applyCard(); cuPaint(); },'Card color'); return; }
       if(k==='ic'){ cuWheel(ic,hx=>{ ic=hx; try{ localStorage.setItem(ICK,ic); }catch(_){} applyIc(); cuPaint(); },'Icon color'); return; }
       if(k==='wv'){ if(!window.__cmWvOn) return; cuWheel(window.__cmWvCol||'#3ea6ff',hx=>{ window.__cmWvCol=hx; try{ localStorage.setItem('cmBgWave',hx); }catch(_){} cuPaint(); },'Waveform color'); return; }
       const box=row.querySelector('.cmssel'); if(CUL.classList.contains('show')&&CUL._k===k){ cuListClose(); return; } cuListOpen(k,box||row,box); });
@@ -12440,6 +12443,8 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       }catch(_){ return true; } }
     function startWatch(){ if(SK.tm){ clearInterval(SK.tm); SK.tm=0; } if(!SK.ctx) return;
       SK.tm=setInterval(()=>{ if(!SK.act){ clearInterval(SK.tm); SK.tm=0; return; } if(!alive()) window.__spkStop(); },250); }
+    // Comments window / Edit history-তে audio attachment play-pause বা তীর (open player) চাপলে speak ও speak bar বন্ধ
+    document.addEventListener('click',e=>{ try{ if(!SK.act) return; const b=e.target.closest&&e.target.closest('.apl,.aop'); if(b&&b.closest('.cmaud')&&b.closest('#cmBody,#ehList')) window.__spkStop(); }catch(_){} },true);
     // Edit / Reply / reply-to-reply চাপলে speak bar বন্ধ (দুটোই __cmFootShow ডাকে)
     { const fs0=window.__cmFootShow; window.__cmFootShow=function(){ try{ if(SK.act) window.__spkStop(); }catch(_){} return fs0?fs0.apply(this,arguments):undefined; }; }
   }
@@ -18166,13 +18171,14 @@ body:has(#cmExBack.show) #cwBack{z-index:140}body:has(#cmExBack.show) #cropWin.c
   const usAdd=src=>{ if(!src) return; const ao=jr(ANON_K); if(ao[src]!==undefined) return; let an=null; try{ an=window.__evAn?window.__evAn():null; }catch(_){} ao[src]=an; jw(ANON_K,ao); };
   setInterval(usSweep,1000);
   // Exam চলাকালীন Comments window-এর card: নীল icon লাল + card-এর একেবারে নিচে লাল progress bar (live location window-এর মতো; চলতে চলতে ভরে)
-  { const est=document.createElement('style'); est.textContent='#cmBody .cmex{position:relative;overflow:hidden}#cmBody .cmex.exrun>.material-symbols-outlined{color:#ff3b30}#cmBody .cmex>.exbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#2a2a2a;pointer-events:none}#cmBody .cmex>.exbar i{display:block;height:100%;width:0;background:#ff3b30;transition:width 1s linear}'; document.head.appendChild(est);
+  { const est=document.createElement('style'); est.textContent='.cmex{position:relative;overflow:hidden}.cmex.exrun>.material-symbols-outlined{color:#ff3b30}.cmex>.exbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#2a2a2a;pointer-events:none}.cmex>.exbar i{display:block;height:100%;width:0;background:#ff3b30;transition:width 1s linear}'; document.head.appendChild(est);
     const exPct=r=>Math.max(0,Math.min(100,(Date.now()-r.s)/Math.max(1000,r.e-r.s)*100)).toFixed(2)+'%';
-    const exTick=()=>{ document.querySelectorAll('#cmBody .cmex[data-exid]').forEach(c=>{ const id=c.dataset.exid, a=(window.__exReg||{})[id]; let run=null; if(a){ const s=stOf(id,+a.exs||900); if(s.k==='run') run={s:s.s,e:s.e}; }
+    const exTick=()=>{ document.querySelectorAll('.cmex[data-exid]').forEach(c=>{ const id=c.dataset.exid, a=(window.__exReg||{})[id]; let run=null; if(a){ const s=stOf(id,+a.exs||900); if(s.k==='run') run={s:s.s,e:s.e}; }
       c.classList.toggle('exrun',!!run); let b=c.querySelector(':scope>.exbar'); if(!run){ if(b) b.remove(); return; }
       if(!b){ b=document.createElement('div'); b.className='exbar'; b.innerHTML='<i></i>'; c.insertBefore(b,c.firstChild); const f0=b.firstChild; f0.style.transition='none'; f0.style.width=exPct(run); void f0.offsetWidth; f0.style.transition=''; }
       b.firstChild.style.width=exPct(run); }); };
-    setInterval(exTick,1000); window.__exTick=exTick; }
+    setInterval(exTick,1000); window.__exTick=exTick;
+    { let exRaf=0; new MutationObserver(ms=>{ if(exRaf) return; if(!ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&((n.matches&&n.matches('.cmex'))||(n.querySelector&&n.querySelector('.cmex')))))) return; exRaf=requestAnimationFrame(()=>{ exRaf=0; exTick(); }); }).observe(document.body,{childList:true,subtree:true}); } }
   const fm=ts=>{ const d=new Date(ts), n=new Date(), tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); return d.toDateString()===n.toDateString()?tm:d.toLocaleDateString([],{day:'numeric',month:'short'})+', '+tm; };
   const fmtDur=sec=>{ const o=DUR.find(z=>z[2]===sec); if(o) return o[1]; const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=sec%60, a=[]; if(h) a.push(h+'h'); if(m) a.push(m+'m'); if(x) a.push(x+'s'); return a.join(' ')||'0s'; };
   const hms=n=>{ const h=Math.floor(n/3600), m=Math.floor(n%3600/60), x=n%60, pd=v=>(v<10?'0':'')+v; return h?h+':'+pd(m)+':'+pd(x):pd(m)+':'+pd(x); };
