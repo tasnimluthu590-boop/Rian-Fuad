@@ -1,11 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@font-face{font-family:CkIcon;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMiTgNYUAAAEoAAAAYGNtYXAADOBUAAABkAAAADRnbHlmaEr5SgAAAcwAAACCaGVhZDFw26IAAACsAAAANmhoZWEGQgPqAAAA5AAAACRobXR4A+gAAAAAAYgAAAAIbG9jYQAhAEEAAAHEAAAACG1heHAABgASAAABCAAAACBuYW1lmpcLkwAAAlAAAABdcG9zdJpSPjYAAAKwAAAAOAABAAAAAQAAqdIp+F8PPPUAAQPoAAAAAOc5zDUAAAAA5znMNQBk/5wDhAK8AAAAAwACAAAAAAAAAAEAAAMg/zgAAAPoAAAAyAMgAAEAAAAAAAAAAAAAAAAAAAABAAEAAAADABAAAgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwPoAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAPz8/PwAA4ADgAQMg/zgAAAMgAMgAAAAAAAAAAAAAAAAAAAAgAAAD6AAAAAAAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAADgAf//AADgAP//IAEAAQAAAAAAAAAAACEAQQACAGT/nAOEArwABwAPAAAkBiAmEDYgFgYmIAYQFiA2A4Tq/rTq6gFM6ku+/vK+vgEOvobq6gFM6uofvr7+8r6+AAACAGT/nAOEArwABwANAAAkBiAmEDYgFgUXAScBJwOE6v606uoBTOr9fq0BQUD+/WuG6uoBTOrqxqwBTT7+9WwAAAAAAAQANgABAAAAAAABAAYAAAABAAAAAAACAAcABgADAAEECQABAAwADQADAAEECQACAA4AGUNrSWNvblJlZ3VsYXIAQwBrAEkAYwBvAG4AUgBlAGcAdQBsAGEAcgAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAECAQMHdW5pRTAwMAd1bmlFMDAx) format('truetype');unicode-range:U+E000-E001;font-display:block}</style></head><body>
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Gopal Bhar Max</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0f0f0f;--text:#fff;--sub:#aaa;--chip:#272727;--line:#3f3f3f}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:Roboto,Arial,"Noto Sans Bengali",sans-serif;max-width:600px;margin:0 auto;padding-bottom:70px}
+body{background:var(--bg);color:var(--text);font-family:Roboto,Arial,CkIcon,"Noto Sans Bengali",sans-serif;max-width:600px;margin:0 auto;padding-bottom:70px}
 .top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
 .top div span{margin-left:22px}
 .top .left{margin:0}
@@ -4548,7 +4548,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
   eh.innerHTML='<div class="abar"><span class="material-symbols-outlined" id="ehBack" style="cursor:pointer">arrow_back</span><span class="ttl2">Edit history</span></div><div id="ehList"></div>';
   document.body.appendChild(eh); $('ehBack').onclick=()=>eh.classList.remove('show');
   let ehCtx=null;
-  const ehMeta=n=>(n&&n.closest&&n.closest('#ehList .ehi[data-cur="1"]'))?{xm:0}:ehCtx?{xm:1,lbl:ehCtx.r?'Show in replies':'Show in comments',go:()=>{ eh.classList.remove('show'); window.__cmShowIn({c:ehCtx.c,r:ehCtx.r,id:ehCtx.id}); }}:null;
+  const ehMeta=n=>(n&&n.closest&&n.closest('#ehList .ehi[data-cur="1"]'))?{xm:0}:ehCtx?{xm:1}:null;   // Edit history: viewer menu-তে Show in comments / replies নেই
   const ehLink=t=>{ if(!t||!window.__cmUrlSegs) return; const host=(t.children.length===1&&t.firstElementChild.tagName==='SPAN'&&!t.firstElementChild.className)?t.firstElementChild:t; const str=host.textContent, sg=window.__cmUrlSegs(str); if(!sg.length) return; host.textContent=''; let last=0;   // Edit history-র text-এর লিংক নীল; চাপলে খোলে, hold করলে Copy link / Share link
     sg.forEach(g=>{ if(g.s>last) host.appendChild(document.createTextNode(str.slice(last,g.s))); const a=document.createElement('a'); a.className='cmlink'; a.href=g.href; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=g.u; host.appendChild(a); last=g.e; }); if(last<str.length) host.appendChild(document.createTextNode(str.slice(last))); };
   { const st=document.createElement('style'); st.textContent='#ehList .eht a.cmlink{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;color:#3ea6ff;text-decoration:none;word-break:break-all;cursor:pointer}'; document.head.appendChild(st); }
@@ -5163,9 +5163,9 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     lsRow.innerHTML='<span class="material-symbols-outlined">format_list_bulleted</span><span class="cmtsn">List style</span><span class="cmlsb">'+LSD.map(d=>'<span data-ls="'+d[0]+'" role="button" aria-pressed="false" title="'+d[2]+'">'+d[1]+'</span>').join('')+'</span>';
     row.after(lsRow);
     const ckRow=document.createElement('div'); ckRow.className='cmtsRow cmlsRow'; ckRow.id='cmCkRow';
-    ckRow.innerHTML='<span class="material-symbols-outlined">check_circle</span><span class="cmtsn">Checkbox</span><span class="cmlsb"><span data-ck="1" role="button" aria-pressed="false" title="Add checkbox">\u25EF</span></span>';
+    ckRow.innerHTML='<span class="material-symbols-outlined">check_circle</span><span class="cmtsn">Checkbox</span>'; ckRow.style.cursor='pointer'; ckRow.setAttribute('role','button');
     lsRow.after(ckRow);
-    { const st3=document.createElement('style'); st3.textContent='#cmSetBack #cmTsRow{gap:14px;padding-right:10px}#cmSetBack #cmTsRow .cmtsn{flex:none;overflow:visible;text-overflow:clip;max-width:none}#cmSetBack #cmTsRow .cmtsb{margin-left:auto}#cmSetBack .cmlsRow{gap:22px;padding-right:6px}#cmSetBack .cmlsRow .cmlsb{margin-left:-14px}#cmSetBack .cmlsRow .cmtsn{flex:none;overflow:visible;text-overflow:clip;max-width:none}#cmSetBack .cmlsb{display:flex;flex:1 1 auto;min-width:0;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cmSetBack .cmlsb::-webkit-scrollbar{display:none}#cmSetBack .cmlsb>span:first-child{margin-left:auto}#cmSetBack .cmlsb span{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#aaa;font-size:16px;font-weight:600;line-height:1;user-select:none;-webkit-user-select:none}#cmSetBack .cmlsb span.on{background:#3ea6ff;color:#0f0f0f}#cmSetBack .dlg .cmlsb,#cmSetBack .dlg .cmlsb *{touch-action:pan-x pan-y}#cmSetBack .dlg .cmlsb{overflow-x:auto;overscroll-behavior-x:contain}'; document.head.appendChild(st3); }
+    { const st3=document.createElement('style'); st3.textContent='#cmSetBack #cmTsRow{gap:22px;padding-right:6px}#cmSetBack #cmTsRow .cmtsn{flex:none;overflow:visible;text-overflow:clip;max-width:none}#cmSetBack #cmTsRow .cmtsb{margin-left:auto}#cmSetBack .cmlsRow{gap:22px;padding-right:6px}#cmSetBack .cmlsRow .cmlsb{margin-left:-14px}#cmSetBack .cmlsRow .cmtsn{flex:none;overflow:visible;text-overflow:clip;max-width:none}#cmSetBack .cmlsb{display:flex;flex:1 1 auto;min-width:0;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cmSetBack .cmlsb::-webkit-scrollbar{display:none}#cmSetBack .cmlsb>span:first-child{margin-left:auto}#cmSetBack .cmlsb span{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#aaa;font-size:16px;font-weight:600;line-height:1;user-select:none;-webkit-user-select:none}#cmSetBack .cmlsb span.on{background:#3ea6ff;color:#0f0f0f}#cmSetBack .dlg .cmlsb,#cmSetBack .dlg .cmlsb *{touch-action:pan-x pan-y}#cmSetBack .dlg .cmlsb{overflow-x:auto;overscroll-behavior-x:contain}'; document.head.appendChild(st3); }
     const lsMark0=(k,n)=>{ const B={D:'\u2022',H:'\u25CB',Q:'\u25AA',C:'\u2713',W:'\u27A2',X:'\u2794',M:'\u2756',Y:'\u2666'}; if(B[k]) return B[k]; if(k==='N') return n+'.'; let r='',v=n; if(k==='A'){ while(v>0){ v--; r=String.fromCharCode(97+v%26)+r; v=Math.floor(v/26); } return r+'.'; } const RR=[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']]; for(const q of RR) while(v>=q[0]){ r+=q[1]; v-=q[0]; } return r+'.'; };
     const lsMark=(k,n)=>{ const p={E:'N',F:'A',G:'R'}[k]; return p?lsMark0(p,n).replace(/\.$/,')'):lsMark0(k,n); };
     window.__lsApply=(c,txt)=>{ const m=LSRE.exec((c&&c.ts)||''); if(!m||typeof txt!=='string'||!txt) return txt; let n=0; return txt.split('\n').map(l=>{ if(!l.trim()) return l; n++; return lsMark(m[0],n)+' '+l; }).join('\n'); };
@@ -5196,7 +5196,25 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     window.__tsEditBegin=t=>{ if(sv===null) sv=window.__tsStr(); window.__tsSet(t); };
     window.__tsReset=()=>{ if(sv!==null){ const t=sv; sv=null; window.__tsSet(t); } };
     row.addEventListener('click',e=>{ const b=e.target.closest('[data-ts]'); if(!b) return; e.stopPropagation(); TS[b.dataset.ts]=TS[b.dataset.ts]?0:1; paint(); if(window.__tsChg) window.__tsChg(); });
-    ckRow.addEventListener('click',e=>{ const b=e.target.closest('[data-ck]'); if(!b) return; e.stopPropagation(); const ti=document.getElementById('cmIn'); if(!ti||ti.disabled) return; const a=ti.selectionStart==null?ti.value.length:ti.selectionStart, z=ti.selectionEnd==null?a:ti.selectionEnd; ti.setRangeText('\u25EF',a,z,'end'); ti.dispatchEvent(new Event('input',{bubbles:true})); });
+    ckRow.addEventListener('click',e=>{ e.stopPropagation(); const ti=document.getElementById('cmIn'); if(!ti||ti.disabled) return; const a=ti.selectionStart==null?ti.value.length:ti.selectionStart, z=ti.selectionEnd==null?a:ti.selectionEnd; ti.setRangeText('\uE000',a,z,'end'); const sb=document.getElementById('cmSetBack'); if(sb) sb.classList.remove('show'); ti.dispatchEvent(new Event('input',{bubbles:true})); try{ ti.focus(); ti.setSelectionRange(a+1,a+1); }catch(_){} });
+    // Tap a checkbox inside the comment / reply box to check / uncheck it
+    { const CK0='\uE000', CK1='\uE001';
+      const ckRect=(ti,idx)=>{ const cs=getComputedStyle(ti), br=ti.getBoundingClientRect(), d=document.createElement('div');
+        ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','lineHeight','wordSpacing','textIndent','tabSize','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','textAlign'].forEach(p=>{ d.style[p]=cs[p]; });
+        d.style.cssText+=';position:fixed;visibility:hidden;pointer-events:none;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;left:'+br.left+'px;top:'+br.top+'px;width:'+br.width+'px;height:'+br.height+'px';
+        const sp=document.createElement('span'); sp.textContent=ti.value.charAt(idx);
+        d.appendChild(document.createTextNode(ti.value.slice(0,idx))); d.appendChild(sp); d.appendChild(document.createTextNode(ti.value.slice(idx+1)+'\u200b'));
+        document.body.appendChild(d); d.scrollTop=ti.scrollTop; const r=sp.getBoundingClientRect(); d.remove(); return r; };
+      // Measure the tap before focusing grows / scrolls the box (layout moves after pointerdown)
+      let ckHit=null;
+      document.addEventListener('pointerdown',e=>{ ckHit=null; const ti=e.target; if(!ti||ti.id!=='cmIn'||ti.disabled) return; const v=ti.value, pad=8;
+        for(let idx=0;idx<v.length;idx++){ const ch=v.charAt(idx); if(ch!==CK0&&ch!==CK1) continue; const r=ckRect(ti,idx);
+          if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad){ ckHit={idx:idx,ch:ch,t:Date.now()}; break; } } },true);
+      document.addEventListener('click',e=>{ const ti=e.target; if(!ti||ti.id!=='cmIn'||!ckHit) return; const h=ckHit; ckHit=null; if(Date.now()-h.t>2500||ti.value.charAt(h.idx)!==h.ch) return; const p=ti.selectionStart;
+        ti.setRangeText(h.ch===CK0?CK1:CK0,h.idx,h.idx+1,'preserve'); try{ ti.setSelectionRange(p,p); }catch(_){} ti.dispatchEvent(new Event('input',{bubbles:true})); e.stopImmediatePropagation(); },true);
+      document.addEventListener('click',e=>{ const ti=e.target; if(!ti||ti.id!=='cmIn'||ti.disabled) return; const p=ti.selectionStart; if(p==null||p!==ti.selectionEnd) return;
+        for(const idx of [p-1,p]){ if(idx<0) continue; const ch=ti.value.charAt(idx); if(ch!==CK0&&ch!==CK1) continue; const r=ckRect(ti,idx), pad=6;
+          if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad){ ti.setRangeText(ch===CK0?CK1:CK0,idx,idx+1,'preserve'); try{ ti.setSelectionRange(p,p); }catch(_){} ti.dispatchEvent(new Event('input',{bubbles:true})); return; } } },true); }
     lsRow.addEventListener('click',e=>{ const b=e.target.closest('[data-ls]'); if(!b) return; e.stopPropagation(); LS=(LS===b.dataset.ls)?'':b.dataset.ls; paint(); norm(); try{ if(window.__lsSeed) window.__lsSeed(); }catch(_){} if(window.__tsChg) window.__tsChg(); });
     // ---- লেখার সময়ই চিহ্ন: List style চালু থাকলে comment box-এর প্রতিটি লাইনের আগে 1. / a. / • ইত্যাদি বসে; Enter চাপলে পরের লাইনে পরের চিহ্ন; খালি চিহ্নে Enter / Backspace চাপলে চিহ্ন সরে ----
     let AK='';   // এই মুহূর্তে textbox-এর লেখায় যে ধরনের চিহ্ন বসে আছে
@@ -9576,10 +9594,10 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const smLoadImg=src=>new Promise(res=>{ if(!src) return res(null); const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=src; });
   const smLetterAv=(cx,x,y,R)=>{ const cs=getComputedStyle(document.documentElement), ch=(cs.getPropertyValue('--av-ch')||'').trim().replace(/^["']|["']$/g,''), bg=(cs.getPropertyValue('--av-bg')||'').trim()||'#1976d2';
     cx.save(); cx.beginPath(); cx.arc(x,y,R,0,Math.PI*2); cx.closePath(); cx.fillStyle=bg; cx.fill();
-    if(ch){ cx.fillStyle='#fff'; cx.font='500 '+Math.round(R*0.92)+'px Roboto,Arial,"Noto Sans Bengali",sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(ch,x,y+Math.round(R*0.04)); }
+    if(ch){ cx.fillStyle='#fff'; cx.font='500 '+Math.round(R*0.92)+'px Roboto,Arial,CkIcon,"Noto Sans Bengali",sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(ch,x,y+Math.round(R*0.04)); }
     cx.restore(); cx.textAlign='left'; cx.textBaseline='top'; };
   async function smPdfPages(list){
-    const W=1240,H=1754,PAD=96,BG='#212121',FONT='Roboto,Arial,"Noto Sans Bengali",sans-serif', pages=[]; let cv,cx,y;
+    const W=1240,H=1754,PAD=96,BG='#212121',FONT='Roboto,Arial,CkIcon,"Noto Sans Bengali",sans-serif', pages=[]; let cv,cx,y;
     try{ await document.fonts.load('500 58px Roboto'); await document.fonts.ready; }catch(_){}
     const newPage=()=>{ cv=document.createElement('canvas'); cv.width=W; cv.height=H; cx=cv.getContext('2d'); cx.fillStyle=BG; cx.fillRect(0,0,W,H); cx.textBaseline='top'; y=PAD; };
     const flush=()=>{ const b=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); pages.push(u); cv.width=cv.height=0; };
@@ -9613,7 +9631,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     return pages; }
 
   async function smPollPages(list){
-    const W=1240,H=1754,PAD=96,BG='#212121',FONT='Roboto,Arial,"Noto Sans Bengali",sans-serif', pages=[]; let cv,cx,y;
+    const W=1240,H=1754,PAD=96,BG='#212121',FONT='Roboto,Arial,CkIcon,"Noto Sans Bengali",sans-serif', pages=[]; let cv,cx,y;
     try{ await document.fonts.load('500 58px Roboto'); await document.fonts.ready; }catch(_){}
     const p=smPl()||{q:'',opts:[]}, quiz=!!p.quiz;
     const newPage=()=>{ cv=document.createElement('canvas'); cv.width=W; cv.height=H; cx=cv.getContext('2d'); cx.fillStyle=BG; cx.fillRect(0,0,W,H); cx.textBaseline='top'; cx.textAlign='left'; y=PAD; };
@@ -9665,7 +9683,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     flush();
     return pages; }
   async function smEvPages(list){
-    const W=1240,H=1754,PAD=96,BG='#212121',FONT='Roboto,Arial,"Noto Sans Bengali",sans-serif', pages=[]; let cv,cx,y;
+    const W=1240,H=1754,PAD=96,BG='#212121',FONT='Roboto,Arial,CkIcon,"Noto Sans Bengali",sans-serif', pages=[]; let cv,cx,y;
     try{ await document.fonts.load('500 58px Roboto'); await document.fonts.ready; }catch(_){}
     const evo=(window.__evGet&&window.__evGet(smSrc))||{}, p={q:evo.n||'Event',opts:[]}, quiz=false;
     const newPage=()=>{ cv=document.createElement('canvas'); cv.width=W; cv.height=H; cx=cv.getContext('2d'); cx.fillStyle=BG; cx.fillRect(0,0,W,H); cx.textBaseline='top'; cx.textAlign='left'; y=PAD; };
@@ -12633,8 +12651,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     { const po=e.target.closest('.cmpoll .plo'); if(po){ const th=po.closest('.thr[data-cid]'), x0=curX(), c0=x0&&th&&x0.cmts.find(y=>String(y.id)===String(th.dataset.cid));
         if(c0&&!c0.del&&c0.att&&c0.att.poll){ const p=c0.att.poll, i=+po.dataset.pi; const vl=window.pvList(p), k0=vl.findIndex(x=>x.i===i), mu=!!p.multi&&!p.quiz; if(k0>=0){ if(!p.rm||p.quiz) return; vl.splice(k0,1); } else { if(!mu&&p.my>=0) return; vl.push(Object.assign({id:Math.random().toString(36).slice(2)+Date.now().toString(36),t:new Date().toISOString(),i:i},(cmSet.an&&cmAnon.pl!==false)?{an:{n:(cmAnon.n||'Anonymous'),p:cmAnon.p||''}}:{})); } p.my=vl.length?vl[vl.length-1].i:-1; saveC(); po.closest('.cmpoll').innerHTML=pollInner(p); } return; }
       if(e.target.closest('.cmpoll')) return; }
-    const cmAttMeta=n=>{ const rp=n.closest('.cmi[data-rid]'); if(rp){ const rid=rp.dataset.rid, cid=cmOpen; return {lbl:'Show in replies',go:()=>window.__cmShowIn({c:cid,r:true,id:rid})}; }
-      const th=n.closest('.thr[data-cid]'), cid=th?th.dataset.cid:cmOpen; return {lbl:'Show in comments',go:()=>window.__cmShowIn({c:cid,r:false,id:cid})}; };
+    const cmAttMeta=n=>({});   // Comments window-এর viewer / player 3 dot menu-তে Show in comments / replies নেই
     // Replies page: minimize করা (লুকানো) sub reply-র photo / GIF / video-ও swipe তালিকায় থাকে — DOM নয়, data থেকে দেখানোর ক্রমে তালিকা বানানো হয়
     // Replies page viewer 3 dot menu > Swipe media: all / main only / sub only / নির্দিষ্ট main reply-র sub reply (পছন্দ window.__rpSwMode-এ থাকে)
     const repBuild=(rid0,mode,strict)=>{ const x=curX(); if(!x||!inRep) return null; const oc=x.cmts.find(y=>y.id===cmOpen); if(!oc) return null;
@@ -12654,7 +12671,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
         if(!anchor) anchor=L.find(r=>ord.indexOf(r)>=oi)||L[L.length-1];
         at=L.indexOf(anchor); }
       const cid=oc.id;
-      const items=L.map(r=>({k:r.att.k==='video'?'video':r.att.k==='voice'?'voice':'photo',src:r.att.src,dur:+r.att.dur||0,bid:r.att.bid||'',lbl:'Show in replies',go:()=>window.__cmShowIn({c:cid,r:true,id:r.id}),
+      const items=L.map(r=>({k:r.att.k==='video'?'video':r.att.k==='voice'?'voice':'photo',src:r.att.src,dur:+r.att.dur||0,bid:r.att.bid||'',
         sw:m=>{ const q=repBuild(r.id,m,false); if(q) window.__rpSwMode=m; return q; }, swm:()=>window.__rpSwMode||'all',
         back:()=>{ const q='[data-rid="'+r.id+'"]'; let el=cmBody.querySelector(q); if(!el){ const tp=topOf.get(r.id); if(tp&&cmColl.has(String(tp.id))){ cmColl.delete(String(tp.id)); drawCm(); el=cmBody.querySelector(q); } } if(el){ const rc=el.getBoundingClientRect(); if(rc.top<56||rc.bottom>innerHeight-8) el.scrollIntoView({block:'center'}); } }}));
       return {list:items,at:at}; };
@@ -12665,7 +12682,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const cmMainSeq=k=>{ const x=curX(); if(!x) return false;
       const cs=PINS.first(pinT(),sortedC(x)).filter(c=>!c.del&&!c.hid&&c.att&&c.att.src&&(c.att.k==='photo'||c.att.k==='gif'||c.att.k==='video'||c.att.k==='voice'));   // photo + video একসাথে
       const at=cs.findIndex(c=>String(c.id)===String(cmOpen)); if(at<0) return false;
-      window.__openMixList(cs.map(c=>({k:c.att.k==='video'?'video':c.att.k==='voice'?'voice':'photo',src:c.att.src,dur:+c.att.dur||0,bid:c.att.bid||'',lbl:'Show in comments',go:()=>window.__cmShowIn({c:c.id,r:false,id:c.id})})),at);
+      window.__openMixList(cs.map(c=>({k:c.att.k==='video'?'video':c.att.k==='voice'?'voice':'photo',src:c.att.src,dur:+c.att.dur||0,bid:c.att.bid||''})),at);
       return true; };
     { const pvI=e.target.closest('.cmatt img[data-pv]'); if(pvI){ if(inRep&&!isRepAtt(pvI)){ if(!cmMainSeq('img')) window.openPhotoViewer(pvI._orig||pvI.currentSrc||pvI.src); return; } if(repSeq(pvI)) return; window.__openMixSeq(cmBody,pvI,repFlt,cmAttMeta); return; } }
     { const gf=e.target.closest('.cmatt.cmgif'); if(gf){ const im=gf.querySelector('img'); if(im){ if(inRep&&!isRepAtt(im)){ if(!cmMainSeq('img')) window.openPhotoViewer(im._orig||im.src); return; } if(repSeq(im)) return; window.__openMixSeq(cmBody,im,repFlt,cmAttMeta); } return; } }
@@ -13987,7 +14004,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       return {h:path.some(n=>n.hid), ah:path.slice(0,-1).some(n=>n.hid), cx:cx}; }catch(e){ return null; } };
     const openM=(a,x,y,ov)=>{
       if(!ov&&hEl&&hEl.closest&&!hEl.closest('#seBody')&&!a._ctx&&a.k==='event'){ const rp=hEl.closest('.cmi[data-rid]'), th=hEl.closest('.thr[data-cid]'), cc=th?th.dataset.cid:cmOpen; if(rp&&cmPost!=null) a=Object.assign({},a,{_ctx:{p:cmPost,c:cmOpen,r:true,id:rp.dataset.rid}}); else if(cmPost!=null&&cc!=null) a=Object.assign({},a,{_ctx:{p:cmPost,c:cc,r:false,id:cc}}); }
-      const items=ov||(()=>{ let l=atMenuItems({a:a,old:!!(hEl&&hEl.closest&&hEl.closest('#ehList .ehi:not([data-cur="1"])'))}); const cx=a._ctx||seFind(String(a.src)); if(hEl&&hEl.closest&&hEl.closest('#seBody')&&cx&&cx.c!=null) l=[{i:cx.r?'forum':'comment',t:cx.r?'Show in replies':'Show in comments',f:()=>{ if(window.__openCmAt) window.__openCmAt(cx.p,cx.c,cx.r?cx.id:''); }},{div:1}].concat(l); if(hEl&&hEl.closest&&hEl.closest('#seBody .sevw')){ const hs=window.__seState(a.src); if(hs&&hs.h){ const rm=l.filter(o=>o.t==='Remove from Saved events'), go=hs.ah?[]:l.filter(o=>o.t==='Show in replies'||o.t==='Show in comments'); l=go.length?go.concat([{div:1}],rm):rm; } } return l; })(); if(!ov&&!items.some(o=>!o.div)) return false; atMn.innerHTML='<div class="atmb"></div>'; atMn.style.zIndex='130';
+      const items=ov||(()=>{ let l=atMenuItems({a:a,old:!!(hEl&&hEl.closest&&hEl.closest('#ehList .ehi:not([data-cur="1"])'))}); const cx=a._ctx||seFind(String(a.src)); if(hEl&&hEl.closest&&hEl.closest('#seBody')&&cx&&cx.c!=null) l=[{i:cx.r?'forum':'comment',t:cx.r?'Show in replies':'Show in comments',f:()=>{ if(window.__cmGo) window.__cmGo(cx.p,cx.c,cx.r?cx.id:''); }},{div:1}].concat(l); if(hEl&&hEl.closest&&hEl.closest('#seBody .sevw')){ const hs=window.__seState(a.src); if(hs&&hs.h){ const rm=l.filter(o=>o.t==='Remove from Saved events'), go=hs.ah?[]:l.filter(o=>o.t==='Show in replies'||o.t==='Show in comments'); l=go.length?go.concat([{div:1}],rm):rm; } } return l; })(); if(!ov&&!items.some(o=>!o.div)) return false; atMn.innerHTML='<div class="atmb"></div>'; atMn.style.zIndex='130';
       items.forEach(o=>{ if(o.div){ const d=document.createElement('div'); d.className='atdv'; atMn.appendChild(d); return; } const b=document.createElement('button'); b.type='button'; b.innerHTML='<span class="material-symbols-outlined">'+o.i+'</span><span class="lbl">'+o.t+'</span>'+((o.sub||o.chev)?'<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span>':'');
         if(o.dis) b.style.opacity='.4';
         if(o.wl&&window.WL){ try{ window.WL.paint(b,'cv',o.wl); }catch(e){} }
@@ -14057,14 +14074,18 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   }
   window.__openCmAt=openCmAt;
   // From list windows (Saved / My comments / Scheduled / channel comments / attachments): first go to that post in the Posts tab, then open its comments window at the comment / reply. From inside a comments window: open directly.
-  function cmGo(pid,cid,rid){
-    if(cmS.classList.contains('show')){ openCmAt(pid,cid,rid); return; }
+  function cmGo(pid,cid,rid,postOnly){
+    const wsPg=['wlPage','sePage'].map(i=>document.getElementById(i)).filter(z=>z&&z.classList.contains('show'));   // Watch later / Saved events থেকে এলে
+    if(wsPg.length&&cmS.classList.contains('show')&&window.__closeCmNow) window.__closeCmNow();
+    wsPg.forEach(z=>z.classList.remove('show'));
+    if(cmS.classList.contains('show')){ if(postOnly){ if(window.__closeCmNow) window.__closeCmNow(); } else { openCmAt(pid,cid,rid); return; } }
     const x=posts.find(y=>y.id===pid); if(!x){ openCmAt(pid,cid,rid); return; }
     try{ mcPg.classList.remove('show'); }catch(_){} try{ atPg.classList.remove('show'); }catch(_){}
     if(window.__closePr) window.__closePr();
+    { const ac=document.getElementById('acct'); if(ac&&ac.classList.contains('show')){ const ni=document.querySelector('nav .material-symbols-outlined'); if(ni) ni.click(); ac.classList.remove('show'); } }   // Accounts page (z-index 18) channel page ঢেকে রাখে — আগে সেটা বন্ধ করে channel-এ ফেরা
     const tb=[...document.querySelectorAll('.tabs a')].find(z=>z.textContent.trim()==='Posts'); if(tb&&!tb.classList.contains('active')) tb.click();
     try{ if(pVisF!==null&&!!x.priv!==(pVisF===1)){ pVisF=null; if(pVf) pVf.set(null); drawPosts(); } }catch(_){}   // whatever filter is on, bring that post into the list
-    setTimeout(()=>{ const el=document.querySelector('#postList .post[data-id="'+pid+'"]'); if(el){ try{ el.scrollIntoView({block:'center'}); }catch(_){} } setTimeout(()=>openCmAt(pid,cid,rid),350); },150);
+    setTimeout(()=>{ const el=document.querySelector('#postList .post[data-id="'+pid+'"]'); if(el){ try{ el.scrollIntoView({block:'center'}); }catch(_){} if(postOnly){ el.classList.add('cmflash'); setTimeout(()=>el.classList.remove('cmflash'),1700); } } if(!postOnly) setTimeout(()=>openCmAt(pid,cid,rid),350); },150);
   }
   window.__cmGo=cmGo;
   const mcCss=document.createElement('style');
@@ -14173,12 +14194,12 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     a.forEach(i=>{ const k=mcGrp==='date'?dk(tOf(i)):String(i.x.id); if(!B.has(k)) B.set(k,[]); B.get(k).push(i); });
     const keys=[...B.keys()]; if(mcGrp==='date') keys.sort((p,q)=>mcSort===4?p-q:q-p);
     const td=dk(Date.now()), yy=new Date(td), tm=new Date(td); yy.setDate(yy.getDate()-1); tm.setDate(tm.getDate()+1);
-    const lb=k=>{ if(mcGrp==='post') return String(B.get(k)[0].x.txt||'').replace(/\s+/g,' ').trim().slice(0,40)||'Post';
+    const lb=k=>{ if(mcGrp==='post') return String(B.get(k)[0].x.txt||'').replace(/\s+/g,' ').trim().slice(0,40)||'Untitled Post';
       if(k===td) return 'Today'; if(k===yy.getTime()) return 'Yesterday'; if(k===tm.getTime()) return 'Tomorrow';
       const d=new Date(k), o={day:'numeric',month:'long'}; if(d.getFullYear()!==new Date().getFullYear()) o.year='numeric'; return d.toLocaleDateString('en-GB',o); };
     const list=[]; keys.forEach(k=>{ const g=B.get(k); hd.set(g[0],lb(k)); g.forEach(i=>list.push(i)); }); return {list,hd}; }
   function mcDraw(){ if(mcPg.dataset.hi==='5'&&mcTg&&!mcTgList().some(t=>t.k===mcTg)) mcTg=''; let a=mcVis(); const box=$('mcList'), gm=mcGrpMap(a); a=gm.list; { const svT=mcTg; mcTg=''; let al0; try{ al0=mcAll0(); }finally{ mcTg=svT; } const allK=new Set(al0.map(mcKey)); [...mcSel].forEach(k=>{ if(!allK.has(k)) mcSel.delete(k); }); } box.innerHTML=a.length?'':'<p class="empty">'+((mcSearch&&mcQ)?'No results':(mcPg.dataset.hi==='5'?((mcCid!=null||mcTT==='r')?'No tagged replies':'No tagged comments'):mcPg.dataset.hi==='2'?(mcCid!=null?'No hidden replies':'No hidden comments'):(mcPg.dataset.hi==='4'?(mcTT==='r'?'No saved replies':'No saved comments'):mcPg.dataset.hi==='3'?(mcTT==='r'?'No scheduled replies':'No scheduled comments'):(mcTT==='r'?'No replies yet':'No comments yet'))))+'</p>';
-    a.forEach(i=>{ if(gm.hd.has(i)){ const gh=document.createElement('div'); gh.className='mcgh'; gh.textContent=gm.hd.get(i); box.appendChild(gh); } const d=document.createElement('div'); d.className='mci'+(mcSelMode&&mcSel.has(mcKey(i))?' on':''); d.dataset.pid=i.x.id; d.dataset.cid=i.c; d.dataset.rid=i.r?i.o.id:''; d.dataset.key=mcKey(i); if(mcH25()&&i.ah) d.dataset.ah='1'; const s=document.createElement('small'); const hh=mcHid(i); s.textContent=(i.r?'Reply':'Comment')+' \u2022 '+(mcPg.dataset.hi==='3'?schWhen(i.p.at):(timeAgo((hh&&(i.hat||i.o.hidAt))||i.o.posted)+(i.o.ed&&!hh?' (edited)':'')))+(mcPid==null?' \u2022 ':''); const cl=document.createElement('span'); cl.className='mcnm'; cl.innerHTML=mcHl(String(i.x.txt||'').slice(0,40)||'Post',mcSMode==='content'); if(mcPid==null) s.appendChild(cl); if(mcPg.dataset.hi==='5'&&i.o.ct){ const tg=document.createElement('span'); tg.className='mctgi'; tg.style.marginLeft='8px'; const ti=document.createElement('span'); ti.className='material-symbols-outlined'; ti.textContent='sell'; ti.style.color=i.o.ct.c; tg.appendChild(ti); tg.appendChild(document.createTextNode(String(i.o.ct.v).slice(0,20))); s.appendChild(tg); } d.appendChild(s);   // Comments in this post-এ post-এর নাম থাকে না
+    a.forEach(i=>{ if(gm.hd.has(i)){ const gh=document.createElement('div'); gh.className='mcgh'; gh.textContent=gm.hd.get(i); box.appendChild(gh); } const d=document.createElement('div'); d.className='mci'+(mcSelMode&&mcSel.has(mcKey(i))?' on':''); d.dataset.pid=i.x.id; d.dataset.cid=i.c; d.dataset.rid=i.r?i.o.id:''; d.dataset.key=mcKey(i); if(mcH25()&&i.ah) d.dataset.ah='1'; const s=document.createElement('small'); const hh=mcHid(i); s.textContent=(i.r?'Reply':'Comment')+' \u2022 '+(mcPg.dataset.hi==='3'?schWhen(i.p.at):(timeAgo((hh&&(i.hat||i.o.hidAt))||i.o.posted)+(i.o.ed&&!hh?' (edited)':'')))+(mcPid==null?' \u2022 ':''); const cl=document.createElement('span'); cl.className='mcnm'; cl.innerHTML=mcHl(String(i.x.txt||'').slice(0,40)||'Untitled Post',mcSMode==='content'); if(mcPid==null) s.appendChild(cl); if(mcPg.dataset.hi==='5'&&i.o.ct){ const tg=document.createElement('span'); tg.className='mctgi'; tg.style.marginLeft='8px'; const ti=document.createElement('span'); ti.className='material-symbols-outlined'; ti.textContent='sell'; ti.style.color=i.o.ct.c; tg.appendChild(ti); tg.appendChild(document.createTextNode(String(i.o.ct.v).slice(0,20))); s.appendChild(tg); } d.appendChild(s);   // Comments in this post-এ post-এর নাম থাকে না
       if(hh){ d.classList.add('mchid'); d.dataset.hid='1'; const t=document.createElement('div'); t.className='mct'; const hs=document.createElement('span'); hs.className='cmhid'; hs.textContent=i.r?'This reply has been hidden':'This comment has been hidden'; t.appendChild(hs); d.appendChild(t); box.appendChild(d); return; }   // channel/post window: Hide করা item শুধু এই লেখা দেখায়, কোনো attachment নয়, tap/hold/swipe কিছুই হয় না
       if(String(i.o.txt||'').trim()){ const t=document.createElement('div'); t.className='mct'; t.innerHTML=mcHlL(i.o.txt,mcSMode==='text'); if(window.__tsEl) window.__tsEl(t,i.o.ts); d.appendChild(t); }
       const ah=attHTML(i.o); if(ah){ const w=document.createElement('div'); w.className='mcatt'; w.innerHTML=ah; d.appendChild(w); }
@@ -14189,7 +14210,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const mcAnRow=d=>{ if(!d||mcPg.dataset.hi!=='1') return false; const x=posts.find(y=>String(y.id)===String(d.dataset.pid)), c=x&&(x.cmts||[]).find(y=>String(y.id)===String(d.dataset.cid)); if(!c) return false; const o=d.dataset.rid?((findR(c.reps,d.dataset.rid)||{}).r):c; return !!(o&&o.an); };   // Anonymous comment / reply: ওই comment / reply-তে নিয়ে যাবে না, viewer-এ Show in ... নেই (remove anonymous করলে আবার আসে)
   const mcMeta=n=>{ const d=n.closest('.mci'); if(!d) return null; if(mcAnRow(d)) return {}; if(mcPg.dataset.hi==='3') return {};   // Scheduled: comment এখনো list-এ নেই, তাই Show in ... নেই
     if(mcH25()&&d.dataset.ah==='1') return {};   // Hidden window: parent hidden হলে viewer খোলে কিন্তু Show in... থাকে না, comment / reply-এ নিয়ে যাবে না
-    const rid=d.dataset.rid; return {lbl:rid?'Show in replies':'Show in comments',go:()=>{ if(mcPg.style.zIndex>=80){ mcPg.classList.remove('show'); if(mcPg.style.zIndex==80&&window.__closePr) window.__closePr(); } cmGo(+d.dataset.pid,d.dataset.cid,d.dataset.rid); }}; };
+    return {}; };   // My / Saved / Scheduled / channel / post / Hidden / Tagged window-এর viewer / player 3 dot menu-তে Show in comments / replies নেই
   $('mcList').addEventListener('contextmenu',e=>{ if(!e.target.closest('.mci')) e.preventDefault(); });
   // ---- List windows (My comments / channel / post / Saved / Tagged) ও Edit history-র Current version: poll vote / unvote, quiz answer, Explanation; নীল সংখ্যা চাপলে নিজ নিজ window ----
   window.__pollListAct=(e,po,getP)=>{
@@ -14217,6 +14238,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   $('mcList').onclick=e=>{
     { const px=e.target.closest('.cmpoll .plex'); if(px){ if(window.__attHeldNow&&window.__attHeldNow()) return; const po=px.closest('.cmpoll'); let p=mcPollOf(po); if(!p){ const d=px.closest('.mci'), x=d&&posts.find(y=>String(y.id)===String(d.dataset.pid)), q=x&&(x.pend||[]).find(q=>x.id+':'+q.o.id===d.dataset.key); p=q&&q.o.att&&q.o.att.poll; } if(p&&p.ex&&window.showPollEx) window.showPollEx(p.ex); return; } }
     if(mcSelMode&&e.target.closest('.cmhid')) return;   // 'has been hidden' text: no select / unselect
+    if(mcSelMode){ const nm0=e.target.closest('.mcnm'); if(nm0){ const d1=nm0.closest('.mci'); if(d1){ const go0=()=>{ mcExitSel(); if(window.__cmGo) window.__cmGo(+d1.dataset.pid,null,'',true); }; if(mcSel.size) askDelete('Discard this selection?',go0,'Discard'); else go0(); } return; } }   // Select mode-এ নীল post নাম: Discard this selection? dialog
     if(mcSelMode&&!e.target.closest('.cmatt,.mct a.cmlink')){ const r0=e.target.closest('.mci'); if(r0) mcToggle(r0); return; }
     if(e.target.closest('.mct a.cmlink')) return;   // লিংকে চাপলে শুধু লিংক খুলবে
     if(mcPg.dataset.hi==='3'&&!e.target.closest('.cmatt,.mcnm')){   // Scheduled reply / sub-reply-এ tap: যাকে reply দেওয়া হচ্ছে সেটা Comments window-এ highlight; Scheduled comment-এ কিছু হয় না
@@ -14233,7 +14255,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     { const gf=e.target.closest('.cmatt.cmgif'); if(gf){ const im=gf.querySelector('img'); if(im) window.__openMixSeq($('mcList'),im,null,mcMeta); return; } }
     { const vv=e.target.closest('.cmatt.cmvid'); if(vv){ window.__openMixSeq($('mcList'),vv,null,mcMeta); return; } }
     if(e.target.closest('.cmatt')) return;   // audio controller / sticker-এ চাপলে comment খুলবে না
-    { const nm=e.target.closest('.mcnm'); if(nm){ const d0=nm.closest('.mci'); if(d0&&mcPg.style.zIndex>=80){ mcPg.classList.remove('show'); if(mcPg.style.zIndex==80&&window.__closePr) window.__closePr(); } if(d0) openPost(+d0.dataset.pid); return; } }   // নীল content নাম চাপলে ওই content (post) খোলে
+    { const nm=e.target.closest('.mcnm'); if(nm){ const d0=nm.closest('.mci'); if(d0&&window.__cmGo) window.__cmGo(+d0.dataset.pid,null,'',true); return; } }   // নীল post নাম চাপলে Posts ট্যাবে ওই post-এ গিয়ে highlight (viewer খোলে না)
     { const rw=e.target.closest('.mci'); if(mcH25()&&rw&&rw.dataset.ah==='1') return; if(mcAnRow(rw)) return; }   // parent hidden হলে ওই comment / reply-এ নিয়ে যাবে না
     if(e.target.closest('.mci')&&mcPg.style.zIndex>=80){ mcPg.classList.remove('show'); if(mcPg.style.zIndex==80&&window.__closePr) window.__closePr(); }
     const d=e.target.closest('.mci'); if(d) cmGo(+d.dataset.pid,d.dataset.cid,d.dataset.rid); };
@@ -17683,7 +17705,7 @@ window.onMediaAction=function({mode,kind,id,title,quality,src,pickAndSave}){
   const sid=new URLSearchParams(location.search).get('s'); if(!sid) return;
   const d=await (async()=>{ for(let i=0;i<40&&!FS;i++) await new Promise(r=>setTimeout(r,150)); return fsGet('shares',sid); })();
   const v=document.createElement('div');
-  v.style.cssText='position:fixed;inset:0;z-index:9999;background:#0f0f0f;color:#fff;overflow:auto;padding:20px;font-family:Roboto,Arial,"Noto Sans Bengali",sans-serif';
+  v.style.cssText='position:fixed;inset:0;z-index:9999;background:#0f0f0f;color:#fff;overflow:auto;padding:20px;font-family:Roboto,Arial,CkIcon,"Noto Sans Bengali",sans-serif';
   const box=document.createElement('div'); box.style.cssText='max-width:560px;margin:0 auto';
   if(!d){ box.textContent='This link is not available.'; }
   else{
@@ -18265,7 +18287,7 @@ body:has(#cmExBack.show) #cwBack{z-index:140}body:has(#cmExBack.show) #cropWin.c
   window.__exStopHid=o=>{ try{ const a=o&&o.att; if(!a||a.k!=='exam'||!a.src) return; if(stOf(a.src,+a.exs||900).k!=='run') return; const t=jr(ST_K); if(t[a.src]){ t[a.src].x=Date.now(); jw(ST_K,t); } if(cur&&cur.id===a.src) vPaint(); }catch(_){} };   // Hide করলে চলমান Exam stop হয়
   setInterval(()=>{ if(VW.classList.contains('show')) vPaint(); },1000);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&VW.classList.contains('show')){ e.stopPropagation(); if(document.querySelector('#delBack.show')){ document.getElementById('delNo').click(); return; } vClose(); } },true);
-  document.addEventListener('click',e=>{ const cn=e.target.closest&&e.target.closest('.cmexcnt'); if(cn){ if(window.__attHeldNow&&window.__attHeldNow()) return; e.preventDefault(); e.stopPropagation(); if(cn.classList.contains('zero')) return; if(window.__exSubOpen) window.__exSubOpen(cn.dataset.exsrc); return; } const c=e.target.closest&&e.target.closest('.cmex[data-exid]'); if(!c||(window.__attHeldNow&&window.__attHeldNow())) return; const a=(window.__exReg||{})[c.dataset.exid]; if(!a||!(a.qs||[]).length) return; e.preventDefault(); e.stopPropagation(); vOpen(a,!!c.closest('#ehList .ehi:not([data-cur="1"]),#mcList .mci.sch,#mcList .mci.mchid,#mcList .mci[data-hid="1"],#mcPage[data-hi="2"],#mcPage[data-hi="3"]')); },true);
+  document.addEventListener('click',e=>{ const cn=e.target.closest&&e.target.closest('.cmexcnt'); if(cn){ if(window.__attHeldNow&&window.__attHeldNow()) return; e.preventDefault(); e.stopPropagation(); if(cn.classList.contains('zero')) return; if(window.__exSubOpen) window.__exSubOpen(cn.dataset.exsrc); return; } const c=e.target.closest&&e.target.closest('.cmex[data-exid]'); if(!c||(window.__attHeldNow&&window.__attHeldNow())) return; const a=(window.__exReg||{})[c.dataset.exid]; if(!a||!(a.qs||[]).length) return; e.preventDefault(); e.stopPropagation(); vOpen(a,!c.closest('#cmBody,#ehList .ehi[data-cur="1"]')); },true);   // Start / Stop শুধু Comments window ও Edit history-র Current version থেকে; অন্য সব জায়গায় view only
 })();
 </script>
 <style>
