@@ -4735,7 +4735,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
   let cmBlocked=false; try{ cmBlocked=!!JSON.parse(localStorage.getItem('cmBlocked')||'false'); }catch(e){}
   const cmRepl=(k,v)=>(k==='att'&&v&&typeof v.src==='string'&&(v.src.indexOf('blob:')===0||v.src.length>600000))?(v.bid?{k:v.k,dur:v.dur,bid:v.bid,pages:v.pages,name:v.name}:undefined):v;
   // Hide বা Delete হওয়া comment / reply নিজে থেকেই untagged হয়ে যায় (ট্যাগ সরে, আবার Unhide করলেও ফেরে না)
-  const ctSweep=()=>{ let ch=false; const w=l=>(l||[]).forEach(r=>{ if(r.ct&&(r.hid||r.del)){ delete r.ct; ch=true; } w(r.reps); }); posts.forEach(x=>w(x.cmts)); return ch; };
+  const ctSweep=()=>{ let ch=false; const w=l=>(l||[]).forEach(r=>{ if(r.ct&&r.del){ delete r.ct; ch=true; } w(r.reps); }); posts.forEach(x=>w(x.cmts)); return ch; };
   window.__ctSweep=ctSweep;
   const saveC=()=>{ ctSweep(); if(window.__cmDelTrack) window.__cmDelTrack(); if(window.__lvSweep) window.__lvSweep(); if(window.__tmSweep) window.__tmSweep(); if(window.__swSweep) window.__swSweep(); try{ const pp={}; posts.forEach(x=>{ if(x.pend&&x.pend.length) pp[x.id]=x.pend; }); localStorage.setItem('postPending',JSON.stringify(pp,cmRepl)); }catch(e){} try{ const o={}; posts.forEach(x=>{ if(x.cmts&&x.cmts.length) o[x.id]=x.cmts; }); localStorage.setItem('postComments',JSON.stringify(o,(k,v)=>(k==='att'&&v&&typeof v.src==='string'&&(v.src.indexOf('blob:')===0||v.src.length>600000))?(v.bid?{k:v.k,dur:v.dur,bid:v.bid,pages:v.pages,name:v.name}:undefined):v)); }catch(e){} };
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -13576,7 +13576,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const atAll=atShown;
     if(atGrp==='date'){
       const dk=t=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); }, B=new Map();
-      atShown.forEach(it=>{ let k=dk(it.at); if(isNaN(k)) k=dk(Date.now()); if(!B.has(k)) B.set(k,[]); B.get(k).push(it); });
+      atShown.forEach(it=>{ let k=dk((it.o&&it.o.t0)||it.at); if(isNaN(k)) k=dk(Date.now()); if(!B.has(k)) B.set(k,[]); B.get(k).push(it); });
       const keys=[...B.keys()].sort((p,q)=>atSort===4?p-q:q-p), td=dk(Date.now()), yy=new Date(td), tm=new Date(td); yy.setDate(yy.getDate()-1); tm.setDate(tm.getDate()+1);
       const lb=k=>{ if(k===td) return 'Today'; if(k===yy.getTime()) return 'Yesterday'; if(k===tm.getTime()) return 'Tomorrow'; const d=new Date(k), o={day:'numeric',month:'long'}; if(d.getFullYear()!==new Date().getFullYear()) o.year='numeric'; return d.toLocaleDateString('en-GB',o); };
       const ord=[]; keys.forEach(k=>B.get(k).forEach(it=>ord.push(it))); atShown=ord; atAll.length=0; ord.forEach(it=>atAll.push(it));
@@ -14189,6 +14189,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       const d=e.target.closest('.mci'), x=d&&posts.find(y=>y.id===+d.dataset.pid), p=x&&(x.pend||[]).find(q=>x.id+':'+q.o.id===d.dataset.key); if(!p||p.mode!=='r') return;
       const c=(x.cmts||[]).find(y=>String(y.id)===String(p.cid)); if(!c) return; const f=p.to&&findR(c.reps,p.to);
       openCmAt(x.id,c.id,f?f.r.id:''); return; }
+    if(e.target.closest('.cmhid')&&{'1':1,'4':1,'5':1}[mcPg.dataset.hi]) return;   // 'This comment / reply has been hidden': no navigation (document-level handler shakes it red)
     if(e.target.closest('.mci.mchid')&&!e.target.closest('.mcnm')){   // Hide করা item-এ tap: নিজে hidden হলে ওই comment / reply-এ নিয়ে যাবে; মূল comment / reply hidden হওয়ার কারণে hidden হলে কিছু হবে না
       const hd=e.target.closest('.mci.mchid'), hx=posts.find(y=>String(y.id)===String(hd.dataset.pid)), hc=hx&&(hx.cmts||[]).find(y=>String(y.id)===String(hd.dataset.cid)); let own=false, ancH=false;
       if(hc){ if(hd.dataset.rid){ const f=findR(hc.reps,hd.dataset.rid); own=!!(f&&f.r&&f.r.hid); ancH=mcAnc(hd).some(o=>o&&o.hid); } else own=!!hc.hid; }
