@@ -14057,7 +14057,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const a=mcPg.dataset.hi==='4'?svAll().filter(i=>mcPid==null||i.x.id===mcPid):[]; const hi=mcPg.dataset.hi==='1'||mcPg.dataset.hi==='2'||mcPg.dataset.hi==='5'; (mcPg.dataset.hi==='4'?[]:posts).filter(y=>mcPid==null||y.id===mcPid).forEach(x=>(x.cmts||[]).forEach(c=>{ const ch=hi&&!!c.hid, cat=ch?c.hidAt:null; if(!c.del) a.push({x,o:c,c:c.id,r:0,ih:ch,hat:cat}); const w=(l,ih,iat)=>(l||[]).forEach(r=>{ const eh=hi&&(ih||!!r.hid), at=(hi&&r.hid)?r.hidAt:iat; if(!r.del) a.push({x,o:r,c:c.id,r:1,ih:eh,ah:!!ih,hat:at}); w(r.reps,eh,at); }); w(c.reps,ch,cat); })); const lat=(p,q)=>new Date(q.o.t0||q.o.posted)-new Date(p.o.t0||p.o.posted);
     return a.filter(mcHF).sort((p,q)=>{ if(mcSort===4) return (new Date(p.o.t0||p.o.posted)-new Date(q.o.t0||q.o.posted)); if(mcSort===1) return (rTot(q.o.reps||[])-rTot(p.o.reps||[]))||lat(p,q); if(mcSort===2) return (likeN(q.o)-likeN(p.o))||lat(p,q); if(mcSort===3) return (disN(q.o)-disN(p.o))||lat(p,q); return lat(p,q); }); };
   const mcKey=i=>i.x.id+':'+i.o.id;
-  const mcHid=i=>(mcPg.dataset.hi==='1'||mcPg.dataset.hi==='4')&&(!!i.o.hid||!!i.ih);   // শুধু channel/post window-এ Hide করা item; My comments-এ কাজ করে না
+  const mcHid=i=>(mcPg.dataset.hi==='1'||mcPg.dataset.hi==='4'||mcPg.dataset.hi==='5')&&(!!i.o.hid||!!i.ih);   // শুধু channel/post window-এ Hide করা item; My comments-এ কাজ করে না
   const mcSelOk=i=>true;   // hidden item-ও select / select all-এ ধরা হয়
   // comments exist only on posts for now ('q'); Videos / Shorts tabs stay empty until those have comments
   const mcKind=i=>'q';
