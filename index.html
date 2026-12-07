@@ -1629,28 +1629,81 @@ window.attachPinch=function(stage,el,max,sizeFn){
   const vPopHtml='<button type="button" data-k="spd"><span class="material-symbols-outlined">slow_motion_video</span>Playback speed<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
     +'<button type="button" data-k="qual"><span class="material-symbols-outlined">tune</span>Quality<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
     +'<button type="button" data-k="cap"><span class="material-symbols-outlined">closed_caption</span>Captions<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
+    +'<button type="button" data-k="vtt"><span class="material-symbols-outlined">speech_to_text</span>Voice to Text</button>'
     +'<button type="button" data-k="clr"><span class="material-symbols-outlined">visibility_off</span>Clear mode</button>'
+    +'<button type="button" data-k="land"><span class="material-symbols-outlined">screen_rotation</span><span class="lbl">Landscape mode</span></button>'
     +'<button type="button" data-k="pip"><span class="material-symbols-outlined">picture_in_picture_alt</span>Popup view</button>'
+    +'<button type="button" data-k="asp"><span class="material-symbols-outlined">aspect_ratio</span>Aspect ratio<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
     +'<button type="button" data-k="bg"><span class="material-symbols-outlined">play_circle</span>Background play<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
     +'<button type="button" data-k="shot"><span class="material-symbols-outlined">screenshot</span>Screenshot</button>'
+    +'<button type="button" data-k="cast"><span class="material-symbols-outlined">cast</span>Cast</button>'
     +'<div class="vdiv" style="height:1px;background:var(--line,#3a3a3a);margin:6px 0"></div>'
     +'<button type="button" data-k="copy"><span class="material-symbols-outlined">link</span>Copy link</button>'
     +'<button type="button" data-k="share"><span class="material-symbols-outlined">share</span>Share link</button>'
     +'<button type="button" data-k="save"><span class="material-symbols-outlined">download</span>Save to Device</button>'
     +'<button type="button" data-k="wl"><span class="material-symbols-outlined">schedule</span><span class="lbl">Save to Watch later</span></button>'
-    +'<div class="vsub" data-s="spd"><button type="button" data-sp="0.25"><span class="material-symbols-outlined vtk">check</span>0.25x</button><button type="button" data-sp="0.5"><span class="material-symbols-outlined vtk">check</span>0.5x</button><button type="button" data-sp="0.75"><span class="material-symbols-outlined vtk">check</span>0.75x</button><button type="button" data-sp="1"><span class="material-symbols-outlined vtk">check</span>1x (Normal)</button><button type="button" data-sp="1.25"><span class="material-symbols-outlined vtk">check</span>1.25x</button><button type="button" data-sp="1.5"><span class="material-symbols-outlined vtk">check</span>1.5x</button><button type="button" data-sp="1.75"><span class="material-symbols-outlined vtk">check</span>1.75x</button><button type="button" data-sp="2"><span class="material-symbols-outlined vtk">check</span>2x</button><button type="button" data-sp="2.5"><span class="material-symbols-outlined vtk">check</span>2.5x</button><button type="button" data-sp="3"><span class="material-symbols-outlined vtk">check</span>3x</button><button type="button" data-spc="1"><span class="material-symbols-outlined vtk">check</span><span class="vcl">Custom</span></button></div><div class="vsub" data-s="qual"><button type="button" data-qm="Auto"><span class="material-symbols-outlined vtk">check</span>Auto</button><button type="button" data-qm="Data saver"><span class="material-symbols-outlined vtk">check</span>Data saver</button><hr class="vdiv"><button type="button" data-qv="1080p"><span class="material-symbols-outlined vtk">check</span>1080p</button><button type="button" data-qv="720p"><span class="material-symbols-outlined vtk">check</span>720p</button><button type="button" data-qv="640p"><span class="material-symbols-outlined vtk">check</span>640p</button><button type="button" data-qv="540p"><span class="material-symbols-outlined vtk">check</span>540p</button><button type="button" data-qv="480p"><span class="material-symbols-outlined vtk">check</span>480p</button><button type="button" data-qv="360p"><span class="material-symbols-outlined vtk">check</span>360p</button><button type="button" data-qv="270p"><span class="material-symbols-outlined vtk">check</span>270p</button><button type="button" data-qv="240p"><span class="material-symbols-outlined vtk">check</span>240p</button><button type="button" data-qv="144p"><span class="material-symbols-outlined vtk">check</span>144p</button></div><div class="vsub" data-s="cap"><button type="button" data-cv="none"><span class="material-symbols-outlined vtk">check</span>Off</button><button type="button" data-cv="on"><span class="material-symbols-outlined vtk">check</span>On</button></div><div class="vsub" data-s="bg"><button type="button" data-bv="off"><span class="material-symbols-outlined vtk">check</span>Off</button><button type="button" data-bv="on"><span class="material-symbols-outlined vtk">check</span>On</button></div>';
-  const aPopHtml=vPopHtml.replace(/<button type="button" data-k="qual">.*?<\/button>/,'').replace(/<button type="button" data-k="wl">.*?<\/button>/,'').replace(/<div class="vsub" data-s="qual">.*?<\/div>/,'').replace(/<button type="button" data-k="cap">.*?<\/button>/,'').replace(/<div class="vsub" data-s="cap">.*?<\/div>/,'').replace(/<button type="button" data-k="clr">.*?<\/button>/,'').replace(/<button type="button" data-k="pip">.*?<\/button>/,'').replace(/<button type="button" data-k="bg">.*?<\/button>/,'').replace(/<button type="button" data-k="shot">.*?<\/button>/,'').replace(/<div class="vsub" data-s="bg">.*?<\/div>/,'');   // audio: Playback speed + Copy link / Share link / Save to Device (audio player-এর মতো)
+    +'<div class="vsub" data-s="spd"><button type="button" data-sp="0.25"><span class="material-symbols-outlined vtk">check</span>0.25x</button><button type="button" data-sp="0.5"><span class="material-symbols-outlined vtk">check</span>0.5x</button><button type="button" data-sp="0.75"><span class="material-symbols-outlined vtk">check</span>0.75x</button><button type="button" data-sp="1"><span class="material-symbols-outlined vtk">check</span>1x (Normal)</button><button type="button" data-sp="1.25"><span class="material-symbols-outlined vtk">check</span>1.25x</button><button type="button" data-sp="1.5"><span class="material-symbols-outlined vtk">check</span>1.5x</button><button type="button" data-sp="1.75"><span class="material-symbols-outlined vtk">check</span>1.75x</button><button type="button" data-sp="2"><span class="material-symbols-outlined vtk">check</span>2x</button><button type="button" data-sp="2.5"><span class="material-symbols-outlined vtk">check</span>2.5x</button><button type="button" data-sp="3"><span class="material-symbols-outlined vtk">check</span>3x</button><button type="button" data-spc="1"><span class="material-symbols-outlined vtk">check</span><span class="vcl">Custom</span></button></div><div class="vsub" data-s="qual"><button type="button" data-qm="Auto"><span class="material-symbols-outlined vtk">check</span>Auto</button><button type="button" data-qm="Data saver"><span class="material-symbols-outlined vtk">check</span>Data saver</button><hr class="vdiv"><button type="button" data-qv="1080p"><span class="material-symbols-outlined vtk">check</span>1080p</button><button type="button" data-qv="720p"><span class="material-symbols-outlined vtk">check</span>720p</button><button type="button" data-qv="640p"><span class="material-symbols-outlined vtk">check</span>640p</button><button type="button" data-qv="540p"><span class="material-symbols-outlined vtk">check</span>540p</button><button type="button" data-qv="480p"><span class="material-symbols-outlined vtk">check</span>480p</button><button type="button" data-qv="360p"><span class="material-symbols-outlined vtk">check</span>360p</button><button type="button" data-qv="270p"><span class="material-symbols-outlined vtk">check</span>270p</button><button type="button" data-qv="240p"><span class="material-symbols-outlined vtk">check</span>240p</button><button type="button" data-qv="144p"><span class="material-symbols-outlined vtk">check</span>144p</button></div><div class="vsub" data-s="cap"><button type="button" data-cv="none"><span class="material-symbols-outlined vtk">check</span>Off</button><button type="button" data-cv="on"><span class="material-symbols-outlined vtk">check</span>On</button></div><div class="vsub" data-s="bg"><button type="button" data-bv="off"><span class="material-symbols-outlined vtk">check</span>Off</button><button type="button" data-bv="on"><span class="material-symbols-outlined vtk">check</span>On</button></div><div class="vsub" data-s="asp"><button type="button" data-av="fit"><span class="material-symbols-outlined vtk">check</span>Fit to screen</button><button type="button" data-av="stretch"><span class="material-symbols-outlined vtk">check</span>Stretch</button><button type="button" data-av="crop"><span class="material-symbols-outlined vtk">check</span>Crop to fit</button></div>';
+  const aPopHtml=vPopHtml.replace(/<button type="button" data-k="qual">.*?<\/button>/,'').replace(/<button type="button" data-k="wl">.*?<\/button>/,'').replace(/<div class="vsub" data-s="qual">.*?<\/div>/,'').replace(/<button type="button" data-k="clr">.*?<\/button>/,'').replace(/<button type="button" data-k="pip">.*?<\/button>/,'').replace(/<button type="button" data-k="shot">.*?<\/button>/,'').replace(/<button type="button" data-k="cast">.*?<\/button>/,'').replace(/<button type="button" data-k="land">.*?<\/button>/,'').replace(/<button type="button" data-k="asp">.*?<\/button>/,'').replace(/<button type="button" data-k="cap">.*?<\/button>/,'').replace(/<div class="vsub" data-s="asp">.*?<\/div>/,'').replace(/<div class="vsub" data-s="cap">.*?<\/div>/,'');   // audio: Playback speed + Copy link / Share link / Save to Device (audio player-এর মতো)
   { const st=document.createElement('style'); st.textContent='#upPop>button.blue,#upPop>button.blue .material-symbols-outlined{color:#3ea6ff}#upPop .vsub{display:none}#upPop.subshow>button,#upPop.subshow>.vdiv{display:none!important}#upPop.subshow .vsub.cur{display:block;animation:vSubIn .22s ease-out}#upPop .vsub button .vtk{visibility:hidden}#upPop .vsub button.on .vtk{visibility:visible}#upPop .vsub button.on{font-weight:700}#upPop .vsub button.dis{opacity:.4;pointer-events:none}#upPop .vsub hr.vdiv{border:0;height:1px;background:#3f3f3f;margin:6px 0}@keyframes vSubIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}'; document.head.appendChild(st); }
-  let vSp=1, vQ='Auto', vCap='none', vBg='off', vResQ='';
+  let vSp=1, vQ='Auto', vCap='none', vBg='off', vResQ='', vCapSel=-1, vCapMeta={};
+  // ---- Aspect ratio (Fit to screen / Stretch / Crop to fit) ও Landscape / Portrait mode ----
+  let vAsp='fit', vLand=false, vLandNative=false; const ASPV={fit:'contain',stretch:'fill',crop:'cover'};
+  const vAspApply=()=>{ const o=ASPV[vAsp]||'contain'; try{ vid.style.objectFit=o; }catch(_){} try{ vid2.style.objectFit=o; }catch(_){} };
+  { const st=document.createElement('style'); st.textContent='.uppv.vland{top:0!important;bottom:auto!important;right:auto!important;left:100vw!important;margin:0!important;width:100vh!important;max-width:none!important;height:100vw!important;transform-origin:0 0;transform:rotate(90deg)}@supports(height:100dvh){.uppv.vland{left:100dvw!important;width:100dvh!important;height:100dvw!important}}'; document.head.appendChild(st); }
+  const vLandSet=async on=>{
+    if(on===vLand) return;
+    if(on){ vLandNative=false;
+      try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock('landscape'); vLandNative=true; } }catch(_){}
+      if(!vLandNative&&window.innerHeight>=window.innerWidth) pv.classList.add('vland');   // browser lock না করতে দিলে পর্দা ঘুরিয়ে দেখানো হয়
+      vLand=true;
+    } else {
+      pv.classList.remove('vland');
+      try{ if(vLandNative&&screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(_){}
+      vLandNative=false; vLand=false;
+    }
+  };
+  window.__vLandReset=()=>{ vLandSet(false); };
+  window.__vLandPaint=()=>{ try{ const lb=pop.querySelector('[data-k="land"] .lbl'); if(lb) lb.textContent=vLand?'Portrait mode':'Landscape mode'; const ab=pop.querySelector('[data-k="asp"]'); if(ab) ab.classList.toggle('blue',vAsp!=='fit'); pop.querySelectorAll('[data-av]').forEach(b=>b.classList.toggle('on',b.dataset.av===vAsp)); }catch(_){} };
   // Auto / Data saver সিলেক্ট থাকলে server যে quality বেছেছে সেটা bracket-এ দেখানো হয়, যেমন Auto (1080p)। server connected না থাকলে কিছুই দেখায় না।
   // server দুইভাবে জানাতে পারে: window.videoResolvedQuality({kind,id,src,mode}) যা '1080p' ফেরত দেয়, অথবা window.setVideoResolvedQuality('720p') (adaptive বদলালে live আপডেট)
   const vResolved=()=>{ if(vQ!=='Auto'&&vQ!=='Data saver') return ''; let r=vResQ; try{ if(!r&&typeof window.videoResolvedQuality==='function') r=window.videoResolvedQuality({kind:'comment-video',id:vKey(),src:vctx&&vctx.src,mode:vQ}); }catch(_){ r=''; } r=String(r||'').trim(); return /^\d{3,4}p$/i.test(r)?r:''; };
   window.setVideoResolvedQuality=q=>{ vResQ=String(q||'').trim(); try{ vPaintSub(); }catch(_){} };   // Quality: Auto / Data saver / resolution — সব মিলিয়ে একটাই নির্বাচিত (divider শুধু দেখতে আলাদা)
     // Playback speed / Quality / Captions (এই video player-এর বর্তমান পছন্দ)
   // Captions: video-র নিজস্ব caption (VTT) থাকলে তবেই English / Bangla চালু করা যায়। উৎস: video item / attachment-এর caps:{en:'url.vtt',bn:'url.vtt'} অথবা window.videoCaptions({kind,id,src}) যা একই আকারের object ফেরত দেয়
-  const vCaps=()=>{ let c=null; try{ const m=vMetaCur(); c=(vctx&&vctx.caps)||(m&&(m.caps||(m.a&&m.a.caps)))||null; if(!c&&typeof window.videoCaptions==='function') c=window.videoCaptions({kind:'comment-video',id:vKey(),src:vctx&&vctx.src}); }catch(_){ c=null; } return c||{}; };
-  const vCapApply=()=>{ try{ vid.querySelectorAll('track').forEach(t=>t.remove()); if(vCap==='on'){ const cs=vCaps(), k=cs.en?'en':Object.keys(cs).find(z=>cs[z]), u=k&&cs[k]; if(u){ const t=document.createElement('track'); t.kind='captions'; t.srclang=k; t.label='Captions'; t.src=u; t.default=true; vid.appendChild(t); setTimeout(()=>{ try{ for(const x of vid.textTracks) x.mode='showing'; }catch(_){} },0); } } }catch(_){} };
-  const vPaintSub=()=>{ vPipPaint(); const bs=pop.querySelector('[data-k="spd"]'), bq=pop.querySelector('[data-k="qual"]'), bc=pop.querySelector('[data-k="cap"]'); if(bs) bs.classList.toggle('blue',vSp!==1); if(bq) bq.classList.toggle('blue',vQ!=='Auto'); if(bc) bc.classList.toggle('blue',vCap!=='none'); const bb=pop.querySelector('[data-k="bg"]'); if(bb) bb.classList.toggle('blue',vBg==='on'); pop.querySelectorAll('[data-bv]').forEach(b=>b.classList.toggle('on',b.dataset.bv===vBg)); pop.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===vSp)); { const cb=pop.querySelector('[data-spc]'); if(cb){ const pre=[...pop.querySelectorAll('[data-sp]')].some(x=>+x.dataset.sp===vSp); cb.classList.toggle('on',!pre); cb.querySelector('.vcl').textContent=pre?'Custom':'Custom ('+(+vSp.toFixed(2))+'x)'; } } pop.querySelectorAll('[data-qv]').forEach(b=>b.classList.toggle('on',b.dataset.qv===vQ)); pop.querySelectorAll('[data-qm]').forEach(b=>{ const on=b.dataset.qm===vQ; b.classList.toggle('on',on); let sp=b.querySelector('.vqr'); if(!sp){ sp=document.createElement('span'); sp.className='vqr'; sp.style.cssText='margin-left:6px;color:#aaa'; b.appendChild(sp); } const r=on?vResolved():''; sp.textContent=r?'('+r+')':''; }); const cs=vCaps(); pop.querySelectorAll('[data-cv]').forEach(b=>{ const k=b.dataset.cv; b.classList.toggle('on',k===vCap); b.classList.toggle('dis',k==='on'&&!Object.keys(cs).some(z=>cs[z])); }); };
+  const vCaps=()=>{ let c=null; try{ const m=vMetaCur(); c=(vctx&&vctx.caps)||(m&&(m.caps||(m.a&&m.a.caps)))||null; if(!c&&typeof window.videoCaptions==='function') c=window.videoCaptions({kind:vAud?'comment-audio':'comment-video',id:vKey(),src:vctx&&vctx.src}); }catch(_){ c=null; } return c||{}; };
+  // caps এখন একটি URL, URL-এর array, অথবা {url,lang,label} object-এর array হতে পারে: caps:{en:['a.vtt','b.vtt'],bn:'c.vtt'}
+  const CAPN={en:'English',bn:'Bangla',hi:'Hindi',ur:'Urdu',ar:'Arabic',es:'Spanish',fr:'French',de:'German',pt:'Portuguese',ru:'Russian',ja:'Japanese',ko:'Korean',zh:'Chinese',ta:'Tamil',te:'Telugu',ne:'Nepali',th:'Thai',tr:'Turkish',id:'Indonesian',it:'Italian'};
+  const capName=c=>{ c=String(c||'').toLowerCase().split(/[-_]/)[0]; if(CAPN[c]) return CAPN[c]; try{ const n=new Intl.DisplayNames(['en'],{type:'language'}).of(c); if(n&&n.toLowerCase()!==c) return n; }catch(_){} return ''; };
+  const capLangOf=k=>{ k=String(k||'').trim(); const lk=k.toLowerCase(), b=lk.split(/[-_]/)[0]; if(CAPN[b]) return b; for(const c in CAPN) if(CAPN[c].toLowerCase()===lk) return c; if(lk==='bengali') return 'bn'; return /^[a-z]{2,3}([-_][a-z0-9]+)?$/i.test(k)?b:''; };
+  // Language detection: caption ফাইলের লেখা দেখে ভাষা চেনা। Bangla/Hindi/Arabic ইত্যাদি লেখার ধরন (script) দেখে নিশ্চিত; Latin হলে শুধু ভাষার key জানা না থাকলে সাধারণ শব্দ দেখে অনুমান
+  const capDetect=raw=>{ const t=String(raw).replace(/WEBVTT[^\n]*/g,' ').replace(/[\d:.,]+\s*-->\s*[\d:.,]+[^\n]*/g,' ').replace(/<[^>]+>/g,' ');
+    const SC=[['bn',/[\u0980-\u09FF]/g],['hi',/[\u0900-\u097F]/g],['ar',/[\u0600-\u06FF]/g],['ru',/[\u0400-\u04FF]/g],['ta',/[\u0B80-\u0BFF]/g],['te',/[\u0C00-\u0C7F]/g],['th',/[\u0E00-\u0E7F]/g],['ko',/[\uAC00-\uD7AF]/g],['ja',/[\u3040-\u30FF]/g],['zh',/[\u4E00-\u9FFF]/g]];
+    let best='', bn=0; for(const [c,re] of SC){ const n=(t.match(re)||[]).length; if(n>bn){ bn=n; best=c; } }
+    const lat=(t.match(/[A-Za-z]/g)||[]).length; if(bn>=5&&bn*3>=lat) return best;
+    if(lat<20) return '';
+    const w=' '+t.toLowerCase().replace(/[^a-z\u00e0-\u00ff]+/g,' ')+' ', SW={en:[' the ',' and ',' is ',' you ',' to ',' of '],es:[' el ',' la ',' de ',' que ',' y ',' los '],fr:[' le ',' les ',' des ',' est ',' et ',' une '],de:[' der ',' die ',' und ',' ist ',' nicht ',' das '],pt:[' os ',' que ',' n\u00e3o ',' uma ',' para ',' com '],id:[' yang ',' dan ',' di ',' itu ',' ini ',' dengan ']};
+    let b2='', s2=0; for(const c in SW){ const n=SW[c].reduce((a,p)=>a+(w.split(p).length-1),0); if(n>s2){ s2=n; b2=c; } }
+    return s2>=3?'l:'+b2:''; };
+  window.__cap={detect:capDetect,name:capName,lang:capLangOf};   // Audio player window-ও একই language detection ব্যবহার করে
+  const vCapRaw=()=>{ const cs=vCaps(), out=[]; Object.keys(cs).forEach(k=>{ const v=cs[k]; (Array.isArray(v)?v:[v]).forEach(e=>{ if(!e) return; const u=typeof e==='string'?e:(e.url||e.src||''); if(!u) return; out.push({u:u,k:capLangOf((e&&(e.lang||e.srclang))||k),lb:(e&&typeof e==='object'&&e.label)||''}); }); }); return out; };
+  const vCapTracks=()=>{ const raw=vCapRaw();
+    raw.forEach(r=>{ const d=vCapMeta[r.u]; let lg=r.k||''; if(d&&d!=='-'&&d!=='?'){ if(d.slice(0,2)==='l:'){ if(!lg) lg=d.slice(2); } else lg=d; } r.lang=lg;
+      if(d===undefined){ vCapMeta[r.u]='?'; try{ fetch(r.u).then(x=>x.ok?x.text():'').then(t=>{ vCapMeta[r.u]=capDetect(String(t).slice(0,8000))||'-'; try{ vPaintSub(); }catch(_){} }).catch(()=>{ vCapMeta[r.u]='-'; }); }catch(_){ vCapMeta[r.u]='-'; } } });
+    raw.forEach(r=>{ r.base=capName(r.lang)||r.lb||'Captions'; });
+    const cnt={}, idx={}; raw.forEach(r=>{ cnt[r.base]=(cnt[r.base]||0)+1; });
+    raw.forEach(r=>{ idx[r.base]=(idx[r.base]||0)+1; r.name=cnt[r.base]>1?r.base+' '+idx[r.base]:r.base; });
+    return raw; };
+  const vCapSelIdx=tr=>{ if(vCapSel>=0&&vCapSel<tr.length) return vCapSel; const e=tr.findIndex(t=>t.lang==='en'); return e>=0?e:0; };
+  const vAudCapEl=document.createElement('div'); vAudCapEl.style.cssText='display:none;position:absolute;left:12px;right:12px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:6;text-align:center;pointer-events:none;color:#fff;font-size:16px;line-height:1.4'; pv.appendChild(vAudCapEl);
+  const vCueUpd=t=>{ try{ const tx=[...(t.activeCues||[])].map(c=>String(c.text).replace(/<[^>]+>/g,'')).join('\n'); vAudCapEl.textContent=''; if(tx){ const sp=document.createElement('span'); sp.style.cssText='background:rgba(0,0,0,.65);padding:3px 10px;border-radius:6px;white-space:pre-line;display:inline-block'; sp.textContent=tx; vAudCapEl.appendChild(sp); } }catch(_){} };
+  const vCapApply=()=>{ try{ vid.querySelectorAll('track').forEach(t=>t.remove()); vAudCapEl.textContent=''; vAudCapEl.style.display='none';
+    if(vCap==='on'){ const tr=vCapTracks(), t0=tr[vCapSelIdx(tr)]; if(t0){ const au=!!vAud, t=document.createElement('track'); t.kind='captions'; t.srclang=t0.lang||'und'; t.label=t0.name; t.src=t0.u; t.default=!au; vid.appendChild(t);
+      // audio-তে video frame নেই: cue লেখা নিজস্ব overlay-তে দেখানো হয়
+      setTimeout(()=>{ try{ for(const x of vid.textTracks){ if(au){ x.mode='hidden'; x.oncuechange=()=>vCueUpd(x); } else x.mode='showing'; } if(au) vAudCapEl.style.display='block'; }catch(_){} },0); } } }catch(_){} };
+  const vCapRender=()=>{ const box=pop.querySelector('.vsub[data-s="cap"]'); if(!box) return; box.querySelectorAll('.vctd,[data-ct]').forEach(n=>n.remove()); const tr=vCapTracks();
+    if(vCap==='on'&&tr.length>=2){ const sel=vCapSelIdx(tr), hr=document.createElement('hr'); hr.className='vdiv vctd'; box.appendChild(hr);
+      tr.forEach((t,i)=>{ const b=document.createElement('button'); b.type='button'; b.dataset.ct=String(i); if(i===sel){ b.className='on'; b.style.fontWeight='700'; } b.innerHTML='<span class="material-symbols-outlined vtk">check</span>'; b.appendChild(document.createTextNode(t.name)); box.appendChild(b); }); } };
+  const vPaintSub=()=>{ vPipPaint(); const bs=pop.querySelector('[data-k="spd"]'), bq=pop.querySelector('[data-k="qual"]'), bc=pop.querySelector('[data-k="cap"]'); if(bs) bs.classList.toggle('blue',vSp!==1); if(bq) bq.classList.toggle('blue',vQ!=='Auto'); if(bc) bc.classList.toggle('blue',vCap!=='none'); const bb=pop.querySelector('[data-k="bg"]'); if(bb) bb.classList.toggle('blue',vBg==='on'); pop.querySelectorAll('[data-bv]').forEach(b=>b.classList.toggle('on',b.dataset.bv===vBg)); pop.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===vSp)); { const cb=pop.querySelector('[data-spc]'); if(cb){ const pre=[...pop.querySelectorAll('[data-sp]')].some(x=>+x.dataset.sp===vSp); cb.classList.toggle('on',!pre); cb.querySelector('.vcl').textContent=pre?'Custom':'Custom ('+(+vSp.toFixed(2))+'x)'; } } pop.querySelectorAll('[data-qv]').forEach(b=>b.classList.toggle('on',b.dataset.qv===vQ)); pop.querySelectorAll('[data-qm]').forEach(b=>{ const on=b.dataset.qm===vQ; b.classList.toggle('on',on); let sp=b.querySelector('.vqr'); if(!sp){ sp=document.createElement('span'); sp.className='vqr'; sp.style.cssText='margin-left:6px;color:#aaa'; b.appendChild(sp); } const r=on?vResolved():''; sp.textContent=r?'('+r+')':''; }); const cs=vCaps(); pop.querySelectorAll('[data-cv]').forEach(b=>{ const k=b.dataset.cv; b.classList.toggle('on',k===vCap); b.classList.toggle('dis',k==='on'&&!vCapRaw().length); }); vCapRender(); };
   // Screenshot: এখনকার frame PNG হিসেবে save হয়; ভিডিও একবার flash করে ও "Screenshot saved" toast আসে
   { const st=document.createElement('style'); st.textContent='@keyframes vShotFl{0%{filter:brightness(1)}15%{filter:brightness(3.2)}100%{filter:brightness(1)}}video.vshot{animation:vShotFl .45s ease-out}'; document.head.appendChild(st); }
   // Screenshot thumbnail: video-র আকারে ছোট thumbnail বাম থেকে slider-এর উপরে swipe করে আসে; ৫ সেকেন্ড পর বামে ঢুকে যায়; বামে swipe করলে আগেই সরে; tap করলে ছবি full screen-এ খোলে
@@ -1696,7 +1749,7 @@ window.attachPinch=function(stage,el,max,sizeFn){
     document.body.appendChild(v);
   }
   // Popup view: browser / device-এর Picture-in-Picture window-এ video চলে
-  function vPipPaint(){ try{ const on=document.pictureInPictureElement===vid||vid.webkitPresentationMode==='picture-in-picture'; pop.querySelectorAll('[data-k="pip"]').forEach(b=>{ const t=on?'Close pop-up view':'Popup view', n=b.lastChild; if(n&&n.nodeType===3) n.nodeValue=t; else b.appendChild(document.createTextNode(t)); }); }catch(_){} }
+  function vPipPaint(){ if(window.__vLandPaint) window.__vLandPaint(); try{ const on=document.pictureInPictureElement===vid||vid.webkitPresentationMode==='picture-in-picture'; pop.querySelectorAll('[data-k="pip"]').forEach(b=>{ const t=on?'Close pop-up view':'Popup view', n=b.lastChild; if(n&&n.nodeType===3) n.nodeValue=t; else b.appendChild(document.createTextNode(t)); }); }catch(_){} }
   ['enterpictureinpicture','leavepictureinpicture','webkitpresentationmodechanged'].forEach(ev=>vid.addEventListener(ev,vPipPaint));
   async function vPip(){
     try{
@@ -1722,7 +1775,7 @@ window.attachPinch=function(stage,el,max,sizeFn){
     if(!('mediaSession' in navigator)) return; const ms=navigator.mediaSession;
     const hs=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(_){} };
     try{
-      if(vBg==='on'&&vmode&&!vAud){
+      if(vBg==='on'&&vmode){
         let t=''; try{ const m=vMetaCur(); t=(m&&(m.t||m.title||(m.a&&(m.a.name||m.a.t))))||''; }catch(_){}
         ms.metadata=new MediaMetadata({title:String(t||'Video'),artist:document.title||''});
         hs('play',()=>{ vid.play().catch(()=>{}); });
@@ -1736,22 +1789,41 @@ window.attachPinch=function(stage,el,max,sizeFn){
       }
     }catch(_){}
   }
-  vid.addEventListener('play',()=>{ try{ if(vBg==='on'&&vmode&&!vAud&&'mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(_){} });
+  vid.addEventListener('play',()=>{ try{ if(vBg==='on'&&vmode&&'mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(_){} });
   vid.addEventListener('pause',()=>{ try{
-    if(vBg==='on'&&vmode&&!vAud){
+    if(vBg==='on'&&vmode){
       if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused';
       // browser নিজে hidden হওয়ার সময় pause করে দিলে আবার চালিয়ে দেয় (user/notification pause হলে নয়)
       if(document.hidden&&!vBgPausing&&Date.now()-vHidAt<1500&&!vid.ended) vid.play().catch(()=>{});
     }
   }catch(_){} vBgPausing=0; });
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) vHidAt=Date.now(); });
-  document.addEventListener('visibilitychange',()=>{ try{ if(document.hidden&&vmode&&!vAud&&vBg==='off'&&pv.classList.contains('show')&&!vid.paused) vid.pause(); }catch(_){} });
+  document.addEventListener('visibilitychange',()=>{ try{ if(document.hidden&&vmode&&vBg==='off'&&pv.classList.contains('show')&&!vid.paused) vid.pause(); }catch(_){} });
   // Clear screen: player-এর উপরের সব কিছু (বোতাম, seek bar, counter) সরে যায়; ডান-নিচে fullscreen আইকন; ওই সময় swipe (পরের/আগের video) বন্ধ
   { const st=document.createElement('style'); st.textContent='.uppv.vclr .upx,.uppv.vclr .uppop,.uppv.vclr .upvol,.uppv.vclr .upbar,.uppv.vclr .upfoot,.uppv.vclr .vcnt{display:none!important}#upFs{display:none;position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border:0;border-radius:50%;background:rgba(33,33,33,.85);color:#fff;align-items:center;justify-content:center;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}.uppv.vclr #upFs{display:flex}#upFs span{font-size:28px}'; document.head.appendChild(st); }
   const vFsB=document.createElement('button'); vFsB.type='button'; vFsB.id='upFs'; vFsB.setAttribute('aria-label','Exit clear mode'); vFsB.innerHTML='<span class="material-symbols-outlined">fullscreen</span>'; pv.appendChild(vFsB);
-  const vClrOn=()=>{ popClose(); pv.classList.add('vclr'); vsw=null; try{ vPlace(0,0); }catch(_){} };
-  const vClrOff=()=>{ pv.classList.remove('vclr'); };
+  const vClrOn=()=>{ popClose(); pv.classList.add('vclr'); vsw=null; try{ vPlace(0,0); }catch(_){} if(window.__vCsOn) window.__vCsOn(); };
+  const vClrOff=()=>{ pv.classList.remove('vclr'); if(window.__vCsOff) window.__vCsOff(); };
   vFsB.onclick=e=>{ e.stopPropagation(); vClrOff(); };
+
+  // Clear mode seek bar: player-এর একদম নিচের edge-এ লাগানো, scrubber সহ। টেনে বা চেপে video আগানো-পেছানো যায়; টানার সময় scrubber-এর উপরে tooltip-এ চলমান time দেখায়
+  { const st=document.createElement('style'); st.textContent='#upCs{display:none;position:absolute;left:0;right:0;bottom:0;height:36px;z-index:4;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.uppv.vclr #upCs{display:block}#upCs .cst{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.35)}#upCs .csf{position:absolute;left:0;bottom:0;height:3px;width:0;background:#fff}#upCs .csd{position:absolute;bottom:-5px;left:0;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6);transition:transform .12s}#upCs.drag .csd{transform:scale(1.5)}#upCs .cstp{position:absolute;bottom:20px;left:0;transform:translateX(-50%);padding:4px 10px;border-radius:6px;background:rgba(33,33,33,.92);color:#fff;font-size:14px;line-height:1.2;white-space:nowrap;pointer-events:none;display:none}#upCs.drag .cstp{display:block}.uppv.vclr #upFs{bottom:calc(36px + env(safe-area-inset-bottom,0px))}'; document.head.appendChild(st);
+    const cs=document.createElement('div'); cs.id='upCs'; cs.innerHTML='<div class="cst"></div><div class="csf"></div><div class="csd"></div><div class="cstp">0:00</div>'; pv.appendChild(cs);
+    const fl=cs.querySelector('.csf'), dt=cs.querySelector('.csd'), tp=cs.querySelector('.cstp'); let dr=false, pid=null, raf=0;
+    const put=r=>{ r=Math.max(0,Math.min(1,r)); const w=cs.clientWidth||1, x=r*w; fl.style.width=x+'px'; dt.style.left=x+'px'; const h=(tp.offsetWidth||60)/2+6; tp.style.left=Math.max(h,Math.min(w-h,x))+'px'; };
+    const ratio=e=>{ const r=cs.getBoundingClientRect(); if(pv.classList.contains('vland')) return Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height))); return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))); };
+    const sync=()=>{ if(dr) return; const t=total(); put(t?(vid.currentTime||0)/t:0); };
+    const loop=()=>{ raf=0; if(!pv.classList.contains('vclr')) return; sync(); raf=requestAnimationFrame(loop); };
+    const seekTo=e=>{ const t=total(), r=ratio(e); if(t>0){ const n=r*t; try{ vid.currentTime=Math.min(n,Math.max(0,t-0.05)); }catch(_){} tp.textContent=tfmt(n); } else tp.textContent=tfmt(0); put(r); };
+    cs.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.stopPropagation(); dr=true; pid=e.pointerId; try{ cs.setPointerCapture(e.pointerId); }catch(_){} cs.classList.add('drag'); seekTo(e); });
+    cs.addEventListener('pointermove',e=>{ if(!dr||e.pointerId!==pid) return; e.stopPropagation(); seekTo(e); });
+    const end=e=>{ if(!dr||e.pointerId!==pid) return; e.stopPropagation(); if(e.type==='pointerup') seekTo(e); dr=false; pid=null; cs.classList.remove('drag'); sync(); };
+    cs.addEventListener('pointerup',end); cs.addEventListener('pointercancel',end);
+    cs.addEventListener('click',e=>e.stopPropagation());
+    ['timeupdate','loadedmetadata','durationchange','seeked'].forEach(n=>vid.addEventListener(n,sync));
+    window.__vCsOn=()=>{ dr=false; cs.classList.remove('drag'); sync(); if(!raf) raf=requestAnimationFrame(loop); };
+    window.__vCsOff=()=>{ dr=false; cs.classList.remove('drag'); if(raf){ cancelAnimationFrame(raf); raf=0; } };
+  }
   // Custom speed: নিচ থেকে ওঠা bottom sheet (নিচে টেনে / বাইরে চেপে বন্ধ); slider দিয়ে 0.1x – 3x যেকোনো গতি
   { const st=document.createElement('style'); st.textContent='#vcsBack{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0);display:none;align-items:flex-end;justify-content:center;transition:background .25s}#vcsBack.show{display:flex}#vcsBack.dim{background:rgba(0,0,0,.55)}#vcsBack .vcs{width:100%;max-width:600px;background:#212121;color:#fff;border-radius:20px 20px 0 0;padding:10px 24px calc(28px + env(safe-area-inset-bottom,0px));box-sizing:border-box;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:none}#vcsBack.dim .vcs{transform:translateY(0)}#vcsBack .vcs.drag{transition:none}#vcsBack .vgrab{width:40px;height:4px;border-radius:2px;background:#555;margin:0 auto 14px}#vcsBack h2{margin:0 0 6px;font-size:20px;font-weight:500}#vcsBack .vcv{font-size:34px;font-weight:600;text-align:center;margin:14px 0 6px}#vcsBack input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;touch-action:pan-x}#vcsBack input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#3ea6ff var(--p,0%),#555 var(--p,0%))}#vcsBack input[type=range]::-moz-range-track{height:4px;background:#555;border-radius:2px}#vcsBack input[type=range]::-moz-range-progress{height:4px;background:#3ea6ff;border-radius:2px}#vcsBack input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-11px}#vcsBack input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff}#vcsBack .vcr{display:flex;justify-content:space-between;color:#aaa;font-size:14px;margin-top:4px}'; document.head.appendChild(st); }
   const VC_MIN=0.1, VC_MAX=3;
@@ -1777,7 +1849,7 @@ window.attachPinch=function(stage,el,max,sizeFn){
     bk.classList.add('show'); void bk.offsetWidth; bk.classList.add('dim');
   }
   const vKey=()=>vctx?String(vctx.bid||vctx.src):'';
-  function vReset(){ vClrOff(); vCustomClose(); vSp=1; vQ='Auto'; vResQ=''; vCap='none'; vBg='off'; vBgApply(); vCapApply(); try{ vid.playbackRate=1; }catch(_){} pop.classList.remove('subshow'); vmode=false; vctx=null; vSeq=null; vOne=null; vSeqHide(); pv.classList.remove('cmv'); moreB.style.display=''; moreB.querySelector('span').textContent='more_vert'; vAud=false; vAudCur.style.display='none'; pop.innerHTML=editPopV; bindEditPop(); }
+  function vReset(){ vAsp='fit'; try{ vAspApply(); }catch(_){} if(window.__vLandReset) window.__vLandReset(); vClrOff(); vCustomClose(); vSp=1; vQ='Auto'; vResQ=''; vCap='none'; vCapSel=-1; vBg='off'; vBgApply(); vCapApply(); try{ vid.playbackRate=1; }catch(_){} pop.classList.remove('subshow'); vmode=false; vctx=null; vSeq=null; vOne=null; vSeqHide(); pv.classList.remove('cmv'); moreB.style.display=''; moreB.querySelector('span').textContent='more_vert'; vAud=false; vAudCur.style.display='none'; pop.innerHTML=editPopV; bindEditPop(); }
   function vClose(){ vid.pause(); vid.removeAttribute('src'); vid.removeAttribute('poster'); try{ vid.load(); }catch(e){} vPz.reset(); popClose(); pv.classList.remove('show'); vReset(); }
   // ---- comment-এর video: ডান / বাম swipe করে ক্রম অনুযায়ী আগের / পরের video (Add content-এর photo viewer-এর মতোই: টানলে পরেরটা পাশ থেকে ঢোকে, 22% বা জোরে টানলে বদলায়, শেষের পর আর যায় না) ----
   const vid2=document.createElement('video'); vid2.muted=true; vid2.playsInline=true; vid2.preload='metadata'; vid2.style.cssText='position:absolute;left:0;top:0;display:none;pointer-events:none;opacity:0'; vStage.appendChild(vid2);
@@ -1808,7 +1880,7 @@ window.attachPinch=function(stage,el,max,sizeFn){
       vid.style.transition=''; vAudCur.style.transition=''; n.style.transition='';
       if(!commit){ vid.style.translate=''; vAudCur.style.translate=''; vid2.style.display='none'; img2v.style.display='none'; aud2v.style.display='none'; vNB=-1; vBusy=false; return; }
       if(ph){ const L=vSeq.list; vid.pause(); window.__phMixOpen(L,ni0); setTimeout(()=>{ vClose(); },220); return; }   // পরেরটা ছবি: photo viewer খোলে, video viewer বন্ধ হয়
-      vSeq.at+=dir; const it=vSeq.list[vSeq.at]; vctx={src:it.src,dur:it.dur||0,bid:it.bid||''}; vApplyKind(it); vCap='none'; vCapApply();
+      vSeq.at+=dir; const it=vSeq.list[vSeq.at]; vctx={src:it.src,dur:it.dur||0,bid:it.bid||''}; vApplyKind(it); vCap='none'; vCapSel=-1; vCapApply();
       vPz.reset(); vid.pause(); vid.poster=''; vid.src=it.src+(String(it.src).indexOf('#')<0?'#t=0.1':''); seek.value=0; seek.style.setProperty('--p','0%'); cur.textContent='0:00'; tot.textContent=tfmt(vctx.dur); vSeqPaint();
       try{ vid.playbackRate=vSp; }catch(_){}
       let fin=false; const done=()=>{ if(fin) return; fin=true; vid.style.translate=''; vAudCur.style.translate=''; vid2.style.display='none'; vid2.removeAttribute('src'); img2v.style.display='none'; aud2v.style.display='none'; vNB=-1; vBusy=false; };
@@ -1842,7 +1914,7 @@ window.attachPinch=function(stage,el,max,sizeFn){
   window.openVideoViewer=(src,dur,bid,menu,seq)=>{
     if(!src) return; vmode=true; vctx={src:src,dur:dur||0,bid:bid||''}; pv.classList.add('cmv');
     vSeqHide(); vSeq=(seq&&Array.isArray(seq.list)&&seq.list.length>1)?{list:seq.list.slice(),at:Math.max(0,Math.min(seq.list.length-1,seq.at||0))}:null; vOne=(!vSeq&&seq&&Array.isArray(seq.list)&&seq.list.length===1)?seq.list[0]:null; vSeqPaint(); moreB.querySelector('span').textContent='more_horiz';
-    vApplyKind(vMetaCur()); vBgApply(); vSp=1; vQ='Auto'; vResQ=''; vCap='none'; vCapApply(); vid.playbackRate=1; moreB.style.display=menu===false?'none':''; popClose();
+    vApplyKind(vMetaCur()); vBgApply(); vSp=1; vQ='Auto'; vResQ=''; vCap='none'; vCapSel=-1; vCapApply(); vid.playbackRate=1; moreB.style.display=menu===false?'none':''; popClose();
     vPz.reset(); vid.loop=true; vid.muted=false; if(!vid.volume) vid.volume=vid.__pv||1; mSync(); vid.poster=''; vid.src=src+(String(src).indexOf('#')<0?'#t=0.1':''); seek.value=0; seek.style.setProperty('--p','0%'); cur.textContent='0:00'; tot.textContent=tfmt(vctx.dur);
     pv.classList.add('show');   // autoplay নেই: প্রথম frame দেখায়, tap করলে চলে
   };
@@ -1905,10 +1977,12 @@ window.attachPinch=function(stage,el,max,sizeFn){
   pop.addEventListener('click',async e=>{
     const b=e.target.closest('button'); if(!b||!vmode) return; e.stopPropagation();
     if(b.dataset.k==='go'){ const m=vMetaCur(); popClose(); if(m&&m.go){ vClose(); m.go(); } return; }   // Show in comments / replies
-    if(b.dataset.k==='spd'||b.dataset.k==='qual'||b.dataset.k==='cap'||b.dataset.k==='bg'){ pop.querySelectorAll('.vsub').forEach(z=>z.classList.toggle('cur',z.dataset.s===b.dataset.k)); vPaintSub(); pop.classList.add('subshow'); pop.scrollTop=0; return; }   // ডান পাশ থেকে সরে এসে অপশন দেখায়
+    if(b.dataset.k==='spd'||b.dataset.k==='qual'||b.dataset.k==='cap'||b.dataset.k==='bg'||b.dataset.k==='asp'){ pop.querySelectorAll('.vsub').forEach(z=>z.classList.toggle('cur',z.dataset.s===b.dataset.k)); vPaintSub(); pop.classList.add('subshow'); pop.scrollTop=0; return; }   // ডান পাশ থেকে সরে এসে অপশন দেখায়
     if(b.dataset.spc){ popClose(); vCustomOpen(); return; }
+    if(b.dataset.av){ vAsp=b.dataset.av; vAspApply(); vPaintSub(); popClose(); return; }
     if(b.dataset.bv){ vBg=b.dataset.bv; vBgApply(); popClose(); return; }
-    if(b.dataset.cv){ if(b.classList.contains('dis')){ toast('No captions for this video'); return; } vCap=b.dataset.cv; vCapApply(); popClose(); return; }
+    if(b.dataset.ct!=null){ vCapSel=+b.dataset.ct; vCapApply(); popClose(); return; }
+    if(b.dataset.cv){ if(b.classList.contains('dis')){ toast(vAud?'No captions for this audio':'No captions for this video'); return; } vCap=b.dataset.cv; if(vCap==='none') vCapSel=-1; vCapApply(); if(vCap==='on'&&vCapTracks().length>=2){ vPaintSub(); return; } popClose(); return; }
     if(b.dataset.sp){ vSp=+b.dataset.sp; vid.playbackRate=vSp; popClose(); return; }
     if(b.dataset.qm||b.dataset.qv){ const sel=b.dataset.qm||b.dataset.qv; vQ=sel; vResQ=''; popClose(); toast('Quality: '+sel); if(typeof window.onVideoQuality==='function'){ try{ window.onVideoQuality({kind:'comment-video',id:vKey(),src:vctx&&vctx.src,quality:sel,mode:(sel==='Auto'||sel==='Data saver')?sel:'Manual',resolution:(sel==='Auto'||sel==='Data saver')?'':sel}); }catch(_){} } return; }
     popClose();
@@ -1923,10 +1997,55 @@ window.attachPinch=function(stage,el,max,sizeFn){
     }
     else if(k==='shot'){ vShot(); }
     else if(k==='clr'){ vClrOn(); }
+    else if(k==='land'){ vLandSet(!vLand); }
+    else if(k==='vtt'){ if(window.__vttOpen) window.__vttOpen((vctx&&vctx.src)||vid.currentSrc||vid.src); }
     else if(k==='pip'){ vPip(); }
+    else if(k==='cast'){ try{ vid.disableRemotePlayback=false; if(vid.remote&&vid.remote.prompt){ await vid.remote.prompt(); } else if(vid.webkitShowPlaybackTargetPicker){ vid.webkitShowPlaybackTargetPicker(); } else toast('Cast is not supported in this browser'); }catch(err){ const n=err&&err.name; if(n==='NotSupportedError'||n==='InvalidStateError') toast('Cast is not supported in this browser'); else if(n==='NotFoundError') toast('No cast devices found'); } }   // browser / device-এর নিজস্ব cast picker
     else if(k==='save'){ if(vAud) vSaveAudio(); else vSaveQuality(); }
     else if(k==='wl'){ const on=window.WL.toggle('cv',id); toast(on?'Saved to Watch later':'Removed from Watch later'); }
   });
+
+  // ---- Voice to Text: Groq Whisper API দিয়ে audio / video থেকে লেখা বের করে মাঝখানের window-তে দেখায় ----
+  { const GROQ_KEY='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', GURL='https://api.groq.com/openai/v1/audio/transcriptions', GMODEL='whisper-large-v3-turbo', MAXB=24*1024*1024;
+    const st=document.createElement('style'); st.textContent='#vttBack{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#vttBack.show{display:flex}#vttBack .vttBox{width:100%;max-width:520px;max-height:80vh;max-height:80dvh;background:#212121;color:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.6)}#vttBack .vttHead{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 20px;flex-shrink:0}#vttBack .vttHead h2{margin:0;font-size:20px;font-weight:500}#vttBack #vttX{cursor:pointer;padding:6px;border-radius:50%;font-size:24px}#vttBack #vttX:active{background:#333}#vttBack .vttBody{flex:1 1 auto;min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:4px 20px 14px;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}#vttBack .vttMsg{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0;color:#aaa;text-align:center;white-space:normal}#vttBack .vttSp{width:30px;height:30px;border:3px solid #444;border-top-color:#3ea6ff;border-radius:50%;animation:vttR .8s linear infinite}@keyframes vttR{to{transform:rotate(360deg)}}#vttBack .vttRetry{background:#333;color:#fff;border:0;border-radius:18px;padding:8px 18px;font-size:15px;cursor:pointer}#vttBack .vttFoot{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 14px;flex-shrink:0;border-top:1px solid #333}#vttBack .vttFoot button{display:flex;align-items:center;gap:6px;background:#333;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-size:15px;cursor:pointer}#vttBack .vttFoot button:disabled{opacity:.4;cursor:default}#vttBack .vttFoot .material-symbols-outlined{font-size:20px}';
+    document.head.appendChild(st);
+    const B=document.createElement('div'); B.id='vttBack';
+    B.innerHTML='<div class="vttBox" role="dialog" aria-modal="true" aria-labelledby="vttT"><div class="vttHead"><h2 id="vttT">Voice to Text</h2><span class="material-symbols-outlined" id="vttX" role="button" aria-label="Close">close</span></div><div class="vttBody" id="vttBody"></div><div class="vttFoot"><button type="button" id="vttCopy" disabled><span class="material-symbols-outlined">content_copy</span>Copy</button><button type="button" id="vttShare" disabled><span class="material-symbols-outlined">share</span>Share text</button></div></div>';
+    document.body.appendChild(B);
+    const body=B.querySelector('#vttBody'), bC=B.querySelector('#vttCopy'), bS=B.querySelector('#vttShare'); const cache=new Map(); let seq=0, txt='', curSrc='';
+    const tt=m=>{ try{ toast(m); }catch(_){} };
+    const msg=(h,retry)=>{ body.innerHTML=''; const d=document.createElement('div'); d.className='vttMsg'; d.innerHTML=h; body.appendChild(d); if(retry){ const b=document.createElement('button'); b.type='button'; b.className='vttRetry'; b.textContent='Retry'; b.onclick=()=>run(curSrc,true); d.appendChild(b); } };
+    const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    const show=t=>{ txt=t; body.scrollTop=0; if(t){ body.textContent=t; } else msg('No speech found'); bC.disabled=bS.disabled=!t; };
+    const EXT=[['webm','webm'],['ogg','ogg'],['mpeg','mp3'],['mp3','mp3'],['wav','wav'],['mp4','mp4'],['m4a','m4a'],['aac','m4a'],['flac','flac']];
+    const extOf=t=>{ t=String(t||'').toLowerCase(); const m=EXT.find(e=>t.indexOf(e[0])>-1); return m?m[1]:''; };
+    const getBlob=async src=>{ const bl=(window.__cmBlobs&&window.__cmBlobs[src])||await (await fetch(src)).blob(); return bl; };
+    const toWav=async bl=>{ const AC=window.AudioContext||window.webkitAudioContext; const ac=new AC(); let ab; try{ ab=await ac.decodeAudioData(await bl.arrayBuffer()); } finally{ try{ ac.close(); }catch(_){} }
+      const sr=16000, oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(ab.duration*sr)),sr), so=oc.createBufferSource(); so.buffer=ab; so.connect(oc.destination); so.start(); const d=(await oc.startRendering()).getChannelData(0);
+      const dv=new DataView(new ArrayBuffer(44+d.length*2)), w=(o,t)=>{ for(let i=0;i<t.length;i++) dv.setUint8(o+i,t.charCodeAt(i)); };
+      w(0,'RIFF'); dv.setUint32(4,36+d.length*2,true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,d.length*2,true);
+      for(let i=0;i<d.length;i++){ const v=Math.max(-1,Math.min(1,d[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true); }
+      return new Blob([dv],{type:'audio/wav'}); };
+    const transcribe=async src=>{ let bl=await getBlob(src), ext=extOf(bl.type);
+      if(!ext||bl.size>MAXB){ try{ bl=await toWav(bl); ext='wav'; }catch(e){ if(bl.size>MAXB) throw new Error('This file is too large for Voice to Text'); } }   // ২৪ MB-এর বেশি বা অচেনা format হলে ছোট mono WAV বানিয়ে পাঠায়
+      if(bl.size>MAXB) throw new Error('This file is too long for Voice to Text');
+      const fd=new FormData(); fd.append('file',bl,'audio.'+(ext||'webm')); fd.append('model',GMODEL); fd.append('response_format','json'); fd.append('temperature','0');
+      const r=await fetch(GURL,{method:'POST',headers:{Authorization:'Bearer '+GROQ_KEY},body:fd}); let j={}; try{ j=await r.json(); }catch(_){}
+      if(!r.ok) throw new Error((j&&j.error&&j.error.message)||('Request failed ('+r.status+')')); return String(j.text||'').trim(); };
+    const run=async(src,force)=>{ curSrc=src; const my=++seq; txt=''; bC.disabled=bS.disabled=true;
+      if(!src){ msg('Voice to Text is not available for this item',false); return; }
+      if(!force&&cache.has(src)){ show(cache.get(src)); return; }
+      msg('<div class="vttSp"></div><div>Extracting text…</div>');
+      try{ const t=await transcribe(src); cache.set(src,t); if(my===seq) show(t); }
+      catch(e){ if(my===seq) msg('<div>'+esc((e&&e.message)||'Could not extract text')+'</div>',true); } };
+    const close=()=>{ B.classList.remove('show'); seq++; };
+    window.__vttOpen=src=>{ B.classList.add('show'); run(src,false); };
+    B.querySelector('#vttX').onclick=close; B.addEventListener('click',e=>{ if(e.target===B) close(); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&B.classList.contains('show')){ close(); e.stopPropagation(); } },true);
+    const copyT=async t=>{ try{ await navigator.clipboard.writeText(t); return true; }catch(_){ try{ const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0;left:-999px'; document.body.appendChild(a); a.select(); const ok=document.execCommand('copy'); a.remove(); return ok; }catch(e){ return false; } } };
+    bC.onclick=async()=>{ if(!txt) return; tt((await copyT(txt))?'Text copied':'Could not copy'); };
+    bS.onclick=async()=>{ if(!txt) return; if(navigator.share){ try{ await navigator.share({text:txt}); }catch(e){ if(e&&e.name==='AbortError') return; tt((await copyT(txt))?'Text copied':'Could not share'); } } else tt((await copyT(txt))?'Text copied':'Could not share'); };
+  }
   window.openUpPreview=d=>{
     if(vmode) vReset(); popClose(); vPz.reset(); vid.loop=true; vid.muted=false; if(!vid.volume) vid.volume=vid.__pv||1; mSync(); vid.poster=d.img||''; vid.src=d.url; seek.value=0; seek.style.setProperty('--p','0%'); cur.textContent='0:00'; tot.textContent=d.d;
     pv.classList.add('show'); document.body.classList.add('upflow');
@@ -4679,7 +4798,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     css.textContent+='#ehSpSub{position:fixed;z-index:135;display:none;background:#383838;border-radius:12px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.55);max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#ehSpSub.show{display:block}#ehSpSub div{padding:12px 16px;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ehSpSub div:active{background:#4a4a4a}#ehSpSub div.orig{color:#3ea6ff;border-bottom:1px solid #4a4a4a}#ehSpSub div.on{color:#3ea6ff}';
     document.head.appendChild(css);
     const M=document.createElement('div'); M.className='popup'; M.id='ehMenu';
-    M.innerHTML='<button data-k="copy"><span class="material-symbols-outlined">content_copy</span>Copy<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="share"><span class="material-symbols-outlined">share</span>Share<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="trn"><span class="material-symbols-outlined">translate</span>Translate to<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button><button data-k="spk"><span class="material-symbols-outlined">volume_up</span><span class="spkl">Speak</span><span class="material-symbols-outlined spkset" role="button" aria-label="Speak settings" style="margin-left:auto;padding:6px;margin-right:-6px;color:#aaa">settings</span></button>';
+    M.innerHTML='<button data-k="copy"><span class="material-symbols-outlined">content_copy</span>Copy<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="share"><span class="material-symbols-outlined">share</span>Share<span class="material-symbols-outlined ehchev" style="margin-left:auto;display:none">chevron_right</span></button><button data-k="seltx"><span class="material-symbols-outlined">select_all</span>Select text</button><button data-k="trn"><span class="material-symbols-outlined">translate</span>Translate to<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button><button data-k="spk"><span class="material-symbols-outlined">volume_up</span><span class="spkl">Speak</span><span class="material-symbols-outlined spkset" role="button" aria-label="Speak settings" style="margin-left:auto;padding:6px;margin-right:-6px;color:#aaa">settings</span></button>';
     const TS=document.createElement('div'); TS.id='ehTrSub'; const CS=document.createElement('div'); CS.id='ehCpSub'; const SP=document.createElement('div'); SP.id='ehSpSub';
     document.body.appendChild(M); document.body.appendChild(TS); document.body.appendChild(CS); document.body.appendChild(SP);
     let cur=null, lpT=null, lx=0, ly=0, supp=false;
@@ -4691,7 +4810,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
       let top=br.top; if(top+h>innerHeight-8) top=Math.max(8,innerHeight-h-8); sub.style.left=left+'px'; sub.style.top=top+'px'; sub.style.visibility=''; };
     const csOffNow=()=>{ if(!ehCtx) return false; const xx=curX(), cc=xx&&xx.cmts.find(y=>String(y.id)===String(ehCtx.c)), oo=cc&&(ehCtx.r?(findR(cc.reps,ehCtx.id)||{}).r:cc); return !!(oo&&oo.csOff); };
     M.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...M.querySelectorAll('button:disabled')].find(b=>{ const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); if(window.__limShake) window.__limShake(hit); toast('Copy and Share are turned off for this '+(ehCtx&&ehCtx.r?'reply':'comment')); } });
-    const openMenu=(d,x,y)=>{ cur=d; closeSubs(); { const off=csOffNow(); ['copy','share'].forEach(k=>{ const b=M.querySelector('[data-k="'+k+'"]'); b.disabled=off; b.classList.toggle('cpdis',off); }); } M.querySelectorAll('.ehchev').forEach(c=>{ c.style.display=(d._tr!=null)?'':'none'; }); { const sl=M.querySelector('[data-k="spk"] .spkl'); if(sl) sl.textContent=(window.__spkBusy&&window.__spkBusy())?'Stop speaking':'Speak'; }
+    const openMenu=(d,x,y)=>{ cur=d; closeSubs(); { const off=csOffNow(); ['copy','seltx','share'].forEach(k=>{ const b=M.querySelector('[data-k="'+k+'"]'); b.disabled=off; b.classList.toggle('cpdis',off); }); } M.querySelectorAll('.ehchev').forEach(c=>{ c.style.display=(d._tr!=null)?'':'none'; }); { const sl=M.querySelector('[data-k="spk"] .spkl'); if(sl) sl.textContent=(window.__spkBusy&&window.__spkBusy())?'Stop speaking':'Speak'; }
       const w=M.offsetWidth, h=M.offsetHeight; let left=Math.max(8,Math.min(x-w/2,innerWidth-w-8)), top=y+8; if(top+h>innerHeight-16) top=Math.max(8,y-h-8);
       M.style.left=left+'px'; M.style.top=top+'px'; M.classList.add('show'); };
     const openTr=b=>{ if(!trBound&&window.__ddSrBind){ trBound=true; window.__ddSrBind(TS,q=>TS._rd?TS._rd(q):''); } if(TS.classList.contains('show')){ TS.classList.remove('show'); return; } CS.classList.remove('show'); SP.classList.remove('show'); const d=cur; if(!d) return;
@@ -4722,6 +4841,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     M.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!cur) return; const d=cur, v=d._v, k=b.dataset.k;
       if(k==='spk'&&e.target.closest('.spkset')){ e.stopPropagation(); closeAll(); if(window.__spkOpenSet) window.__spkOpenSet(); return; }
       if(k==='trn'){ openTr(b); return; }
+      if(k==='seltx'){ closeAll(); if(!v||csOffNow()) return; window.__stOpen(d._tr!=null?d._tr:String(v.txt||'')); return; }
       if(k==='spk'){ closeAll(); if(window.__spkBusy&&window.__spkBusy()){ window.__spkStop(); return; } if(!v) return; const tx=d._tr!=null?d._tr:v.txt; window.__spkSay(tx,(d._tr!=null&&d._trL)?d._trL:window.__spkDetect(tx),ehCx(d)); return; }
       if(k==='copy'){ if(d._tr!=null){ openCp(b); return; } closeAll(); cmCopy(v.txt,'Copied',d); return; }
       if(k==='share'){ if(d._tr!=null){ openCp(b,'share'); return; } closeAll(); if(navigator.share){ navigator.share({text:v.txt}).catch(()=>{}); } else cmCopy(v.txt,'Could not open share panel, কপি হয়েছে'); } });
@@ -4825,6 +4945,8 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
   let MAXC=Infinity, MAXR=Infinity, DNC=false; try{ DNC=localStorage.getItem('cmDelFree')==='1'; }catch(e){} window.__cmDelFree={get:()=>DNC,set:v=>{ DNC=!!v; try{ localStorage.setItem('cmDelFree',DNC?'1':'0'); }catch(e){} }};   // Comment blocker > Text settings থেকে বদলায় (Unlimited = Infinity)
   try{ ['cmLimC','cmLimR'].forEach((k,i)=>{ const v=localStorage.getItem(k); const n=v==='U'?Infinity:parseInt(v,10); if(n>=1){ if(i) MAXR=n; else MAXC=n; } }); }catch(e){}
   window.__cmLim={get:()=>[MAXC,MAXR],set:(c,r)=>{ MAXC=c; MAXR=r; }};
+  let RPC=false; try{ RPC=localStorage.getItem('cmLimRPer')==='1'; }catch(e){}   // Reply limit: On = প্রতিটি comment-এ আলাদা আলাদাভাবে হিসাব; Off = পুরো post-এ মোট
+  window.__cmRPer={get:()=>RPC,set:v=>{ RPC=!!v; try{ localStorage.setItem('cmLimRPer',RPC?'1':'0'); }catch(e){} }};
   window.__cmRefresh=()=>{ try{ drawCm(); }catch(e){} try{ cmLockPaint(); }catch(e){} };
   // এক পোস্টে সর্বোচ্চ ১০ কমেন্ট; সব কমেন্ট মিলিয়ে সর্বোচ্চ ১০ রিপ্লাই (অক্ষরের কোনো সীমা নেই)
   let cmBlocked=false; try{ cmBlocked=!!JSON.parse(localStorage.getItem('cmBlocked')||'false'); }catch(e){}
@@ -4842,7 +4964,9 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
   const lvN=l=>(l||[]).reduce((n,r)=>n+(r.del?0:1)+lvN(r.reps),0);   // deleted (শুধু admin-এর দেখা tombstone) বাদে live reply সংখ্যা
   // মুছে ফেলা comment / reply কতগুলো — প্রতি post-এ live সংখ্যা কমলেই ধরা হয় (সব ধরনের Delete / Auto delete-এ কাজ করে), localStorage-এ থাকে
   const DCK='cmDelCnt'; let DCM={}; try{ DCM=JSON.parse(localStorage.getItem(DCK)||'{}')||{}; }catch(e){}
-  const dtrack=x=>{ const cm=x.cmts||[], lc=cm.filter(c=>!c.del).length, lr=cm.reduce((n,c)=>n+lvN(c.reps),0); let d=DCM[x.id], ch=false;
+  const DCK2='cmDelCntC'; let DCC={}; try{ DCC=JSON.parse(localStorage.getItem(DCK2)||'{}')||{}; }catch(e){}
+  const ctrack=(x,c)=>{ const k=x.id+'|'+c.id, lr=lvN(c.reps); let d=DCC[k], ch=false; if(!d){ d=DCC[k]={r:0,lr:lr}; ch=true; } else if(lr!==d.lr){ if(lr<d.lr) d.r+=d.lr-lr; d.lr=lr; ch=true; } if(ch){ try{ localStorage.setItem(DCK2,JSON.stringify(DCC)); }catch(e){} } return d; };
+  const dtrack=x=>{ (x.cmts||[]).forEach(c=>{ if(c) ctrack(x,c); }); const cm=x.cmts||[], lc=cm.filter(c=>!c.del).length, lr=cm.reduce((n,c)=>n+lvN(c.reps),0); let d=DCM[x.id], ch=false;
     if(!d){ d=DCM[x.id]={c:0,r:0,lc:lc,lr:lr}; ch=true; } else{ if(lc<d.lc){ d.c+=d.lc-lc; ch=true; } if(lr<d.lr){ d.r+=d.lr-lr; ch=true; } if(d.lc!==lc||d.lr!==lr){ d.lc=lc; d.lr=lr; ch=true; } }
     if(ch){ try{ localStorage.setItem(DCK,JSON.stringify(DCM)); }catch(e){} } return d; };
   window.__cmDelTrack=()=>{ try{ posts.forEach(dtrack); }catch(e){} };
@@ -4854,7 +4978,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     stop.forEach(id=>window.__lvStop(id));
     try{ localStorage.setItem(RK,JSON.stringify(cur)); localStorage.setItem('cmLiveEnds',JSON.stringify(ends)); }catch(e){}
     if(window.__lvTick) window.__lvTick(); }catch(e){} };
-  const repCount=x=>{ const d=dtrack(x); return d.lr+(DNC?0:d.r); };   // Comment blocker > Settings: অপশন On = deleted reply limit-এ গোনা হয় না; Off = গোনা হয়
+  const repCount=(x,c)=>{ const d=dtrack(x); if(RPC&&c){ const e=ctrack(x,c); return lvN(c.reps)+(DNC?0:e.r); } return d.lr+(DNC?0:d.r); };   // c দিলে এবং per-comment অন থাকলে শুধু ওই comment-এর reply গোনা হয়   // Comment blocker > Settings: অপশন On = deleted reply limit-এ গোনা হয় না; Off = গোনা হয়
   const cLive=x=>{ const d=dtrack(x); return d.lc+(DNC?0:d.c); };
   const fmtFull=iso=>{ try{ return new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}); }catch(e){ return String(iso||''); } };
   const softDel=o=>{ o.del=new Date().toISOString(); };   // Delete = মুছে ফেলা নয়, শুধু admin দেখে এমন "deleted" চিহ্ন; deleted-এ আবার Delete = স্থায়ীভাবে মুছে যায়
@@ -5148,18 +5272,18 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     if(cmEdit){ const eo=cmEdit.o, ok=cmEdit.isReply?(rep&&oc&&(findR(oc.reps,eo.id)||{}).r===eo&&!ancDel(oc,eo.id)):x.cmts.indexOf(eo)>=0; if(!ok||eo.del||eo.hid){ try{ cmTypStop(); }catch(_){} cmEdit=null; cmIn.value=''; cmBox.classList.remove('has'); clearAtt(); } }
     updRt();
     { const ids=new Set(); if(rep){ const w=l=>l.forEach(r=>{ ids.add(r.id); w(r.reps); }); w(oc.reps); if(cmShot) ids.add(oc.id); } else x.cmts.forEach(c=>ids.add(c.id));
-      [...cmSel].forEach(i=>{ if(!ids.has(i)) cmSel.delete(i); }); if(cmSelMode&&!ids.size){ cmSelMode=false; cmSel.clear(); } }
+      [...cmSel].forEach(i=>{ if(!ids.has(i)) cmSel.delete(i); }); if(cmSelMode&&!ids.size){ cmSelMode=false; cmMulti=false; cmSel.clear(); } }
     const flat=rep&&cmSearch&&!!cmQ, hit=(t,o)=>(cmSMode==='user'?((o&&o.an)?(o.an.n||'Anonymous'):ME):String(t)).toLowerCase().includes(cmQ);
     let html;
     if(flat){ const m=[]; (function w(l){ l.forEach(r=>{ if(hit(r.del?'':r.txt,r)) m.push(r); w(r.reps); }); })(oc.reps);
       html='<div class="thr" data-cid="'+oc.id+'">'+(m.length?m.map(q=>itemHTML(q,'reply',true,false,false,false,false,0,'')).join(''):'<div class="cmempty"><div>No results</div></div>')+'</div>'; }
     else if(rep) html='<div class="thr" data-cid="'+oc.id+'">'+itemHTML(oc,'comment',false,false,!!oc.reps.length&&!oc.hid,false,true)+(cmGrpR==='date'?cmGrpRep(sortedR(oc.reps)):repRows(sortedR(oc.reps)))+'</div>';
     else if(!x.cmts.length) html='<div class="cmempty"><div>No comments yet</div><div>Say something to start the conversation</div></div>';
-    else{ x.cmts.forEach(c=>{ if(c.del&&PINS.has(pinT(),c.id)) PINS.toggle(pinT(),c.id); }); let cs=PINS.first(pinT(),sortedC(x)); if(cmQ) cs=cs.filter(c=>hit(c.del?'':c.txt,c)); if(cmMulti) cs=cs.filter(c=>!c.rpOff); const mkT=c=>'<div class="thr" data-cid="'+c.id+'"'+(PINS.has(pinT(),c.id)?' data-pin="1"':'')+'>'+itemHTML(c,'comment',false,true,!!c.reps.length&&!c.hid)+(c.reps.length&&!c.hid?'<div class="rpl" data-open="1"><span>'+rTot(c.reps)+(rTot(c.reps)===1?' reply':' replies')+'</span><span class="material-symbols-outlined">chevron_right</span></div>':'')+'</div>'; html=cs.length?(cmGrpL==='date'?cmGrpHTML(cs,mkT):cs.map(mkT).join('')):'<div class="cmempty"><div>No results</div></div>'; }
+    else{ x.cmts.forEach(c=>{ if(c.del&&PINS.has(pinT(),c.id)) PINS.toggle(pinT(),c.id); }); let cs=PINS.first(pinT(),sortedC(x)); if(cmQ) cs=cs.filter(c=>hit(c.del?'':c.txt,c)); if(cmMulti&&cmSelMode) cs=cs.filter(c=>!c.rpOff); const mkT=c=>'<div class="thr" data-cid="'+c.id+'"'+(PINS.has(pinT(),c.id)?' data-pin="1"':'')+'>'+itemHTML(c,'comment',false,true,!!c.reps.length&&!c.hid)+(c.reps.length&&!c.hid?'<div class="rpl" data-open="1"><span>'+rTot(c.reps)+(rTot(c.reps)===1?' reply':' replies')+'</span><span class="material-symbols-outlined">chevron_right</span></div>':'')+'</div>'; html=cs.length?(cmGrpL==='date'?cmGrpHTML(cs,mkT):cs.map(mkT).join('')):'<div class="cmempty"><div>No results</div></div>'; }
     cmBody.innerHTML=((!rep&&!cmSelMode&&!cmSearch&&!(window.__bxOn&&window.__bxOn())&&window.__glBar)?window.__glBar(x.id):'')+html;   // Select mode ও Search mode-এ Guidelines দেখাবে না cmBody.classList.toggle('flat',flat);
     cmTrScan();
     if(oc) cmBody.querySelectorAll('.cmi[data-rid]').forEach(el=>el.classList.toggle('rdis',ancDel(oc,el.dataset.rid)||ancRp(oc,el.dataset.rid)));
-    cmBody.querySelectorAll('[data-reply]').forEach(el=>el.classList.toggle('cpdis',!!(cmBlocked||cmOffX(x)||repCount(x)>=MAXR)));   // Reply limit reached / Blocked from commenting / Post-এ Comments off: reply-to-reply icon dim + disable
+    cmBody.querySelectorAll('[data-reply]').forEach(el=>el.classList.toggle('cpdis',!!(cmBlocked||cmOffX(x)||repCount(x,oc)>=MAXR)));   // Reply limit reached / Blocked from commenting / Post-এ Comments off: reply-to-reply icon dim + disable
     // নতুন comment / reply ডান পাশ থেকে ঢুকবে
     { const ids=[], walk=l=>(l||[]).forEach(r=>{ ids.push(String(r.id)); walk(r.reps); }); walk(x.cmts); const sig=cmPost+'|'+cmMode+'|'+cmOpen;
       if(cmSeen&&cmSeen.sig===sig){ const fresh=ids.filter(i=>!cmSeen.ids.has(i));
@@ -5181,7 +5305,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
   function cmLockPaint(){
     const x=curX(); if(!x) return;
     const oc=cmMode==='rep'?x.cmts.find(y=>y.id===cmOpen):null, rep=cmMode==='rep'&&!!oc;
-    const dlo=rep&&!!(oc&&(oc.del||oc.hid)), full=rep?repCount(x)>=MAXR:cLive(x)>=MAXC, so=cmSetOnly(), roff=rep&&!!(oc&&oc.rpOff)&&!so&&!(cmEdit&&!cmEdit.isReply), pcOff=!!cmOffX(x)&&!cmEdit, lockIn=cmBlocked||pcOff||roff||(cmEdit?false:(full||dlo));
+    const dlo=rep&&!!(oc&&(oc.del||oc.hid)), full=rep?repCount(x,oc)>=MAXR:cLive(x)>=MAXC, so=cmSetOnly(), roff=rep&&!!(oc&&oc.rpOff)&&!so&&!(cmEdit&&!cmEdit.isReply), pcOff=!!cmOffX(x)&&!cmEdit, lockIn=cmBlocked||pcOff||roff||(cmEdit?false:(full||dlo));
     cmIn.placeholder=pcOff?'Comments are turned off':cmBlocked?'Blocked from commenting':(roff||so)?'Replies are turned off':dlo?'Comment deleted':(full&&!cmEdit)?(rep?'Reply limit reached':'Comment limit reached'):((cmEdit?cmEdit.isReply:(rep||cmMultiTo))?'Reply…':'Comment…');
     { const ad=document.getElementById('cmAdd'); if(ad){ ad.classList.toggle('lim',!!lockIn); ad.classList.toggle('mrd',!!cmMultiTo); } }   // Comment / Reply limit reached হলে attachment option disable
     cmIn.disabled=lockIn||so; cmIn.style.opacity=so?'.45':''; cmIn.readOnly=false; cmBox.classList.toggle('off',lockIn); if(window.__cmSoPaint) window.__cmSoPaint(so); { const ll=!cmEdit&&!so&&!dlo&&lockIn; window.__cmTsOff=!!(lockIn||so); window.__cmLimLk=ll?((cmBlocked||pcOff||roff)?3:(rep?2:1)):0; if(window.__cmLimPaint) window.__cmLimPaint(ll); }   // Comment / Reply limit reached: attachment icon disable, তবে double tap-এ Settings-এ যাওয়া যায়   // কমেন্ট ও রিপ্লাই — দুটোর add/edit-ই নিচের একই ইনলাইন বক্সে
@@ -5430,10 +5554,10 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
   cmAudB.addEventListener('click',e=>{ if(e.target===cmAudB){ cmAudB.classList.remove('show'); return; } const b=e.target.closest('button'); if(!b) return; cmAudB.classList.remove('show'); if(b.dataset.k==='audfile') pickAudio(); else openRec(); });
   // Audio player window (screen-এর মাঝখানে): title-এর ডানে horizontal 3 dot → Copy link / Share link / Save to Device
   const cmAudP=document.createElement('div'); cmAudP.className='dlg-back'; cmAudP.id='cmAudPlay';
-  cmAudP.innerHTML='<div class="dlg"><div class="aph"><h2>Audio</h2><span class="material-symbols-outlined" id="cmAudMore">more_horiz</span></div><div id="cmAudMenu"><button type="button" data-k="copy"><span class="material-symbols-outlined">link</span>Copy link</button><button type="button" data-k="share"><span class="material-symbols-outlined">share</span>Share link</button><button type="button" data-k="save"><span class="material-symbols-outlined">download</span>Save to Device</button></div><div id="cmAudHost"></div><div class="row"><button type="button" id="cmAudClose">Close</button></div></div>';
+  cmAudP.innerHTML='<div class="dlg"><div class="aph"><h2>Audio</h2><span class="material-symbols-outlined" id="cmAudMore">more_horiz</span></div><div id="cmAudMenu"><button type="button" data-k="avtt"><span class="material-symbols-outlined">speech_to_text</span>Voice to Text</button><button type="button" data-k="abg"><span class="material-symbols-outlined">play_circle</span>Background play<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button><div class="adiv" style="height:1px;background:var(--line,#3a3a3a);margin:6px 0"></div><button type="button" data-k="copy"><span class="material-symbols-outlined">link</span>Copy link</button><button type="button" data-k="share"><span class="material-symbols-outlined">share</span>Share link</button><button type="button" data-k="save"><span class="material-symbols-outlined">download</span>Save to Device</button><div class="asub" data-s="abg"><button type="button" data-bv="off"><span class="material-symbols-outlined vtk">check</span>Off</button><button type="button" data-bv="on"><span class="material-symbols-outlined vtk">check</span>On</button></div></div><div id="cmAudHost"></div><div class="row"><button type="button" id="cmAudClose">Close</button></div></div>';
   document.body.appendChild(cmAudP);
   let audCtx=null; const audMenu=cmAudP.querySelector('#cmAudMenu'), audHost=cmAudP.querySelector('#cmAudHost');
-  const audPlayShut=()=>{ if(window.audSpdClose) window.audSpdClose(); const a=audHost.querySelector('audio'); if(a){ try{ a.pause(); }catch(e){} a.removeAttribute('src'); try{ a.load(); }catch(e){} } audHost.innerHTML=''; audMenu.classList.remove('show'); cmAudP.classList.remove('show'); audCtx=null; };
+  const audPlayShut=()=>{ if(window.audSpdClose) window.audSpdClose(); const a=audHost.querySelector('audio'); if(a){ try{ a.pause(); }catch(e){} a.removeAttribute('src'); try{ a.load(); }catch(e){} } audHost.innerHTML=''; audMenu.classList.remove('show'); cmAudP.classList.remove('show'); audCtx=null; if(window.__audCapReset) window.__audCapReset(); };
   cmAudP.addEventListener('click',async e=>{
     if(window.audSpdOpen&&window.audSpdOpen()) return;   // speed menu খোলা থাকলে বাইরে চাপলে শুধু সেটা বন্ধ হবে
     if(e.target===cmAudP||e.target.id==='cmAudClose'){ audPlayShut(); return; }
@@ -5460,10 +5584,29 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
       }catch(err){ toast('Could not save audio'); }
     }
   });
-  function audPlayOpen(src,ctx){ if(!src) return; ctx=ctx||{}; audCtx={src:src,id:ctx.id||src}; cmAudP.querySelector('#cmAudMore').style.display=(ctx.menu&&!ctx.xm)?'':'none'; audMenu.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"]').forEach(b=>b.style.display=ctx.xm?'none':'');
+  function audPlayOpen(src,ctx){ if(!src) return; ctx=ctx||{}; audCtx={src:src,id:ctx.id||src,caps:ctx.caps||null}; if(window.__audCapReset) window.__audCapReset(); cmAudP.querySelector('#cmAudMore').style.display=(ctx.menu&&!ctx.xm)?'':'none'; audMenu.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"]').forEach(b=>b.style.display=ctx.xm?'none':'');
     audHost.innerHTML=window.audCtlHtml(src,ctx.dur||0,false); audMenu.classList.remove('show'); cmAudP.classList.add('show');
     const a=audHost.querySelector('audio'); const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
   window.audPlayOpen=audPlayOpen;
+
+  // ---- Audio player window: Voice to Text ও Background play ----
+  { const st=document.createElement('style'); st.textContent='#cmAudMenu .asub{display:none}#cmAudMenu.subshow>button,#cmAudMenu.subshow>.adiv{display:none!important}#cmAudMenu.subshow .asub.cur{display:block}#cmAudMenu .asub .vtk{visibility:hidden}#cmAudMenu .asub button.on .vtk{visibility:visible;color:#fff}#cmAudMenu .asub button.on{font-weight:700}#cmAudMenu>button.blue,#cmAudMenu>button.blue .material-symbols-outlined{color:#3ea6ff}'; document.head.appendChild(st);
+    let aBg='off';
+    const paint=()=>{ const bb=audMenu.querySelector('[data-k="abg"]'); if(bb) bb.classList.toggle('blue',aBg==='on'); audMenu.querySelectorAll('[data-bv]').forEach(b=>b.classList.toggle('on',b.dataset.bv===aBg)); };
+    const bgApply=()=>{ if(!('mediaSession' in navigator)) return; const ms=navigator.mediaSession, a=audHost.querySelector('audio'), hs=(n,f)=>{ try{ ms.setActionHandler(n,f); }catch(_){} };
+      try{ if(aBg==='on'&&audCtx&&a){ ms.metadata=new MediaMetadata({title:'Audio',artist:document.title||''}); hs('play',()=>{ a.play().catch(()=>{}); }); hs('pause',()=>{ a.pause(); }); hs('seekbackward',d=>{ a.currentTime=Math.max(0,a.currentTime-((d&&d.seekOffset)||10)); }); hs('seekforward',d=>{ a.currentTime=Math.min(a.duration||1e9,a.currentTime+((d&&d.seekOffset)||10)); }); hs('seekto',d=>{ if(d&&d.seekTime!=null) a.currentTime=d.seekTime; }); }
+        else{ ms.metadata=null; ['play','pause','seekbackward','seekforward','seekto'].forEach(n=>hs(n,null)); } }catch(_){} };
+    window.__audCapReset=()=>{ aBg='off'; audMenu.classList.remove('subshow'); bgApply(); paint(); };
+    const shut=()=>{ audMenu.classList.remove('show','subshow'); };
+    cmAudP.querySelector('#cmAudMore').addEventListener('click',()=>{ audMenu.classList.remove('subshow'); paint(); },true);
+    audMenu.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!audCtx) return;
+      if(b.dataset.k==='avtt'){ e.stopPropagation(); shut(); if(window.__vttOpen) window.__vttOpen(audCtx.src); return; }
+      if(b.dataset.k==='abg'){ e.stopPropagation(); audMenu.querySelectorAll('.asub').forEach(z=>z.classList.toggle('cur',z.dataset.s==='abg')); paint(); audMenu.classList.add('subshow'); audMenu.scrollTop=0; return; }
+      if(b.dataset.bv){ e.stopPropagation(); aBg=b.dataset.bv; bgApply(); paint(); shut(); return; } },true);
+    document.addEventListener('play',e=>{ const a=e.target; if(a&&a.tagName==='AUDIO'&&audHost.contains(a)) bgApply(); },true);
+    // Background play Off: app / tab পেছনে গেলে audio থেমে যায়; On হলে চলতে থাকে
+    document.addEventListener('visibilitychange',()=>{ try{ if(!document.hidden||!audCtx||aBg==='on') return; const a=audHost.querySelector('audio'); if(a&&!a.paused) a.pause(); }catch(_){} });
+  }
   attB.addEventListener('click',e=>{ if(e.target===attB){ attClose(); return; }
     if(e.target.closest('button,#cmAudFly,#cmGifFly,#cmPolFly')) return;   // dialog-এর খালি জায়গায় চাপলে GIF / Audio / Poll flyout বন্ধ
     cmFly.classList.remove('show'); gifFly.classList.remove('show'); exFly.classList.remove('show'); const pf=document.getElementById('cmPolFly'); if(pf) pf.classList.remove('show'); });
@@ -9389,7 +9532,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const setPaint0=()=>setB.querySelectorAll('.cmsrow').forEach(r=>{ const ed=cmEdit||(cmMode==='rep'&&cmReplyTo); if(r.dataset.k==='qk'){ r.style.display=(ed||cmMultiTo)?'none':''; if(!ed&&!cmMultiTo&&window.__qkPaint) window.__qkPaint(); return; } if(r.dataset.k==='we'){ r.style.display=cmEdit?'none':''; return; } if(r.dataset.k==='ct'){ r.style.display=''; return; } if(r.dataset.k==='ar'){ r.style.display=(cmEdit||cmMode!=='list'||cmMultiTo)?'none':''; return; } if(r.dataset.k==='qr'){ r.style.display=cmSetOnly()?'none':''; return; } if(r.dataset.k==='mr'){ r.style.display=(cmMultiTo||cmEdit||cmMode==='rep')?'none':''; return; } if(r.dataset.k==='tr'){ r.style.display=''; if(window.__cmTrPaint) window.__cmTrPaint(); return; } if(r.dataset.k==='sp'){ r.style.display=''; if(window.__cmSpPaint) window.__cmSpPaint(); return; } if(r.dataset.k==='as'){ r.style.display=cmEdit?'none':''; asPaint(); return; } if(r.dataset.k==='ad'){ r.style.display=''; adPaint(); return; } if(r.dataset.k==='ty'||r.dataset.k==='hd'||r.dataset.k==='an'||r.dataset.k==='vr') r.style.display=((r.dataset.k==='hd'||r.dataset.k==='an'||r.dataset.k==='ty')?cmEdit:(ed||cmMultiTo))?'none':'';   /* Edit comment / Edit reply-তে Typing option দেখাবে না */ const lk=r.dataset.k==='rp'&&cmSetOnly(); r.classList.toggle('cmsdis',lk); const on=!lk&&(r.dataset.k==='cs'?!curSet().cs:!!((r.dataset.k==='ty'||r.dataset.k==='hd'||r.dataset.k==='an'||r.dataset.k==='vr')?cmSet:curSet())[r.dataset.k]), sw=r.querySelector('.cmsw'); if(sw){ sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false'); } });
   { const sd=document.createElement('style'); sd.textContent='#cmSetBack .cmtsRow.cmsdis{opacity:.4;pointer-events:none;cursor:not-allowed}'; document.head.appendChild(sd); }
   const setPaint=()=>{ setPaint0(); ['cmTsRow','cmLsRow','cmCkRow','cmSpRow'].forEach(id=>{ const r=document.getElementById(id); if(r) r.classList.toggle('cmsdis',!!window.__cmTsOff); });   // Text style / List style / Checkbox / Particle Spoiler Effect: Replies / Comments off, Blocked, Comment / Reply limit reached-এ disable
-    const lk=window.__cmLimLk||0, x=curX(), rrOk=lk===1&&!!x&&repCount(x)<MAXR;
+    const lk=window.__cmLimLk||0, x=curX(), rrOk=lk===1&&!!x&&(window.__cmRPer.get()||repCount(x)<MAXR);
     setB.querySelectorAll('.cmsrow').forEach(r=>{ const k=r.dataset.k, keep=k==='an'||(rrOk&&(k==='mr'||k==='ar'));
       if(lk&&!keep){ r.classList.add('cmsdis'); r._limD=1; } else if(r._limD){ r.classList.remove('cmsdis'); r._limD=0; } });
     if(window.__cmTsOff) setB.querySelectorAll('.cmsrow[data-k="em"],.cmsrow[data-k="we"],.cmsrow[data-k="qk"]').forEach(r=>{ r.classList.add('cmsdis'); r._limD=1; }); };   // Emoji / Word effects / Quick reactions (ডানের sticker সহ): restriction থাকলে disable, চাপলে কিছুই হয় না
@@ -11219,7 +11362,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   function cmPlace(){ const r=$('cmMore').getBoundingClientRect(), w=cmP.offsetWidth, h=cmP.offsetHeight; let left=Math.max(8,Math.min(r.right+8,innerWidth-8)-w), top=r.bottom+4; if(top+h>innerHeight-16) top=Math.max(8,r.top-h-4); cmP.style.left=left+'px'; cmP.style.top=top+'px'; }
   cmSub.querySelectorAll('button').forEach(d=>d.onclick=e=>{ e.stopPropagation(); if(d.classList.contains('dis')) return; setS(+d.dataset.m); cmMenu.querySelectorAll('div').forEach(z=>z.classList.toggle('on',+z.dataset.m===getS())); cmP.classList.remove('show'); drawCm(); cmBody.scrollTop=0; });
   const cmRows=()=>[...cmBody.querySelectorAll(cmMode==='rep'?(cmShot?'.cmi':'.cmi[data-rid]'):'.thr[data-cid]')], cmRid=e=>cmMode==='rep'?(e.dataset.rid||String(cmOpen)):e.dataset.cid;   // Capture mode-এ Replies page-এর main comment-ও select করা যায়
-  function cmResetModes(){ cmSearch=false; cmSMode='text'; cmQ=''; cmInp.value=''; cmInp.blur(); cmSelMode=false; cmSel.clear(); cmP.classList.remove('show'); }
+  function cmResetModes(){ cmSearch=false; cmSMode='text'; cmQ=''; cmInp.value=''; cmInp.blur(); cmSelMode=false; cmMulti=false; cmSel.clear(); cmP.classList.remove('show'); }
   function paintCmHead(){
     const rep=cmMode==='rep';
     if(!cmSelMode){ cmMulti=false; cmShot=false; } { const fb=$('cmFab'); if(fb&&cmSelMode){ fb.classList.toggle('mr',cmMulti); fb.classList.toggle('ss',cmShot); cmS.classList.toggle('mrsel',cmMulti); cmS.classList.toggle('sssel',cmShot); const ic=fb.querySelector('.material-symbols-outlined'); if(ic) ic.textContent=cmMulti?'reply':cmShot?'screenshot':'delete'; fb.title=cmShot?(rep?(cmSel.has(String(cmOpen))?(cmSel.size>1?'Capture selected comments and replies':'Capture selected comments'):'Capture selected replies'):'Capture selected comments'):cmMulti?'Reply to selected comments':(rep?'Delete selected replies':'Delete selected comments'); fb.setAttribute('aria-label',fb.title); } }
@@ -11254,7 +11397,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   cmInp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); cmInp.blur(); } });
   $('cmClr').addEventListener('pointerdown',e=>e.preventDefault());
   $('cmClr').onclick=e=>{ e.stopPropagation(); cmInp.value=''; cmRun(); cmInp.focus(); };
-  const cmExitSel=()=>{ cmSelMode=false; cmSel.clear(); drawCm(); };
+  const cmExitSel=()=>{ cmSelMode=false; cmMulti=false; cmSel.clear(); drawCm(); };
   // Select মোডে সারিতে চাপলে select / deselect (লাইক, রিপ্লাই, প্রোফাইল ইত্যাদি বন্ধ)
   // Search চালু থাকা অবস্থায় (Select মোডের ভেতরে বা বাইরে) result-এর comment / reply-র খালি জায়গায় চাপলে বরাবর সেই comment / reply-এ নিয়ে যায়, নীল flash সহ
   function cmJump(e){
@@ -11265,7 +11408,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const th=it.closest('.thr[data-cid]'), id=rep?it.dataset.rid:(th&&th.dataset.cid); if(!id) return false;
     e.stopPropagation(); e.preventDefault(); cmInp.blur();
     const go=()=>{
-      if(cmSelMode){ cmSelMode=false; cmSel.clear(); }
+      if(cmSelMode){ cmSelMode=false; cmMulti=false; cmSel.clear(); }
       cmSetSearch(false);
       if(rep){ const x=curX(), oc=x&&x.cmts.find(y=>y.id===cmOpen), has=(l,t)=>l.some(q=>q===t||has(q.reps,t)), f=oc&&findR(oc.reps,id);
         if(f){ const top=oc.reps.find(m=>m===f.r||has(m.reps,f.r)); if(top&&cmColl.has(String(top.id))){ cmColl.delete(String(top.id)); drawCm(); } } }
@@ -11294,7 +11437,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const it=e.target.closest(cmMode==='rep'?(cmShot?'.cmi':'.cmi[data-rid]'):'.thr[data-cid]'); if(!it) return;
     const id=cmRid(it); if(cmSel.has(id)) cmSel.delete(id); else{
       if(cmMulti&&cmMode==='list'){ const x0=curX(), c0=x0&&x0.cmts.find(y=>String(y.id)===String(id)); if(c0&&c0.rpOff){ toast('Replies are turned off for this comment'); return; } }
-      if(cmMulti&&cmMode==='list'){ const x0=curX(), room=x0?MAXR-repCount(x0):Infinity; if(cmSel.size>=room){ toast('Reply limit reached \u2014 only '+room+(room===1?' comment':' comments')+' can be selected'); return; } }   // Multiple reply: reply limit-এ যতটা জায়গা বাকি, তার বেশি comment select হয় না
+      if(cmMulti&&cmMode==='list'){ const x0=curX(), room=(x0&&!RPC)?MAXR-repCount(x0):Infinity; const c1=x0&&x0.cmts.find(y=>String(y.id)===String(id)); if(RPC&&c1&&repCount(x0,c1)>=MAXR){ toast('Reply limit reached for this comment'); return; } if(cmSel.size>=room){ toast('Reply limit reached \u2014 only '+room+(room===1?' comment':' comments')+' can be selected'); return; } }   // Multiple reply: reply limit-এ যতটা জায়গা বাকি, তার বেশি comment select হয় না
       cmSel.add(id); }
     it.classList.toggle('on',cmSel.has(id)); cmExpSync();
     // Main reply select / unselect করলে তার সব sub reply ও reply-to-reply-ও একসাথে select / unselect হয়
@@ -11767,10 +11910,12 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       +spRow('c','Block spam comments')+spRow('r','Block spam replies')+spRow('m','Don\'t treat multiple replying as spam')
       +'<div class="cbSR"><span class="cbn">Comment limit</span><span class="cbLW" id="cbLC"></span></div>'
       +'<div class="cbSR"><span class="cbn">Reply limit</span><span class="cbLW" id="cbLR"></span></div>'
+      +'<div class="cbSR" id="cbRP"><span class="cbn">Count reply limit separately for each comment</span><span class="cbSw'+((window.__cmRPer&&window.__cmRPer.get())?' on':'')+'" role="switch" aria-checked="'+!!(window.__cmRPer&&window.__cmRPer.get())+'"><i></i></span></div>'
       +'<div class="cbSR dn" id="cbDN"><span class="cbn">Don\'t count deleted comments/replies in limit</span><span class="cbSw'+((window.__cmDelFree&&window.__cmDelFree.get())?' on':'')+'" role="switch" aria-checked="'+!!(window.__cmDelFree&&window.__cmDelFree.get())+'"><i></i></span></div></div>';
     document.body.appendChild(B2);
     const g2=id=>B2.querySelector('#'+id);
     B2.querySelectorAll('.cbSR.sp').forEach(r=>r.addEventListener('click',()=>{ const k=r.dataset.sp; spam[k]=!spam[k]; try{ localStorage.setItem(SPK[k],spam[k]?'1':'0'); }catch(e){} const w=r.querySelector('.cbSw'); w.classList.toggle('on',spam[k]); w.setAttribute('aria-checked',spam[k]); }));
+    g2('cbRP').addEventListener('click',()=>{ const v=!window.__cmRPer.get(); window.__cmRPer.set(v); const w=g2('cbRP').querySelector('.cbSw'); w.classList.toggle('on',v); w.setAttribute('aria-checked',v); if(window.__cmRefresh) window.__cmRefresh(); });
     g2('cbDN').addEventListener('click',()=>{ const v=!window.__cmDelFree.get(); window.__cmDelFree.set(v); const w=g2('cbDN').querySelector('.cbSw'); w.classList.toggle('on',v); w.setAttribute('aria-checked',v); if(window.__cmRefresh) window.__cmRefresh(); });
     const LOPT=['Unlimited','10','50','100','Custom'], LKEY={c:'cmLimC',r:'cmLimR'};
     const lim0=window.__cmLim?window.__cmLim.get():[Infinity,Infinity]; const lim={c:lim0[0],r:lim0[1]};
@@ -11987,7 +12132,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     if(k==='gl'){ const go=()=>{ if(cmSelMode) cmExitSel(); window.__glOpen(x.id); }; if(cmSelMode&&cmSel.size){ cmInp.blur(); askDelete('Discard this selection?',go,'Discard'); return; } guardReply(go); return; }
     if(k==='blk'){ const go=()=>{ if(cmSelMode) cmExitSel(); window.__cbOpen(); }; if(cmSelMode&&cmSel.size){ cmInp.blur(); askDelete('Discard this selection?',go,'Discard'); return; } guardReply(go); return; }
     if(k==='select'){ guardReply(()=>{ resetIn(); cmMulti=false; cmShot=false; cmSelMode=true; cmSel.clear(); drawCm(); }); return; }     if(k==='shot'){ guardReply(()=>{ resetIn(); cmMulti=false; cmShot=true; cmSelMode=true; cmSel.clear(); drawCm(); }); return; }
-    if(k==='all'||k==='none'){ let cut=false; const x0=(cmMulti&&cmMode==='list')?curX():null, room=x0?MAXR-repCount(x0):Infinity; let off=0; cmRows().forEach(r=>{ const id=cmRid(r); if(k==='all'){ if(cmSel.has(id)) return; if(x0){ const c0=x0.cmts.find(y=>String(y.id)===String(id)); if(c0&&c0.rpOff){ off++; return; } } if(cmSel.size>=room){ cut=true; return; } cmSel.add(id); } else cmSel.delete(id); }); drawCm(); if(off&&!cut) toast('Replies are turned off for '+off+(off===1?' comment':' comments')); if(cut) toast('Reply limit reached \u2014 only '+room+(room===1?' comment':' comments')+' can be selected'); return; }
+    if(k==='all'||k==='none'){ let cut=false; const x0=(cmMulti&&cmMode==='list')?curX():null, room=(x0&&!RPC)?MAXR-repCount(x0):Infinity; let off=0; cmRows().forEach(r=>{ const id=cmRid(r); if(k==='all'){ if(cmSel.has(id)) return; if(x0){ const c0=x0.cmts.find(y=>String(y.id)===String(id)); if(c0&&c0.rpOff){ off++; return; } if(RPC&&c0&&repCount(x0,c0)>=MAXR) return; } if(cmSel.size>=room){ cut=true; return; } cmSel.add(id); } else cmSel.delete(id); }); drawCm(); if(off&&!cut) toast('Replies are turned off for '+off+(off===1?' comment':' comments')); if(cut) toast('Reply limit reached \u2014 only '+room+(room===1?' comment':' comments')+' can be selected'); return; }
     if(k==='del'){ const y0=curX(), oc0=(y0&&rep)?y0.cmts.find(z=>z.id===cmOpen):null, lv=y0?anyLive(rep?(oc0?oc0.reps:[]):y0.cmts):true; askDelete(rep?'Delete all replies?':'Delete all comments?',()=>{
       const y=curX(); if(!y) return;
       if(rep){ const oc=y.cmts.find(z=>z.id===cmOpen); if(oc) bulkDel(oc.reps,()=>true); if(cmReplyTo||(cmEdit&&cmEdit.isReply)) resetIn(); cmReplyTo=null; }
@@ -12182,7 +12327,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     ab.addEventListener('click',e=>{ if(e.target===ab){ close(); return; } const d=e.target.closest('.ard'); if(!d) return; const it=d.closest('.ari'); if(!it) return; al.splice(+it.dataset.i,1); save(); draw(); });
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ab.classList.contains('show')){ close(); e.stopPropagation(); } },true);
     // নতুন comment (Add comment) পাঠানোর সময়: লেখা ১ম box-এর সাথে মিললে ওই comment-এ ২য় box-এর reply নিজে থেকে যোগ হয়
-    window.__cmArApply=(x,c)=>{ if(!c||c.rpOff||c.del||c.hid||cmBlocked||cmOffX(x)) return; const t=String(c.txt||'').trim().toLowerCase(); const m=al.find(o=>o.on!==false&&o.c.trim().toLowerCase()===t); if(!m) return; if(repCount(x)>=MAXR) return;
+    window.__cmArApply=(x,c)=>{ if(!c||c.rpOff||c.del||c.hid||cmBlocked||cmOffX(x)) return; const t=String(c.txt||'').trim().toLowerCase(); const m=al.find(o=>o.on!==false&&o.c.trim().toLowerCase()===t); if(!m) return; if(repCount(x,c)>=MAXR) return;
       c.reps=c.reps||[]; c.reps.push({id:uid(),txt:m.r,posted:new Date().toISOString(),my:null,l:0,dl:0,reps:[]}); window.__cmArLast=m.r; };
   }
   // ---- Quick reply: Settings > Quick reply. মাঝখানের window; লেখা Add করলে তালিকায় যোগ হয়, তালিকার কোনোটায় চাপলে comment / reply box-এ যোগ হয় ----
@@ -12213,7 +12358,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&qb.classList.contains('show')){ close(); e.stopPropagation(); } },true);
   }
   window.__cmMultiStart=()=>{ const x=curX(); if(!x) return; if(cLive(x)<1){ toast('No comments to reply to'); return; }
-    { const room=MAXR-repCount(x); if(room<2){ toast(room<1?'Reply limit reached':'Reply limit reached \u2014 only 1 reply left, multiple reply needs at least 2'); return; } }
+    if(!RPC){ const room=MAXR-repCount(x); if(room<2){ toast(room<1?'Reply limit reached':'Reply limit reached \u2014 only 1 reply left, multiple reply needs at least 2'); return; } }
     const start=()=>{ cmIn.blur(); cmMultiTo=null; cmMulti=true; cmSelMode=true; cmSel.clear(); drawCm(); updRt(); };
     // Reply screen / Edit থেকে: অসমাপ্ত লেখা বা attachment থাকলে আগে যার যার Discard dialog, তারপর Comments পেজে select mode
     if(cmEdit||cmMode!=='list'||repDraft()) guardReply(()=>{ setMode('list'); start(); }); else start(); };   // Add comment-এ লেখা/attachment থাকলেও Discard dialog আসবে
@@ -12271,7 +12416,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
         const blob=await new Promise(res=>out.toBlob(res,'image/png')); if(!blob) throw new Error('blob');
         const d=new Date(), z=n=>String(n).padStart(2,'0'), name=(rep?'replies':'comments')+'-screenshot-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.png';
         const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(_){} },4000);
-        cmSelMode=false; cmShot=false; cmSel.clear(); drawCm(); cmBody.scrollTop=top0;
+        cmSelMode=false; cmShot=false; cmMulti=false; cmSel.clear(); drawCm(); cmBody.scrollTop=top0;
         toast('Screenshot saved ('+rows.length+(rep?(rows.length===1?' reply)':' replies)'):(rows.length===1?' comment)':' comments)')));
       }catch(e){ try{ cmBody.scrollTop=top0; }catch(_){} toast('Could not make screenshot'); }
       finally{ window.__cmShotBusy=false; fb.style.pointerEvents=''; window.__shotLd(null); }
@@ -12289,7 +12434,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       const y=curX(); if(!y) return;
       if(rep){ const oc=y.cmts.find(z=>z.id===cmOpen); if(oc){ bulkDel(oc.reps,r=>cmSel.has(r.id)); } }
       else{ y.cmts.forEach(c=>{ if(cmSel.has(c.id)&&PINS.has(pinT(),c.id)) PINS.toggle(pinT(),c.id); }); bulkDel(y.cmts,c=>cmSel.has(c.id)); }
-      cmSelMode=false; cmSel.clear(); cmReplyTo=null; saveC(); drawCm(); if(!rep) drawPosts();
+      cmSelMode=false; cmMulti=false; cmSel.clear(); cmReplyTo=null; saveC(); drawCm(); if(!rep) drawPosts();
     },'Delete',(rep?'#cmBody .cmi.on':'#cmBody .thr.on')); }
   };
   // Comment/Reply box expand থাকলে Clear Text: লেখা মুছে যায়, keyboard খোলা থাকে
@@ -12382,7 +12527,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     if(cmMode==='list'){   // Add comment
       if(cmMultiTo){   // Multiple replying: নির্বাচিত সব comment-এ একই reply
         let n=0; const ids=cmMultiTo.slice(), q=cmSet.as>0;
-        for(const id of ids){ const c=x.cmts.find(y=>String(y.id)===String(id)); if(!c||c.del||c.hid||c.rpOff) continue; if(repCount(x)>=MAXR) break;
+        for(const id of ids){ const c=x.cmts.find(y=>String(y.id)===String(id)); if(!c||c.del||c.hid||c.rpOff) continue; if(repCount(x,c)>=MAXR){ if(RPC) continue; break; }
           const nr=mk(v); if(cmAtt){ nr.att=attCommit(); ['poll','table','form','subs','pages'].forEach(k=>{ if(nr.att&&nr.att[k]) nr.att[k]=JSON.parse(JSON.stringify(nr.att[k])); }); }
           if(q) asQueue(x,{mode:'r',cid:c.id,to:null,o:nr}); else c.reps.push(nr); n++; }
         if(!n){ toast('Could not send reply'); return; }
@@ -12391,7 +12536,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       if(cLive(x)>=MAXC) return;
       const c=mk(v); c.reps=[]; if(cmAtt) c.att=attCommit(); if(cmSet.as>0){ asQueue(x,{mode:'c',o:c}); resetIn(); return; } x.cmts.push(c); window.__cmArLast=null; try{ if(window.__cmArApply) window.__cmArApply(x,c); }catch(_){} saveC(); resetIn(); drawCm(); drawPosts(); cmBody.scrollTop=0; try{ if(window.__cmWeFx) window.__cmWeFx(v+'\n'+(window.__cmArLast||'')); }catch(_){} window.__cmArLast=null; return;
     }
-    const c=x.cmts.find(y=>y.id===cmOpen); if(!c||repCount(x)>=MAXR) return;   // Add reply
+    const c=x.cmts.find(y=>y.id===cmOpen); if(!c||repCount(x,c)>=MAXR) return;   // Add reply
     const nr=mk(v), f=cmReplyTo&&findR(c.reps,cmReplyTo); if(cmAtt) nr.att=attCommit();
     if(cmSet.as>0){ asQueue(x,{mode:'r',cid:c.id,to:f?cmReplyTo:null,o:nr}); cmReplyTo=null; resetIn(); return; }
     if(f){ nr.to=(f.r.an?(f.r.an.n||'Anonymous'):ME); f.r.reps.push(nr); const has=(l,t)=>l.some(q=>q===t||has(q.reps,t)), top=c.reps.find(m=>m===f.r||has(m.reps,f.r)); if(top) cmColl.delete(String(top.id)); }   // reply-র reply → ওই reply-র ভেতরে (সর্বোচ্চ স্তরে হলে একই স্তরে নিচে)
@@ -12438,7 +12583,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const pendBad=(x,p)=>{ let c=null, path=null;
       if(p.mode==='r'){ c=(x.cmts||[]).find(y=>String(y.id)===String(p.cid)); if(!c||c.del) return 1; if(p.to){ path=pathTo(c.reps,p.to); if(!path||path.some(r=>r.del)) return 1; } }
       if(cmBlocked||cmOffX(x)) return 2;
-      if(p.mode==='c'?cLive(x)>=MAXC:repCount(x)>=MAXR) return 2;   // Comment / Reply limit reached: সাথে সাথে মুছে না, schedule-এর শেষ সময় পর্যন্ত অপেক্ষা; তখনও limit পূর্ণ থাকলে মুছে যায়, জায়গা হলে পাঠানো হয়
+      if(p.mode==='c'?cLive(x)>=MAXC:repCount(x,c)>=MAXR) return 2;   // Comment / Reply limit reached: সাথে সাথে মুছে না, schedule-এর শেষ সময় পর্যন্ত অপেক্ষা; তখনও limit পূর্ণ থাকলে মুছে যায়, জায়গা হলে পাঠানো হয়
       if(p.mode==='c') return 0;
       if(c.hid||c.rpOff) return 2; if(path&&path.some(r=>r.hid||r.rpOff)) return 2; return 0; };
     const pendOk=(x,p)=>pendBad(x,p)===0;
@@ -12466,7 +12611,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
 
   // তিন ডট মেনু: Edit / Delete (কমেন্ট ও রিপ্লাই দুটোর জন্য)
   const cp=document.createElement('div'); cp.className='popup';
-  cp.innerHTML='<button data-k="reply"><span class="material-symbols-outlined">reply</span><span class="lbl">Reply</span></button><button data-k="pin"><span class="material-symbols-outlined">push_pin</span><span class="lbl">Pin</span></button><button data-k="edit"><span class="material-symbols-outlined">edit</span>Edit</button><button data-k="hist" style="display:none"><span class="material-symbols-outlined">history</span>Edit history</button><button data-k="copy"><span class="material-symbols-outlined">content_copy</span>Copy</button><button data-k="share"><span class="material-symbols-outlined">share</span>Share</button><button data-k="save"><span class="material-symbols-outlined">bookmark_add</span><span class="lbl">Save</span></button><button data-k="trn"><span class="material-symbols-outlined">translate</span>Translate to<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button><button data-k="spk"><span class="material-symbols-outlined">volume_up</span><span class="spkl">Speak</span><span class="material-symbols-outlined spkset" role="button" aria-label="Speak settings" style="margin-left:auto;padding:6px;margin-right:-6px;color:#aaa">settings</span></button><button data-k="anon" style="display:none"><span class="material-symbols-outlined">person</span><span class="lbl">Remove anonymous</span></button><button data-k="hide"><span class="material-symbols-outlined">visibility_off</span><span class="lbl">Hide</span></button><button data-k="del"><span class="material-symbols-outlined">delete</span>Delete</button><button data-k="info" style="display:none"><span class="material-symbols-outlined">info</span>Info</button>';
+  cp.innerHTML='<button data-k="reply"><span class="material-symbols-outlined">reply</span><span class="lbl">Reply</span></button><button data-k="pin"><span class="material-symbols-outlined">push_pin</span><span class="lbl">Pin</span></button><button data-k="edit"><span class="material-symbols-outlined">edit</span>Edit</button><button data-k="hist" style="display:none"><span class="material-symbols-outlined">history</span>Edit history</button><button data-k="copy"><span class="material-symbols-outlined">content_copy</span>Copy</button><button data-k="share"><span class="material-symbols-outlined">share</span>Share</button><button data-k="seltx"><span class="material-symbols-outlined">select_all</span>Select text</button><button data-k="save"><span class="material-symbols-outlined">bookmark_add</span><span class="lbl">Save</span></button><button data-k="trn"><span class="material-symbols-outlined">translate</span>Translate to<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button><button data-k="spk"><span class="material-symbols-outlined">volume_up</span><span class="spkl">Speak</span><span class="material-symbols-outlined spkset" role="button" aria-label="Speak settings" style="margin-left:auto;padding:6px;margin-right:-6px;color:#aaa">settings</span></button><button data-k="anon" style="display:none"><span class="material-symbols-outlined">person</span><span class="lbl">Remove anonymous</span></button><button data-k="hide"><span class="material-symbols-outlined">visibility_off</span><span class="lbl">Hide</span></button><button data-k="del"><span class="material-symbols-outlined">delete</span>Delete</button><button data-k="info" style="display:none"><span class="material-symbols-outlined">info</span>Info</button>';
   document.body.appendChild(cp);
   let cpO=null;   // {cid, rid}
   const closeCP=()=>cp.classList.remove('show');
@@ -12728,7 +12873,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const cb=cp.querySelector('[data-k="copy"]'), chev=document.createElement('span'); chev.className='material-symbols-outlined'; chev.style.cssText='margin-left:auto;display:none'; chev.textContent='chevron_right'; cb.appendChild(chev);
     const sb=cp.querySelector('[data-k="share"]'), chev2=document.createElement('span'); chev2.className='material-symbols-outlined'; chev2.style.cssText='margin-left:auto;display:none'; chev2.textContent='chevron_right'; sb.appendChild(chev2);   // অনুবাদ করা থাকলে Share-এও তীরচিহ্ন
     const objOf=pr=>{ const x=curX(), c=x&&x.cmts.find(y=>y.id===pr.cid); return c&&(pr.rid?(findR(c.reps,pr.rid)||{}).r:c); };
-    const trOf=pr=>{ const o=pr&&objOf(pr); if(!o) return null; const M=window.__trMap||{}; if(M[o.id]!=null) return M[o.id]; const S=window.__cmTrSt; if(!S) return null; if(S.on.has((pr.rid?'r':'c')+o.id)){ const t=S.cache.get(window.__trBtn.key(String(o.txt||''))); if(t!=null) return t; } return null; };
+    window.__cmTrOf=pr=>trOf(pr); const trOf=pr=>{ const o=pr&&objOf(pr); if(!o) return null; const M=window.__trMap||{}; if(M[o.id]!=null) return M[o.id]; const S=window.__cmTrSt; if(!S) return null; if(S.on.has((pr.rid?'r':'c')+o.id)){ const t=S.cache.get(window.__trBtn.key(String(o.txt||''))); if(t!=null) return t; } return null; };
     const paint=()=>{ const v=(cp.classList.contains('show')&&trOf(cpO)!=null)?'':'none'; chev.style.display=v; chev2.style.display=v; };
     new MutationObserver(()=>{ if(!cp.classList.contains('show')) close(); paint(); }).observe(cp,{attributes:true,attributeFilter:['class']});
     cp.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.dataset.k!=='copy'&&b.dataset.k!=='share') close(); },true);
@@ -12921,18 +13066,18 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     if(mb){
       e.stopPropagation(); if(cp.classList.contains('show')&&cpO&&cpO.cid===c.id&&cpO.rid===(rid||null)){ closeCP(); return; }
       cmP.classList.remove('show'); cmMenu.classList.remove('show'); cpO={cid:c.id,rid:rid||null};
-      const rb=cp.querySelector('[data-k="reply"]'); rb.style.display=rid?'':'none'; rb.disabled=!!rid&&(cmBlocked||!!cmOffX(x)||repCount(x)>=MAXR);   // Reply শুধু রিপ্লাইয়ের মেনুতে, সবার আগে
+      const rb=cp.querySelector('[data-k="reply"]'); rb.style.display=rid?'':'none'; rb.disabled=!!rid&&(cmBlocked||!!cmOffX(x)||repCount(x,c)>=MAXR);   // Reply শুধু রিপ্লাইয়ের মেনুতে, সবার আগে
       const pb=cp.querySelector('[data-k="pin"]'); pb.style.display=(rid||cmMode==='rep')?'none':''; if(!rid&&cmMode!=='rep') PINS.paint(pb,pinT(),c.id,pinOk(x));   // Pin শুধু কমেন্টে, রিপ্লাইয়ে নয়
       { const oo=rid?(findR(c.reps,rid)||{}).r:c; cp.querySelector('[data-k="hist"]').style.display=(oo&&oo.ed)?'':'none'; }   // শুধু attachment থাকলে (লেখা নেই) Copy ও Share দেখাবে না
-    { const oo2=rid?(findR(c.reps,rid)||{}).r:c, hasT=!!(oo2&&String(oo2.txt||'').trim()); ['copy','share','trn','spk'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b) b.style.display=hasT?'':'none'; }); }   { const oo4=rid?(findR(c.reps,rid)||{}).r:c, off=!!(oo4&&oo4.csOff); ['copy','share'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b){ b.disabled=off; b.classList.toggle('cpdis',off); } }); }   // Settings > Copy and Share On: Copy ও Share disable   // Edit history শুধু edited হলে
+    { const oo2=rid?(findR(c.reps,rid)||{}).r:c, hasT=!!(oo2&&String(oo2.txt||'').trim()); ['copy','seltx','share','trn','spk'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b) b.style.display=hasT?'':'none'; }); }   { const oo4=rid?(findR(c.reps,rid)||{}).r:c, off=!!(oo4&&oo4.csOff); ['copy','seltx','share'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b){ b.disabled=off; b.classList.toggle('cpdis',off); } }); }   // Settings > Copy and Share On: Copy ও Share disable   // Edit history শুধু edited হলে
       { const oo3=rid?(findR(c.reps,rid)||{}).r:c, dl=!!(oo3&&oo3.del), q=k=>cp.querySelector('[data-k="'+k+'"]');   // deleted কমেন্ট/রিপ্লাই (শুধু admin দেখে): মেনুতে শুধু Edit history, Delete, Info
-        ['reply','pin','copy','share','save','trn','spk'].forEach(k=>{ if(dl) q(k).style.display='none'; }); if(oo3&&oo3.hid) q('spk').style.display='none';   // Hidden comment / reply-তে Speak নেই
+        ['reply','pin','copy','seltx','share','save','trn','spk'].forEach(k=>{ if(dl) q(k).style.display='none'; }); if(oo3&&oo3.hid){ q('spk').style.display='none'; q('seltx').style.display='none'; }   // Hidden comment / reply-তে Speak নেই
         { const sb=q('save'), sv=!!(oo3&&oo3.sv); sb.style.display=dl?'none':''; sb.querySelector('.lbl').textContent=sv?'Unsave':'Save'; sb.querySelector('.material-symbols-outlined').textContent=sv?'bookmark_remove':'bookmark_add'; } q('edit').style.display=dl?'none':''; if(dl) q('hist').style.display=''; q('info').style.display='';
         { const ad=!dl&&!!rid&&ancDel(c,rid); ['reply','edit'].forEach(k=>{ const b=q(k); b.disabled=ad; b.classList.toggle('cpdis',ad); }); }
         if(cmBlocked&&!dl){ ['reply','edit'].forEach(k=>{ const b=q(k); b.disabled=true; b.classList.add('cpdis'); }); }
         if(cmOffX(x)&&!dl){ ['reply','edit'].forEach(k=>{ const b=q(k); b.disabled=true; b.classList.add('cpdis'); }); }   // Post-এর Comments off: সব reply / sub reply-তে Reply ও Edit reply disable
         if(!dl&&((oo3&&oo3.rpOff)||(rid&&ancRp(c,rid)))){ const b=q('reply'); b.disabled=true; b.classList.add('cpdis'); }
-        if(!dl&&rid&&repCount(x)>=MAXR){ const b=q('reply'); b.disabled=true; b.classList.add('cpdis'); }   // Reply limit reached: 3 dot মেনুর Reply dim + disable
+        if(!dl&&rid&&repCount(x,c)>=MAXR){ const b=q('reply'); b.disabled=true; b.classList.add('cpdis'); }   // Reply limit reached: 3 dot মেনুর Reply dim + disable
         if(!dl&&rid&&ancRp(c,rid)){ const b=q('edit'); b.disabled=true; b.classList.add('cpdis'); }   // comment / parent reply-তে Reply off: তার ভেতরের reply ও sub reply-র Edit disable
    // comment-এর Reply off: ভেতরের reply-তে reply / edit disable   // Reply off থাকা reply-তে reply করা যাবে না
         { const ab=q('anon'), isAn=!!(oo3&&oo3.an), canAn=isAn||!!(oo3&&oo3.anS); ab.style.display=(dl||!canAn)?'none':''; ab.querySelector('.lbl').textContent=isAn?'Remove anonymous':'Make anonymous'; ab.querySelector('.material-symbols-outlined').textContent=isAn?'person':'no_accounts'; }   // Anonymous comment / reply: Hide-এর আগে — Anonymous সরায় / আবার Anonymous করে
@@ -12943,7 +13088,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       if(top+h>innerHeight-16) top=Math.max(8,r.top-h-4);
       cp.style.left=left+'px'; cp.style.top=top+'px'; cp.classList.add('show'); cmDotsOn(mb); return;
     }
-    if(e.target.closest('[data-reply]')){ if(cmBlocked||cmOffX(x)||repCount(x)>=MAXR||(rid&&ancDel(c,rid))) window.__limShake(e.target.closest('[data-reply]')); focusReply(rid); return; }
+    if(e.target.closest('[data-reply]')){ if(cmBlocked||cmOffX(x)||repCount(x,c)>=MAXR||(rid&&ancDel(c,rid))) window.__limShake(e.target.closest('[data-reply]')); focusReply(rid); return; }
     const tg=e.target.closest('.rm')||e.target.closest('.cmt[data-tg]');
     if(tg){ const main=cmMode==='rep'&&!rid, set=main?cmMainMin:cmExp, id=rid||c.id; if(set.has(id)) set.delete(id); else set.add(id); drawCm(); return; }   // Read more / বডিতে চাপলে expand, আবার চাপলে minimize
     if(e.target.closest('[data-open]')){ guardReply(()=>{ cmOpen=c.id; cmMainMin.delete(c.id); setMode('rep'); }); }   // কমেন্ট / reply আইকন / "N replies" চাপলে রিপ্লাই স্ক্রিন
@@ -12956,7 +13101,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     if(cmOffX(x)){ toast(window.__cmOffMsg(x,'reply')); return; }
     if(cmBlocked){ toast('Blocked from commenting'); return; }
     { const oc0=x.cmts.find(y=>y.id===cmOpen); if(rid&&ancDel(oc0,rid)) return; if(rid&&oc0){ const fr=findR(oc0.reps,rid); if((fr&&fr.r.rpOff)||ancRp(oc0,rid)){ toast('Replies are turned off for this reply'); return; } } }
-    if(repCount(x)>=MAXR){ toast('Reply limit reached'); return; }
+    if(repCount(x,x.cmts.find(y=>y.id===cmOpen))>=MAXR){ toast('Reply limit reached'); return; }
     const go=()=>{ cmEdit=null; cmReplyTo=rid||null; updRt(); cmIn.focus(); };
     if(repDraft()){ cmIn.blur(); askDelete(draftMsg(),()=>{ resetIn(); go(); },'Discard'); }   // নতুন reply / edit-এর লেখা থাকলে আগে Discard dialog
     else if(cmEdit){ resetIn(); go(); }
@@ -12977,6 +13122,22 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     };
     if(repDraft()){ cmIn.blur(); askDelete(draftMsg(),()=>{ resetIn(); go(); },'Discard'); } else go();
   }
+  // ---- Select text window: Comments 3 dot menu ও Edit history hold menu থেকে — পুরো লেখা scroll করে দেখা / select করা যায় ----
+  window.__stOpen=txt=>{
+    let B=document.getElementById('stBack');
+    if(!B){
+      const st=document.createElement('style'); st.textContent='#stBack{position:fixed;inset:0;z-index:2147482600;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#stBack.show{display:flex}#stBack .stBox{width:100%;max-width:520px;max-height:80vh;max-height:80dvh;background:#212121;color:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.6)}#stBack .stHead{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 20px;flex-shrink:0}#stBack .stHead h2{margin:0;font-size:20px;font-weight:500}#stBack #stX{cursor:pointer;padding:6px;border-radius:50%;font-size:24px}#stBack #stX:active{background:#333}#stBack .stBody{flex:1 1 auto;min-height:60px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:4px 20px 18px;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}';
+      document.head.appendChild(st);
+      B=document.createElement('div'); B.id='stBack';
+      B.innerHTML='<div class="stBox" role="dialog" aria-modal="true" aria-labelledby="stT"><div class="stHead"><h2 id="stT">Select text</h2><span class="material-symbols-outlined" id="stX" role="button" aria-label="Close">close</span></div><div class="stBody" id="stBody"></div></div>';
+      document.body.appendChild(B);
+      const cl=()=>B.classList.remove('show');
+      B.querySelector('#stX').addEventListener('click',e=>{ e.stopPropagation(); cl(); });
+      B.addEventListener('click',e=>{ if(e.target===B) cl(); });
+      document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&B.classList.contains('show')){ e.stopPropagation(); cl(); } },true);
+    }
+    const bd=B.querySelector('#stBody'); bd.textContent=String(txt||''); bd.scrollTop=0; B.classList.add('show');
+  };
   // Copy confirmation: কপি হলে ওই comment / reply-র উপর দিয়ে সবুজ success sweep + flash highlight
   function cmCopyOk(el,cssOnly){
     if(!el&&!cssOnly) return;
@@ -13018,13 +13179,14 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     new MutationObserver(()=>{ if(!B.classList.contains('show')){ D.classList.remove('sub'); V.style.minHeight=''; } }).observe(B,{attributes:true,attributeFilter:['class']});
   })();
   // Disabled option-এ চাপলে disable করা like icon-এর মতো মেনুর ভেতরে কাঁপুনি + vibrate (disabled button-এ pointer-events বন্ধ, তাই মেনুতে ধরে স্থান মিলিয়ে নেওয়া হয়)
-  cp.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...cp.querySelectorAll('button:disabled')].find(b=>{ if(!b.getClientRects().length) return false; const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); window.__limShake(hit); if(hit.dataset.k==='copy'||hit.dataset.k==='share') toast('Copy and Share are turned off for this '+(cpO&&cpO.rid?'reply':'comment')); try{ const xx=curX(); if(hit.dataset.k==='reply'&&xx&&!cmBlocked&&!cmOffX(xx)&&repCount(xx)>=MAXR) toast('Reply limit reached'); }catch(_){} } });
+  cp.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...cp.querySelectorAll('button:disabled')].find(b=>{ if(!b.getClientRects().length) return false; const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); window.__limShake(hit); if(hit.dataset.k==='copy'||hit.dataset.k==='seltx'||hit.dataset.k==='share') toast('Copy and Share are turned off for this '+(cpO&&cpO.rid?'reply':'comment')); try{ const xx=curX(); if(hit.dataset.k==='reply'&&xx&&!cmBlocked&&!cmOffX(xx)&&repCount(xx,xx.cmts.find(y=>y.id===(cpO&&cpO.cid)))>=MAXR) toast('Reply limit reached'); }catch(_){} } });
   cp.querySelectorAll('button').forEach(b=>b.onclick=(ev)=>{
     if(b.dataset.k==='spk'&&ev&&ev.target&&ev.target.closest&&ev.target.closest('.spkset')){ ev.stopPropagation(); closeCP(); if(window.__spkOpenSet) window.__spkOpenSet(); return; }
     if(b.dataset.k!=='spk'){ const sp0=document.getElementById('cmSpSub'); if(sp0) sp0.classList.remove('show'); }
     if(b.dataset.k==='spk'){ if(repDraft()&&!b._spOk&&!document.getElementById('cmSpSub').classList.contains('show')){ const opt={br:b.getBoundingClientRect(),cr:cp.getBoundingClientRect(),pr:cpO}; closeCP(); guardReply(()=>{ if(window.__cmSpkGo) window.__cmSpkGo(opt); }); return; }   // Add comment / reply / Edit / reply-to-reply চলাকালীন Speak চাপলে Discard dialog; Discard-এর পর ভাষার তালিকা খোলে
       if(window.__cmSpkGo) window.__cmSpkGo(); return; }
     if(b.dataset.k==='trn'){ if(window.__cmTrSubToggle) window.__cmTrSubToggle(b); return; }
+    if(b.dataset.k==='seltx'){ const pr0=cpO, o0=pr0&&(()=>{ const x0=curX(), c0=x0&&x0.cmts.find(y=>y.id===pr0.cid); return c0&&(pr0.rid?(findR(c0.reps,pr0.rid)||{}).r:c0); })(); closeCP(); if(!o0||o0.csOff) return; let t0=null; try{ t0=window.__cmTrOf?window.__cmTrOf(pr0):null; }catch(_){} window.__stOpen(t0!=null?t0:String(o0.txt||'')); return; }   // Select text: আলাদা window-এ পুরো লেখা
     if(b.dataset.k==='copy'&&window.__cmCpSubToggle&&window.__cmCpSubToggle(b)) return;   // অনুবাদ করা থাকলে Copy original / translated text
     if(b.dataset.k==='share'&&cp.classList.contains('show')&&!(repDraft()&&!b._shOk)&&window.__cmCpSubToggle&&window.__cmCpSubToggle(b,'share')) return;   // অনুবাদ করা থাকলে Share original / translated text
     const x=curX(), pr=cpO; closeCP(); if(!x||!pr) return;
@@ -14622,7 +14784,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   mcP.querySelectorAll(':scope>button').forEach(b=>b.onclick=e=>{
     e.stopPropagation(); const k=b.dataset.k;
     if(k==='sort'){ mcP.classList.remove('grpsub'); mcP.classList.add('subshow'); return; }
-    if(k==='group'){ { const h4=mcPg.dataset.hi==='4'||mcPg.dataset.hi==='3'; if(!h4&&mcGrp==='added') mcGrp='none'; mcGSub.querySelectorAll('button').forEach(d=>{ if(d.dataset.g==='added') d.style.display=h4?'':'none'; if(d.dataset.g==='date'){ const tn=d.lastChild; if(tn&&tn.nodeType===3) tn.textContent=h4?'Date sent':'Date'; } }); } { const pb=mcGSub.querySelector('button[data-g="post"]'); if(pb){ { const h=mcPg.dataset.hi, nop=(h==='1'&&mcPid!=null)||h==='2'||h==='5'; pb.style.display=nop?'none':''; if(nop&&mcGrp==='post') mcGrp='none'; } const tk=pb.querySelector('.cmtk'); pb.textContent=''; if(tk) pb.appendChild(tk); pb.appendChild(document.createTextNode(mcGName())); } } mcP.classList.add('subshow','grpsub'); return; }
+    if(k==='group'){ { const h4=mcPg.dataset.hi==='4'||mcPg.dataset.hi==='3'; if(!h4&&mcGrp==='added') mcGrp='none'; mcGSub.querySelectorAll('button').forEach(d=>{ if(d.dataset.g==='added') d.style.display=h4?'':'none'; if(d.dataset.g==='date'){ const tn=d.lastChild; if(tn&&tn.nodeType===3) tn.textContent=mcPg.dataset.hi==='3'?'Date send':h4?'Date sent':'Date'; } }); } { const pb=mcGSub.querySelector('button[data-g="post"]'); if(pb){ { const h=mcPg.dataset.hi, nop=(h==='1'&&mcPid!=null)||h==='2'||h==='5'; pb.style.display=nop?'none':''; if(nop&&mcGrp==='post') mcGrp='none'; } const tk=pb.querySelector('.cmtk'); pb.textContent=''; if(tk) pb.appendChild(tk); pb.appendChild(document.createTextNode(mcGName())); } } mcP.classList.add('subshow','grpsub'); return; }
     mcP.classList.remove('show','subshow');
     if(k==='rotg'){ mcRoOpen(); return; }
     if(k==='select'){ mcSelMode=true; mcSel.clear(); mcDraw(); return; }
