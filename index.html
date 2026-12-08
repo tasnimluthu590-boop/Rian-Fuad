@@ -1724,7 +1724,13 @@ window.attachPinch=function(stage,el,max,sizeFn){
   { const st=document.createElement('style'); st.textContent='@keyframes vShotFl{0%{filter:brightness(1)}15%{filter:brightness(3.2)}100%{filter:brightness(1)}}video.vshot{animation:vShotFl .45s ease-out}'; document.head.appendChild(st); }
   // Screenshot thumbnail: video-র আকারে ছোট thumbnail বাম থেকে slider-এর উপরে swipe করে আসে; ৫ সেকেন্ড পর বামে ঢুকে যায়; বামে swipe করলে আগেই সরে; tap করলে ছবি full screen-এ খোলে
   { const st=document.createElement('style'); st.textContent='.vthumb{position:absolute;left:10px;z-index:6;border-radius:8px;overflow:hidden;border:2px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.6);background:#000;touch-action:pan-y;cursor:pointer;transform:translateX(-140%);transition:transform .28s cubic-bezier(.2,.8,.3,1)}.vthumb.in{transform:translateX(0)}.vthumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}#vShotView{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#vShotView img{max-width:100%;max-height:100%;object-fit:contain}#vShotView span{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;color:#fff;font-size:28px;cursor:pointer}'; document.head.appendChild(st); }
-  { const st=document.createElement('style'); st.textContent='.uppv.vland .uppop{top:56px;max-height:calc(100vw - 68px);max-height:calc(100dvw - 68px);touch-action:pan-x}.uppv.vland .vthumb{transform:translateY(calc(100% + 160px));touch-action:pan-x}.uppv.vland .vthumb.in{transform:translateY(0)}'; document.head.appendChild(st); }   // ঘোরানো (vland) পর্দায় menu-র উচ্চতা ছোট দিক (100vw) ধরে; scroll পর্দার আড়াআড়ি; screenshot thumbnail পর্দার বাম দিক (pv-র নিচ) থেকে ঢোকে
+  { const st=document.createElement('style'); st.textContent='.uppv.vland .uppop{top:56px;max-height:calc(100vw - 68px);max-height:calc(100dvw - 68px);touch-action:none}.uppv.vland .vthumb{transform:translateY(calc(100% + 160px));touch-action:pan-x}.uppv.vland .vthumb.in{transform:translateY(0)}'; document.head.appendChild(st); }   // ঘোরানো (vland) পর্দায় menu-র উচ্চতা ছোট দিক (100vw) ধরে; scroll পর্দার আড়াআড়ি; screenshot thumbnail পর্দার বাম দিক (pv-র নিচ) থেকে ঢোকে
+  { let tx=0,lt=0,vel=0,raf=0,on=false; const isL=()=>pv.classList.contains('vland');   // ঘোরানো (vland) পর্দায় browser-এর নিজের scroll ঘোরানো কাঠামোয় চলে না: আঙুলের আড়াআড়ি টানকে হাতে menu-র scroll-এ বদলে নেওয়া (পর্দার ডান দিকে টান = নিচে scroll)
+    const stopF=()=>{ if(raf){ cancelAnimationFrame(raf); raf=0; } };
+    pop.addEventListener('touchstart',e=>{ if(!isL()||e.touches.length!==1) return; stopF(); tx=e.touches[0].clientX; lt=performance.now(); vel=0; on=true; },{passive:true});
+    pop.addEventListener('touchmove',e=>{ if(!on||!isL()) return; const x=e.touches[0].clientX, dx=x-tx; tx=x; const now=performance.now(), dt=Math.max(1,now-lt); lt=now; pop.scrollTop+=dx; vel=(dx/dt)*0.8+vel*0.2; e.stopPropagation(); if(e.cancelable) e.preventDefault(); },{passive:false});
+    const endT=()=>{ if(!on) return; on=false; if(!isL()||Math.abs(vel)<0.05) return; let v=vel*16; const step=()=>{ pop.scrollTop+=v; v*=0.95; raf=Math.abs(v)>0.4?requestAnimationFrame(step):0; }; raf=requestAnimationFrame(step); };
+    pop.addEventListener('touchend',endT,{passive:true}); pop.addEventListener('touchcancel',endT,{passive:true}); }
   let vThEl=null, vThTm=0, vThUrl='';
   function vThOff(left){ clearTimeout(vThTm); const el=vThEl; vThEl=null; if(!el) return; el.style.transition='transform .25s ease-in'; el.style.transform=pv.classList.contains('vland')?'translateY(calc(100% + 160px))':'translateX(-140%)'; setTimeout(()=>el.remove(),280); }
   function vShotThumb(b,w,h){
@@ -2019,17 +2025,19 @@ window.attachPinch=function(stage,el,max,sizeFn){
     else if(k==='land'){ vLandSet(!vLand); }
     else if(k==='vtt'){ if(window.__vttOpen) window.__vttOpen((vctx&&vctx.src)||vid.currentSrc||vid.src); }
     else if(k==='pip'){ vPip(); }
-    else if(k==='cast'){ try{ vid.disableRemotePlayback=false; if(vid.remote&&vid.remote.prompt){ await vid.remote.prompt(); } else if(vid.webkitShowPlaybackTargetPicker){ vid.webkitShowPlaybackTargetPicker(); } else toast('Cast is not supported in this browser'); }catch(err){ const n=err&&err.name; if(n==='NotSupportedError'||n==='InvalidStateError') toast('Cast is not supported in this browser'); else if(n==='NotFoundError') toast('No cast devices found'); } }   // browser / device-এর নিজস্ব cast picker
+    else if(k==='cast'){ vid.disableRemotePlayback=false; vid.removeAttribute('disableremoteplayback'); const rp=vid.remote, cs=vid.currentSrc||vid.src||'';   // user gesture-এর ভেতরেই prompt (আগে কোনো await নেই)
+      try{ if(!cs){ toast('Nothing to cast yet'); } else if(rp&&rp.prompt){ await rp.prompt(); } else if(vid.webkitShowPlaybackTargetPicker){ vid.webkitShowPlaybackTargetPicker(); } else toast('Cast is not supported in this browser'); }
+      catch(err){ const n=err&&err.name; if(n==='AbortError') return; if(n==='NotFoundError') toast('No cast devices found'); else if(n==='NotAllowedError') toast('Tap Cast again to choose a device'); else if(n==='NotSupportedError'||n==='InvalidStateError') toast(/^(blob|data):/i.test(cs)?'This video is on this device only, so it can\'t be cast':'Cast is not supported in this browser'); else toast('Could not start cast'); } }   // browser / device-এর নিজস্ব cast picker
     else if(k==='save'){ if(vAud) vSaveAudio(); else vSaveQuality(); }
     else if(k==='wl'){ const on=window.WL.toggle('cv',id); toast(on?'Saved to Watch later':'Removed from Watch later'); }
   });
 
   // ---- Voice to Text: Groq Whisper API দিয়ে audio / video থেকে লেখা বের করে মাঝখানের window-তে দেখায় ----
-  { const GROQ_KEY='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', GURL='https://api.groq.com/openai/v1/audio/transcriptions', GMODEL='whisper-large-v3-turbo', MAXB=24*1024*1024; window.__groqKey=GROQ_KEY;
-    const st=document.createElement('style'); st.textContent='#vttBack{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#vttBack.show{display:flex}#vttBack .vttBox{width:100%;max-width:520px;max-height:80vh;max-height:80dvh;background:#212121;color:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.6)}#vttBack .vttHead{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 20px;flex-shrink:0}#vttBack .vttHead h2{margin:0;font-size:20px;font-weight:500}#vttBack #vttX{cursor:pointer;padding:6px;border-radius:50%;font-size:24px}#vttBack #vttX:active{background:#333}#vttBack .vttBody{flex:1 1 auto;min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:4px 20px 14px;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}#vttBack .vttMsg{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0;color:#aaa;text-align:center;white-space:normal}#vttBack .vttSp{width:30px;height:30px;border:3px solid #444;border-top-color:#3ea6ff;border-radius:50%;animation:vttR .8s linear infinite}@keyframes vttR{to{transform:rotate(360deg)}}#vttBack .vttRetry{background:#333;color:#fff;border:0;border-radius:18px;padding:8px 18px;font-size:15px;cursor:pointer}#vttBack .vttFoot{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 14px;flex-shrink:0;border-top:1px solid #333}#vttBack .vttFoot button{display:flex;align-items:center;gap:6px;background:#333;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-size:15px;cursor:pointer}#vttBack .vttFoot button:disabled{opacity:.4;cursor:default}#vttBack .vttFoot .material-symbols-outlined{font-size:20px}';
+  { const GROQ_KEY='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', GURL='https://api.groq.com/openai/v1/audio/transcriptions', GMODEL='whisper-large-v3', MAXB=24*1024*1024; window.__groqKey=GROQ_KEY;
+    const st=document.createElement('style'); st.textContent='#vttBack{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}#vttBack.show{display:flex}#vttBack .vttBox{width:100%;max-width:520px;max-height:80vh;max-height:80dvh;background:#212121;color:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.6)}#vttBack .vttHead{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 20px;flex-shrink:0}#vttBack .vttHead h2{margin:0;font-size:20px;font-weight:500}#vttBack #vttX{cursor:pointer;padding:6px;border-radius:50%;font-size:24px}#vttBack #vttX:active{background:#333}#vttBack .vttBody{flex:1 1 auto;min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:4px 20px 14px;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}#vttBack .vttMsg{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0;color:#aaa;text-align:center;white-space:normal}#vttBack .vttSp{width:30px;height:30px;border:3px solid #444;border-top-color:#3ea6ff;border-radius:50%;animation:vttR .8s linear infinite}@keyframes vttR{to{transform:rotate(360deg)}}#vttBack .vttRetry{background:#333;color:#fff;border:0;border-radius:18px;padding:8px 18px;font-size:15px;cursor:pointer}#vttBack .vttFoot{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 14px;flex-shrink:0;border-top:1px solid #333}#vttBack .vttFoot button{display:flex;align-items:center;gap:6px;background:#333;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-size:15px;cursor:pointer}#vttBack .vttFoot button:disabled{opacity:.4;cursor:default}#vttBack .vttFoot .material-symbols-outlined{font-size:20px}body:has(#vttBack.show) .toast{z-index:2147483600!important}';
     document.head.appendChild(st);
     const B=document.createElement('div'); B.id='vttBack';
-    B.innerHTML='<div class="vttBox" role="dialog" aria-modal="true" aria-labelledby="vttT"><div class="vttHead"><h2 id="vttT">Voice to Text</h2><span class="material-symbols-outlined" id="vttX" role="button" aria-label="Close">close</span></div><div class="vttBody" id="vttBody"></div><div class="vttFoot"><button type="button" id="vttCopy" disabled><span class="material-symbols-outlined">content_copy</span>Copy</button><button type="button" id="vttShare" disabled><span class="material-symbols-outlined">share</span>Share text</button></div></div>';
+    B.innerHTML='<div class="vttBox" role="dialog" aria-modal="true" aria-labelledby="vttT"><div class="vttHead"><h2 id="vttT">Extracted text</h2><span class="material-symbols-outlined" id="vttX" role="button" aria-label="Close">close</span></div><div class="vttBody" id="vttBody"></div><div class="vttFoot"><button type="button" id="vttCopy" disabled><span class="material-symbols-outlined">content_copy</span>Copy</button><button type="button" id="vttShare" disabled><span class="material-symbols-outlined">share</span>Share</button></div></div>';
     document.body.appendChild(B);
     const body=B.querySelector('#vttBody'), bC=B.querySelector('#vttCopy'), bS=B.querySelector('#vttShare'); const cache=new Map(); let seq=0, txt='', curSrc='';
     const tt=m=>{ try{ toast(m); }catch(_){} };
@@ -2045,7 +2053,29 @@ window.attachPinch=function(stage,el,max,sizeFn){
       w(0,'RIFF'); dv.setUint32(4,36+d.length*2,true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,d.length*2,true);
       for(let i=0;i<d.length;i++){ const v=Math.max(-1,Math.min(1,d[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true); }
       return new Blob([dv],{type:'audio/wav'}); };
-    const transcribe=async src=>{ let bl=await getBlob(src), ext=extOf(bl.type);
+    // একাধিক ভাষা: Whisper পুরো ফাইলে একটাই ভাষা ধরে, তাই audio ছোট ছোট অংশে (নীরব জায়গায় কেটে) ভাগ করে প্রতিটির ভাষা আলাদা বের করা হয়
+    const SR=16000;
+    const toPcm=async bl=>{ const AC=window.AudioContext||window.webkitAudioContext; const ac=new AC(); let ab; try{ ab=await ac.decodeAudioData(await bl.arrayBuffer()); } finally{ try{ ac.close(); }catch(_){} }
+      const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(ab.duration*SR)),SR), so=oc.createBufferSource(); so.buffer=ab; so.connect(oc.destination); so.start(); return (await oc.startRendering()).getChannelData(0); };
+    const wavOf=d=>{ const dv=new DataView(new ArrayBuffer(44+d.length*2)), w=(o,t)=>{ for(let i=0;i<t.length;i++) dv.setUint8(o+i,t.charCodeAt(i)); };
+      w(0,'RIFF'); dv.setUint32(4,36+d.length*2,true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,SR,true); dv.setUint32(28,SR*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,d.length*2,true);
+      for(let i=0;i<d.length;i++){ const v=Math.max(-1,Math.min(1,d[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true); } return new Blob([dv],{type:'audio/wav'}); };
+    const splitPcm=d=>{ const T=Math.round((d.length/SR<=180?15:25)*SR), W=Math.round(2.5*SR), F=800, out=[]; let st=0;
+      while(d.length-st>T+W){ let best=st+T, bv=Infinity; for(let p=st+T-W;p+F<=st+T+W;p+=F){ let e=0; for(let k=0;k<F;k+=2){ const v=d[p+k]; e+=v*v; } if(e<bv){ bv=e; best=p+(F>>1); } } out.push(d.subarray(st,best)); st=best; }
+      out.push(d.subarray(st)); return out; };
+    const loud=c=>{ let e=0,n=0; for(let k=0;k<c.length;k+=8){ e+=c[k]*c[k]; n++; } return n>0&&Math.sqrt(e/n)>0.002; };
+    const sendWav=async wav=>{ for(let n=0;;n++){ const fd=new FormData(); fd.append('file',wav,'audio.wav'); fd.append('model',GMODEL); fd.append('response_format','json'); fd.append('temperature','0');
+        const r=await fetch(GURL,{method:'POST',headers:{Authorization:'Bearer '+GROQ_KEY},body:fd});
+        if(r.status===429&&n<6){ const ra=parseFloat(r.headers.get('retry-after'))||0; await new Promise(z=>setTimeout(z,Math.max(ra*1000,3000))); continue; }
+        let j={}; try{ j=await r.json(); }catch(_){}
+        if(!r.ok) throw new Error((j&&j.error&&j.error.message)||('Request failed ('+r.status+')')); return String(j.text||'').trim(); } };
+    const transcribe=async(src,alive,prog)=>{ const bl=await getBlob(src); let pcm=null; try{ pcm=await toPcm(bl); }catch(_){ pcm=null; }
+      if(!pcm) return transcribeOne(src);   // decode না হলে আগের মতো পুরো ফাইল একবারে
+      const parts=splitPcm(pcm).filter(loud); if(!parts.length) return '';
+      const out=new Array(parts.length); let nx=0, done=0;
+      const worker=async()=>{ while(nx<parts.length){ if(alive&&!alive()) return; const i=nx++; out[i]=await sendWav(wavOf(parts[i])); done++; if(prog) prog(done,parts.length); } };
+      await Promise.all([worker(),worker()]); return out.filter(Boolean).join(' ').trim(); };
+    const transcribeOne=async src=>{ let bl=await getBlob(src), ext=extOf(bl.type);
       if(!ext||bl.size>MAXB){ try{ bl=await toWav(bl); ext='wav'; }catch(e){ if(bl.size>MAXB) throw new Error('This file is too large for Voice to Text'); } }   // ২৪ MB-এর বেশি বা অচেনা format হলে ছোট mono WAV বানিয়ে পাঠায়
       if(bl.size>MAXB) throw new Error('This file is too long for Voice to Text');
       const fd=new FormData(); fd.append('file',bl,'audio.'+(ext||'webm')); fd.append('model',GMODEL); fd.append('response_format','json'); fd.append('temperature','0');
@@ -2054,8 +2084,8 @@ window.attachPinch=function(stage,el,max,sizeFn){
     const run=async(src,force)=>{ curSrc=src; const my=++seq; txt=''; bC.disabled=bS.disabled=true;
       if(!src){ msg('Voice to Text is not available for this item',false); return; }
       if(!force&&cache.has(src)){ show(cache.get(src)); return; }
-      msg('<div class="vttSp"></div><div>Extracting text…</div>');
-      try{ const t=await transcribe(src); cache.set(src,t); if(my===seq) show(t); }
+      msg('<div class="vttSp"></div><div id="vttPg">Extracting text…</div>');
+      try{ const t=await transcribe(src,()=>my===seq,(d,n)=>{ if(my===seq&&n>1){ const el=body.querySelector('#vttPg'); if(el) el.textContent='Extracting text… '+d+'/'+n; } }); cache.set(src,t); if(my===seq) show(t); }
       catch(e){ if(my===seq) msg('<div>'+esc((e&&e.message)||'Could not extract text')+'</div>',true); } };
     const close=()=>{ B.classList.remove('show'); seq++; };
     window.__vttOpen=src=>{ B.classList.add('show'); run(src,false); };
@@ -4838,7 +4868,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
     const csOffNow=()=>{ if(!ehCtx) return false; const xx=curX(), cc=xx&&xx.cmts.find(y=>String(y.id)===String(ehCtx.c)), oo=cc&&(ehCtx.r?(findR(cc.reps,ehCtx.id)||{}).r:cc); return !!(oo&&oo.csOff); };
     M.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...M.querySelectorAll('button:disabled')].find(b=>{ const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); if(window.__limShake) window.__limShake(hit); toast('Copy and Share are turned off for this '+(ehCtx&&ehCtx.r?'reply':'comment')); } });
     const hidNow=()=>{ if(!ehCtx) return false; const xx=curX(), cc=xx&&xx.cmts.find(y=>String(y.id)===String(ehCtx.c)), oo=cc&&(ehCtx.r?(findR(cc.reps,ehCtx.id)||{}).r:cc); return !!(oo&&oo.hid); };
-    const openMenu=(d,x,y)=>{ cur=d; closeSubs(); { const b=M.querySelector('[data-k="sumz"]'); b.style.display=hidNow()?'none':''; } { const off=csOffNow(); ['copy','seltx','sumz','share'].forEach(k=>{ const b=M.querySelector('[data-k="'+k+'"]'); b.disabled=off; b.classList.toggle('cpdis',off); }); } M.querySelectorAll('.ehchev').forEach(c=>{ c.style.display=(d._tr!=null)?'':'none'; }); { const sl=M.querySelector('[data-k="spk"] .spkl'); if(sl) sl.textContent=(window.__spkBusy&&window.__spkBusy())?'Stop speaking':'Speak'; }
+    const openMenu=(d,x,y)=>{ cur=d; closeSubs(); { const b=M.querySelector('[data-k="sumz"]'); b.style.display=hidNow()?'none':''; } { const off=csOffNow(); ['copy','seltx','share'].forEach(k=>{ const b=M.querySelector('[data-k="'+k+'"]'); b.disabled=off; b.classList.toggle('cpdis',off); }); } M.querySelectorAll('.ehchev').forEach(c=>{ c.style.display=(d._tr!=null)?'':'none'; }); { const sl=M.querySelector('[data-k="spk"] .spkl'); if(sl) sl.textContent=(window.__spkBusy&&window.__spkBusy())?'Stop speaking':'Speak'; }
       const w=M.offsetWidth, h=M.offsetHeight; let left=Math.max(8,Math.min(x-w/2,innerWidth-w-8)), top=y+8; if(top+h>innerHeight-16) top=Math.max(8,y-h-8);
       M.style.left=left+'px'; M.style.top=top+'px'; M.classList.add('show'); };
     const openTr=b=>{ if(!trBound&&window.__ddSrBind){ trBound=true; window.__ddSrBind(TS,q=>TS._rd?TS._rd(q):''); } if(TS.classList.contains('show')){ TS.classList.remove('show'); return; } CS.classList.remove('show'); SP.classList.remove('show'); const d=cur; if(!d) return;
@@ -4869,7 +4899,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
       cmCopy(dv.dataset.v==='t'&&d._tr!=null?d._tr:d._v.txt,'Copied',d); });
     M.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!cur) return; const d=cur, v=d._v, k=b.dataset.k;
       if(k==='spk'&&e.target.closest('.spkset')){ e.stopPropagation(); closeAll(); if(window.__spkOpenSet) window.__spkOpenSet(); return; }
-      if(k==='sumz'){ if(SM.classList.contains('show')){ SM.classList.remove('show'); return; } closeSubs(); if(!v||csOffNow()||hidNow()) return; window.__sumList(SM); place(SM,b); return; }
+      if(k==='sumz'){ if(SM.classList.contains('show')){ SM.classList.remove('show'); return; } closeSubs(); if(!v||hidNow()) return; window.__sumList(SM); place(SM,b); return; }
       SM.classList.remove('show');
       if(k==='trn'){ openTr(b); return; }
       if(k==='seltx'){ closeAll(); if(!v||csOffNow()) return; window.__stOpen(d._tr!=null?d._tr:String(v.txt||'')); return; }
@@ -6479,23 +6509,23 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const vcB=document.createElement('div'); vcB.className='dlg-back'; vcB.id='cmVcBack';
   vcB.innerHTML='<div class="dlg"><div class="aph"><h2>Record voice</h2></div><div id="cmVcHost"></div><div class="vcnote" id="cmVcNote">Up to 1 minute</div><div class="row" id="cmVcRow"></div></div>';
   document.body.appendChild(vcB);
-  let vcRec=null, vcStream=null, vcChunks=[], vcTmr=null, vcAcc=0, vcSeg0=0, vcTok=0, vcMuted=false, vcSt='idle', vcBlob=null, vcUrl='', vcDur=0;   // vcSt: idle / rec / paused / stopping / done
+  let vcRec=null, vcStream=null, vcVol=1, vcCtx=null, vcGain=null, vcChunks=[], vcTmr=null, vcAcc=0, vcSeg0=0, vcTok=0, vcMuted=false, vcSt='idle', vcBlob=null, vcUrl='', vcDur=0;   // vcSt: idle / rec / paused / stopping / done
   const vcHost=vcB.querySelector('#cmVcHost'), vcRow=vcB.querySelector('#cmVcRow'), vcNote=vcB.querySelector('#cmVcNote');
   const vcNow=()=>vcAcc+(vcSeg0?(Date.now()-vcSeg0)/1000:0);
-  const vcStopStream=()=>{ clearInterval(vcTmr); vcTmr=null; if(vcStream){ vcStream.getTracks().forEach(t=>t.stop()); vcStream=null; } };
+  const vcStopStream=()=>{ clearInterval(vcTmr); vcTmr=null; if(window.__volClose) window.__volClose(); if(vcStream){ vcStream.getTracks().forEach(t=>t.stop()); vcStream=null; } if(vcCtx){ try{ vcCtx.close(); }catch(e){} vcCtx=null; vcGain=null; } };
   const vcDropUrl=()=>{ if(vcUrl){ try{ URL.revokeObjectURL(vcUrl); }catch(e){} } vcUrl=''; vcBlob=null; vcDur=0; };
   const vcHostClear=()=>{ if(window.audSpdClose) window.audSpdClose(); const a=vcHost.querySelector('audio'); if(a){ try{ a.pause(); }catch(e){} a.removeAttribute('src'); try{ a.load(); }catch(e){} } vcHost.innerHTML=''; };
-  const vcCtlHtml=()=>'<div class="cmaud vcrc"><button type="button" class="vb vrec" id="cmVcRec"><span class="material-symbols-outlined">fiber_manual_record</span></button><button type="button" class="vb" id="cmVcPP"><span class="material-symbols-outlined">play_arrow</span></button><div class="aseek"><i></i></div><span class="atm">0:00</span><button type="button" class="amt" id="cmVcMt" title="Mute"><span class="material-symbols-outlined">volume_up</span></button></div>';
+  const vcCtlHtml=()=>'<div class="cmaud vcrc"><button type="button" class="vb vrec" id="cmVcRec"><span class="material-symbols-outlined">fiber_manual_record</span></button><button type="button" class="vb" id="cmVcPP"><span class="material-symbols-outlined">play_arrow</span></button><div class="aseek"><i></i></div><span class="atm">0:00</span><button type="button" class="amt" id="cmVcMt" title="Mute microphone"><span class="material-symbols-outlined">mic</span></button></div>';
   const vcPaint=()=>{ const c=vcHost.querySelector('.vcrc'); if(!c) return; const t=Math.min(MAXSEC,vcNow()), live=vcSt==='rec'||vcSt==='paused';
     c.querySelector('.aseek>i').style.width=(t/MAXSEC*100)+'%'; c.querySelector('.atm').textContent=fmtT(t);   // recording-এর সময় slider নিজে নিজে সময় অনুযায়ী এগোয়
     const rc=c.querySelector('#cmVcRec'), pp=c.querySelector('#cmVcPP'), mt=c.querySelector('#cmVcMt');
     rc.firstChild.textContent=live?'stop':'fiber_manual_record'; rc.title=live?'Stop':'Record'; rc.classList.toggle('dis',vcSt==='stopping');
     pp.firstChild.textContent=vcSt==='rec'?'pause':'play_arrow'; pp.title=vcSt==='rec'?'Pause':(vcSt==='paused'?'Resume':'Pause'); pp.classList.toggle('dis',!live);
-    mt.firstChild.textContent=vcMuted?'volume_off':'volume_up'; mt.title=vcMuted?'Unmute':'Mute'; mt.classList.toggle('dis',!live); };
+    mt.firstChild.textContent=vcMuted?'mic_off':'mic'; mt.title=vcMuted?'Unmute microphone':'Mute microphone'; mt.classList.toggle('dis',!live); };
   const vcShowRec=()=>{ vcHostClear(); vcHost.innerHTML=vcCtlHtml(); vcNote.style.display=''; vcRow.innerHTML='<button type="button" id="cmVcClose">Close</button>'; vcPaint(); };
   const vcShowDone=()=>{ vcHostClear(); vcHost.innerHTML=window.audCtlHtml(vcUrl,vcDur,false); vcNote.style.display='none'; vcRow.innerHTML='<button type="button" id="cmVcReset">Reset</button><button type="button" id="cmVcDone">Done</button>'; };
   const vcClose=()=>{ vcTok++; try{ if(vcRec&&vcRec.state!=='inactive') vcRec.stop(); }catch(e){} vcRec=null; vcStopStream(); vcHostClear(); vcDropUrl(); vcSt='idle'; vcAcc=0; vcSeg0=0; vcB.classList.remove('show'); };
-  const vcReset=()=>{ vcHostClear(); vcDropUrl(); vcSt='idle'; vcAcc=0; vcSeg0=0; vcMuted=false; vcShowRec(); };
+  const vcReset=()=>{ vcHostClear(); vcDropUrl(); vcSt='idle'; vcAcc=0; vcSeg0=0; vcMuted=false; vcVol=1; vcShowRec(); };
   const vcFinish=()=>{ if(!vcRec||(vcSt!=='rec'&&vcSt!=='paused')) return; vcAcc=Math.min(MAXSEC,vcNow()); vcSeg0=0; vcSt='stopping'; clearInterval(vcTmr); vcPaint(); try{ if(vcRec.state!=='inactive') vcRec.stop(); }catch(e){ vcClose(); } };
   const vcOnStop=(my,rec)=>{ const mt=rec.mimeType||'audio/webm', ch=vcChunks; vcStopStream(); if(vcRec===rec) vcRec=null; if(my!==vcTok) return;
     if(vcAcc<1||!ch.length){ toast('Recording too short'); vcReset(); return; }
@@ -6506,23 +6536,26 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(!vcB.classList.contains('show')||vcSt!=='idle'){ stream.getTracks().forEach(t=>t.stop()); return; }   // permission-এর অপেক্ষায় window বন্ধ হয়ে গেলে
-      vcStream=stream; vcChunks=[]; const my=++vcTok, rec=new MediaRecorder(stream); vcRec=rec;
+      vcStream=stream; vcChunks=[]; let recSrc=stream; try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ vcCtx=new AC(); const sn=vcCtx.createMediaStreamSource(stream), g=vcCtx.createGain(), ds=vcCtx.createMediaStreamDestination(); g.gain.value=1; sn.connect(g); g.connect(ds); vcGain=g; recSrc=ds.stream; if(vcCtx.state==='suspended') vcCtx.resume(); } }catch(e){ vcGain=null; recSrc=stream; }   // mic → gain → recorder: sound icon hold-এর slider দিয়ে mic volume বদলায়
+      const my=++vcTok, rec=new MediaRecorder(recSrc); vcRec=rec;
       rec.ondataavailable=e=>{ if(e.data&&e.data.size) vcChunks.push(e.data); };
       rec.onstop=()=>vcOnStop(my,rec);
-      vcMuted=false; rec.start(); vcAcc=0; vcSeg0=Date.now(); vcSt='rec'; vcPaint();
+      vcMuted=false; vcVol=1; rec.start(); vcAcc=0; vcSeg0=Date.now(); vcSt='rec'; vcPaint();
       clearInterval(vcTmr); vcTmr=setInterval(()=>{ vcPaint(); if(vcNow()>=MAXSEC) vcFinish(); },100);
     }catch(err){ vcClose(); toast('Microphone not available — choose an audio file (max 1m)'); fKind='voice'; fIn.accept='audio/*'; fIn.click(); }
   };
   const vcPause=()=>{ if(!vcRec) return;   // Play/Pause বাটন: recording pause / resume
     try{ if(vcSt==='rec'){ vcRec.pause(); vcAcc=vcNow(); vcSeg0=0; vcSt='paused'; } else if(vcSt==='paused'){ vcRec.resume(); vcSeg0=Date.now(); vcSt='rec'; } }catch(e){} vcPaint(); };
-  const vcMute=()=>{ if(vcSt!=='rec'&&vcSt!=='paused') return; vcMuted=!vcMuted; if(vcStream) vcStream.getAudioTracks().forEach(t=>{ t.enabled=!vcMuted; }); vcPaint(); };   // mic mute: muted অংশ নীরব রেকর্ড হয়
+  const vcApply=()=>{ if(vcGain){ try{ vcGain.gain.value=vcMuted?0:vcVol; }catch(e){} } if(vcStream) vcStream.getAudioTracks().forEach(t=>{ t.enabled=!vcMuted; }); };
+  const vcMute=()=>{ if(vcSt!=='rec'&&vcSt!=='paused') return; vcMuted=!vcMuted; vcApply(); vcPaint(); };
+  window.__vcVolMedia={ __pv:1, get volume(){ return vcVol; }, set volume(v){ vcVol=Math.max(0,Math.min(1,+v||0)); vcApply(); }, get muted(){ return vcMuted; }, set muted(m){ vcMuted=!!m; vcApply(); vcPaint(); } };   // volume slider dropdown (video player-এর মতো) এই object-কে media হিসেবে চালায়   // mic mute: muted অংশ নীরব রেকর্ড হয়
   const vcDone=()=>{ if(vcSt!=='done'||!vcBlob) return; const bl=vcBlob, u=vcUrl, d=vcDur; vcUrl=''; vcBlob=null; vcClose(); setAtt({k:'voice',src:u,dur:d,blob:bl}); };
   vcB.addEventListener('click',e=>{
     if(e.target===vcB){ if(vcSt==='idle') vcClose(); return; }   // recording / recorded থাকলে বাইরে চাপলে হারাবে না
     const t=e.target.closest('button'); if(!t) return;
     if(t.id==='cmVcClose'){ if(vcSt==='rec'||vcSt==='paused') askDelete('Discard this recording?',()=>vcClose(),'Discard'); else vcClose(); } else if(t.id==='cmVcReset') vcReset(); else if(t.id==='cmVcDone') vcDone();
     else if(t.id==='cmVcRec') vcToggleRec(); else if(t.id==='cmVcPP') vcPause(); else if(t.id==='cmVcMt') vcMute(); });
-  const openRec=()=>{ vcTok++; vcAcc=0; vcSeg0=0; vcSt='idle'; vcMuted=false; vcDropUrl(); vcShowRec(); vcB.classList.add('show'); };
+  const openRec=()=>{ vcTok++; vcAcc=0; vcSeg0=0; vcSt='idle'; vcMuted=false; vcVol=1; vcDropUrl(); vcShowRec(); vcB.classList.add('show'); };
   const pickAudio=()=>{ fKind='voice'; fIn.accept='audio/*'; fIn.click(); };   // সর্বোচ্চ ১ মিনিট
   // ---- GIPHY picker: নিচের GIPHY_API_KEY-তে key বসালেই কাজ করবে ----
   const GIPHY_API_KEY='ASnzNmsapJHv9Wfa5DqYAaRMffZUIuY1';   // <-- এখানে GIPHY API key বসান
@@ -13043,7 +13076,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const el00=cmBody.querySelector('.thr[data-cid="'+st.cid+'"]'), t00=el00?el00.getBoundingClientRect().top:null;
     [...cmBody.querySelectorAll('.thr[data-pin]')].forEach(t=>cmExp.delete(t.dataset.cid));   // শুরুতেই সব pin করা কমেন্ট minimize
     drawCm();
-    cmBody.style.overflowAnchor='none';
+    cmBody.style.overflowAnchor='none'; cmBody.style.overscrollBehavior='contain';
     { const e1=cmBody.querySelector('.thr[data-cid="'+st.cid+'"]'); if(e1&&t00!=null){ const dlt=e1.getBoundingClientRect().top-t00; if(Math.abs(dlt)>1) cmBody.scrollTop+=dlt; } }
     const all=[...cmBody.querySelectorAll('.thr[data-pin]')], el=cmBody.querySelector('.thr[data-cid="'+st.cid+'"]'); if(!el||!all.length) return;
     const er=el.getBoundingClientRect(), r0=all[0].getBoundingClientRect(), rl=all[all.length-1].getBoundingClientRect(), sc=cmBody.scrollTop;
@@ -13070,6 +13103,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   }
   function cdEnd(){
     if(cdPt&&cdPt.timer) clearTimeout(cdPt.timer);
+    cmBody.style.overscrollBehavior='';
     if(cdDr){
       cmBody.style.overflowAnchor='';
       const el=cdDr.el, ids=[...cmBody.querySelectorAll('.thr[data-pin]')].map(t=>t.dataset.cid);
@@ -13084,6 +13118,9 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const st=cdPt={pid:e.pointerId,cid:t.dataset.cid,x:e.clientX,y:e.clientY,mouse:e.pointerType==='mouse',timer:null};
     if(!st.mouse) st.timer=setTimeout(()=>{ if(cdPt===st) cdBegin(st); },380);   // hold করলে drag শুরু; তার আগে আঙুল সরলে সাধারণ scroll
   });
+  cmBody.addEventListener('touchstart',e=>{ const t=e.target; if(!t||!t.closest||!t.closest('.thr[data-pin]')) return;
+    const h=ev=>{ if(cdDr&&ev.cancelable) ev.preventDefault(); }, rm=()=>{ t.removeEventListener('touchmove',h); t.removeEventListener('touchend',rm); t.removeEventListener('touchcancel',rm); };
+    t.addEventListener('touchmove',h,{passive:false}); t.addEventListener('touchend',rm); t.addEventListener('touchcancel',rm); },{passive:true});   // target মুছে গেলেও (re-render) scroll আটকায়
   cmBody.addEventListener('pointermove',e=>{
     if(!cdPt||e.pointerId!==cdPt.pid) return;
     if(cdDr){ cdDr.y=e.clientY; e.preventDefault(); return; }
@@ -13179,7 +13216,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       const rb=cp.querySelector('[data-k="reply"]'); rb.style.display=rid?'':'none'; rb.disabled=!!rid&&(cmBlocked||!!cmOffX(x)||repCount(x,c)>=MAXR);   // Reply শুধু রিপ্লাইয়ের মেনুতে, সবার আগে
       const pb=cp.querySelector('[data-k="pin"]'); pb.style.display=(rid||cmMode==='rep')?'none':''; if(!rid&&cmMode!=='rep') PINS.paint(pb,pinT(),c.id,pinOk(x));   // Pin শুধু কমেন্টে, রিপ্লাইয়ে নয়
       { const oo=rid?(findR(c.reps,rid)||{}).r:c; cp.querySelector('[data-k="hist"]').style.display=(oo&&oo.ed)?'':'none'; }   // শুধু attachment থাকলে (লেখা নেই) Copy ও Share দেখাবে না
-    { const oo2=rid?(findR(c.reps,rid)||{}).r:c, hasT=!!(oo2&&String(oo2.txt||'').trim()); ['copy','seltx','sumz','share','trn','spk'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b) b.style.display=hasT?'':'none'; }); }   { const oo4=rid?(findR(c.reps,rid)||{}).r:c, off=!!(oo4&&oo4.csOff); ['copy','seltx','sumz','share'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b){ b.disabled=off; b.classList.toggle('cpdis',off); } }); }   // Settings > Copy and Share On: Copy ও Share disable   // Edit history শুধু edited হলে
+    { const oo2=rid?(findR(c.reps,rid)||{}).r:c, hasT=!!(oo2&&String(oo2.txt||'').trim()); ['copy','seltx','sumz','share','trn','spk'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b) b.style.display=hasT?'':'none'; }); }   { const oo4=rid?(findR(c.reps,rid)||{}).r:c, off=!!(oo4&&oo4.csOff); ['copy','seltx','share'].forEach(k=>{ const b=cp.querySelector('[data-k="'+k+'"]'); if(b){ b.disabled=off; b.classList.toggle('cpdis',off); } }); }   // Settings > Copy and Share On: Copy ও Share disable   // Edit history শুধু edited হলে
       { const oo3=rid?(findR(c.reps,rid)||{}).r:c, dl=!!(oo3&&oo3.del), q=k=>cp.querySelector('[data-k="'+k+'"]');   // deleted কমেন্ট/রিপ্লাই (শুধু admin দেখে): মেনুতে শুধু Edit history, Delete, Info
         ['reply','pin','copy','seltx','sumz','share','save','trn','spk'].forEach(k=>{ if(dl) q(k).style.display='none'; }); if(oo3&&oo3.hid){ q('spk').style.display='none'; q('seltx').style.display='none'; q('sumz').style.display='none'; }   // Hidden comment / reply-তে Speak নেই
         { const sb=q('save'), sv=!!(oo3&&oo3.sv); sb.style.display=dl?'none':''; sb.querySelector('.lbl').textContent=sv?'Unsave':'Save'; sb.querySelector('.material-symbols-outlined').textContent=sv?'bookmark_remove':'bookmark_add'; } q('edit').style.display=dl?'none':''; if(dl) q('hist').style.display=''; q('info').style.display='';
@@ -13320,7 +13357,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     new MutationObserver(()=>{ if(!B.classList.contains('show')){ D.classList.remove('sub'); V.style.minHeight=''; } }).observe(B,{attributes:true,attributeFilter:['class']});
   })();
   // Disabled option-এ চাপলে disable করা like icon-এর মতো মেনুর ভেতরে কাঁপুনি + vibrate (disabled button-এ pointer-events বন্ধ, তাই মেনুতে ধরে স্থান মিলিয়ে নেওয়া হয়)
-  cp.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...cp.querySelectorAll('button:disabled')].find(b=>{ if(!b.getClientRects().length) return false; const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); window.__limShake(hit); if(hit.dataset.k==='copy'||hit.dataset.k==='seltx'||hit.dataset.k==='sumz'||hit.dataset.k==='share') toast('Copy and Share are turned off for this '+(cpO&&cpO.rid?'reply':'comment')); try{ const xx=curX(); if(hit.dataset.k==='reply'&&xx&&!cmBlocked&&!cmOffX(xx)&&repCount(xx,xx.cmts.find(y=>y.id===(cpO&&cpO.cid)))>=MAXR) toast('Reply limit reached'); }catch(_){} } });
+  cp.addEventListener('click',e=>{ if(e.target.closest('button:not(:disabled)')) return; const hit=[...cp.querySelectorAll('button:disabled')].find(b=>{ if(!b.getClientRects().length) return false; const r=b.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }); if(hit){ e.stopPropagation(); window.__limShake(hit); if(hit.dataset.k==='copy'||hit.dataset.k==='seltx'||hit.dataset.k==='share') toast('Copy and Share are turned off for this '+(cpO&&cpO.rid?'reply':'comment')); try{ const xx=curX(); if(hit.dataset.k==='reply'&&xx&&!cmBlocked&&!cmOffX(xx)&&repCount(xx,xx.cmts.find(y=>y.id===(cpO&&cpO.cid)))>=MAXR) toast('Reply limit reached'); }catch(_){} } });
   cp.querySelectorAll('button').forEach(b=>b.onclick=(ev)=>{
     if(b.dataset.k==='spk'&&ev&&ev.target&&ev.target.closest&&ev.target.closest('.spkset')){ ev.stopPropagation(); closeCP(); if(window.__spkOpenSet) window.__spkOpenSet(); return; }
     if(b.dataset.k!=='spk'){ const sp0=document.getElementById('cmSpSub'); if(sp0) sp0.classList.remove('show'); }
@@ -14648,7 +14685,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     { const ac=document.getElementById('acct'); if(ac&&ac.classList.contains('show')){ const ni=document.querySelector('nav .material-symbols-outlined'); if(ni) ni.click(); ac.classList.remove('show'); } }   // Accounts page (z-index 18) channel page ঢেকে রাখে — আগে সেটা বন্ধ করে channel-এ ফেরা
     const tb=[...document.querySelectorAll('.tabs a')].find(z=>z.textContent.trim()==='Posts'); if(tb&&!tb.classList.contains('active')) tb.click();
     try{ if(pVisF!==null&&!!x.priv!==(pVisF===1)){ pVisF=null; if(pVf) pVf.set(null); drawPosts(); } }catch(_){}   // whatever filter is on, bring that post into the list
-    setTimeout(()=>{ const el=document.querySelector('#postList .post[data-id="'+pid+'"]'); if(el){ try{ el.scrollIntoView({block:'center'}); }catch(_){} if(postOnly){ el.classList.add('cmflash'); setTimeout(()=>el.classList.remove('cmflash'),1700); } } if(!postOnly) setTimeout(()=>openCmAt(pid,cid,rid),350); },150);
+    setTimeout(()=>{ const el=document.querySelector('#postList .post[data-id="'+pid+'"]'); if(el){ try{ el.scrollIntoView({block:'center'}); }catch(_){} el.classList.remove('cmflash'); void el.offsetWidth; el.classList.add('cmflash'); setTimeout(()=>el.classList.remove('cmflash'),1700); } if(!postOnly) setTimeout(()=>openCmAt(pid,cid,rid),el?1000:350); },150);   // post আগে highlight হয়, তারপর comments window
   }
   window.__cmGo=cmGo;
   const mcCss=document.createElement('style');
@@ -14825,6 +14862,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     if(mcSelMode){ const nm0=e.target.closest('.mcnm'); if(nm0){ const d1=nm0.closest('.mci'); if(d1){ const go0=()=>{ mcExitSel(); if(window.__cmGo) window.__cmGo(+d1.dataset.pid,null,'',true); }; if(mcSel.size) askDelete('Discard this selection?',go0,'Discard'); else go0(); } return; } }   // Select mode-এ নীল post নাম: Discard this selection? dialog
     if(mcSelMode&&!e.target.closest('.cmatt,.mct a.cmlink')){ const r0=e.target.closest('.mci'); if(r0) mcToggle(r0); return; }
     if(e.target.closest('.mct a.cmlink')) return;   // লিংকে চাপলে শুধু লিংক খুলবে
+    { const mt=!mcSelMode&&e.target.closest('.mct'); if(mt&&mt._i&&!e.target.closest('.rm,.cmhid,.cmatt,a')&&window.__cmCut&&window.__cmCut(String(mt._i.o.txt||''))!==null){ const k=mcKey(mt._i); if(mcExp.has(k)) mcExp.delete(k); else mcExp.add(k); mcPaintTxt(mt,mt._i); return; } }   // Select mode বন্ধ থাকলে (সব list window: channel / post / scheduled / saved / my / hidden / tagged) লম্বা লেখায় চাপলে expand, আবার চাপলে minimize — Comments window-এর মতো
     if(mcPg.dataset.hi==='3'&&!e.target.closest('.cmatt,.mcnm')) return;   // tap-এ আর Comments / Replies-এ নিয়ে যায় না; hold menu-র Show replied comment / reply দিয়ে যাবে
     if(e.target.closest('.cmhid')&&{'1':1,'4':1,'5':1}[mcPg.dataset.hi]) return;   // 'This comment / reply has been hidden': no navigation (document-level handler shakes it red)
     if(e.target.closest('.mci.mchid')&&!e.target.closest('.mcnm')){   // Hide করা item-এ tap: নিজে hidden হলে ওই comment / reply-এ নিয়ে যাবে; মূল comment / reply hidden হওয়ার কারণে hidden হলে কিছু হবে না
@@ -19109,7 +19147,7 @@ body:has(#cmChBack.show) #cwBack{z-index:140}
    Used by: comment/reply audio player (.cmaud .amt), video player (#upMute), Trim video/audio (.tmute). */
 (function(){
   'use strict';
-  var SEL='.cmaud .amt:not(#cmVcMt),#upMute,.tmute';
+  var SEL='.cmaud .amt,#upMute,.tmute';
   var st=document.createElement('style');
   st.textContent='#volPop{position:fixed;z-index:2147483000;display:none;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:#2b2b2b;box-shadow:0 6px 24px rgba(0,0,0,.55);width:232px;box-sizing:border-box;touch-action:none;contain:layout paint}'
    +'#volPop .vn{flex:0 0 38px;width:38px;text-align:right;color:#fff;font-size:14px;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}'
@@ -19129,6 +19167,7 @@ body:has(#cmChBack.show) #cwBack{z-index:140}
   function mediaOf(b){
     if(!b) return null;
     if(b.id==='upMute') return document.getElementById('upVid');
+    if(b.id==='cmVcMt') return window.__vcVolMedia||null;
     if(b.classList.contains('amt')){ var c=b.closest('.cmaud'); return c?c.querySelector('audio'):null; }
     if(b.classList.contains('tmute')){ var p=b.parentElement; return p?p.querySelector('video,audio'):null; }
     return null;
@@ -19136,19 +19175,21 @@ body:has(#cmChBack.show) #cwBack{z-index:140}
   function btnOf(m){
     if(!m) return null;
     if(m.id==='upVid') return document.getElementById('upMute');
+    if(m===window.__vcVolMedia) return document.getElementById('cmVcMt');
     var c=m.closest&&m.closest('.cmaud'); if(c) return c.querySelector('.amt');
     var t=m.closest&&m.closest('.trimv'); if(t) return t.querySelector('.tmute');
     return null;
   }
   function isOff(m){ return m.muted||m.volume===0; }
+  function icOf(m,off){ return m===window.__vcVolMedia?(off?'mic_off':'mic'):(off?'volume_off':'volume_up'); }   /* Record voice: mute microphone / unmute microphone icon */
   function paintBtn(b,m){
     if(!b||!m) return; var off=isOff(m), ic=b.querySelector('.material-symbols-outlined');
-    if(ic) ic.textContent=off?'volume_off':'volume_up';
-    if(b.classList.contains('amt')) b.title=off?'Unmute':'Mute'; else b.setAttribute('aria-label',off?'Unmute':'Mute');
+    if(ic) ic.textContent=icOf(m,off);
+    if(b.classList.contains('amt')) b.title=m===window.__vcVolMedia?(off?'Unmute microphone':'Mute microphone'):(off?'Unmute':'Mute'); else b.setAttribute('aria-label',off?'Unmute':'Mute');
   }
   function paintPop(){
     if(!curM) return; var v=isOff(curM)?0:Math.round(curM.volume*100);
-    rng.value=v; rng.style.setProperty('--p',v+'%'); vn.textContent=v; var ic=v===0?'volume_off':'volume_up'; if(pic.textContent!==ic) pic.textContent=ic;
+    rng.value=v; rng.style.setProperty('--p',v+'%'); vn.textContent=v; var ic=icOf(curM,v===0); if(pic.textContent!==ic) pic.textContent=ic;
   }
   function toggle(m){
     if(!isOff(m)){ m.__pv=m.volume; m.volume=0; m.muted=true; }
@@ -19164,7 +19205,7 @@ body:has(#cmChBack.show) #cwBack{z-index:140}
   rng.addEventListener('input',function(){
     if(!curM) return; var v=(+rng.value)/100;
     if(v>0){ curM.__pv=v; curM.muted=false; curM.volume=v; } else { curM.volume=0; curM.muted=true; }
-    rng.style.setProperty('--p',rng.value+'%'); vn.textContent=rng.value; var ic=v===0?'volume_off':'volume_up'; if(pic.textContent!==ic) pic.textContent=ic; if(!drg) paintBtn(curB,curM); else if(!rng._r){ rng._r=requestAnimationFrame(function(){ rng._r=0; paintBtn(curB,curM); }); }
+    rng.style.setProperty('--p',rng.value+'%'); vn.textContent=rng.value; var ic=icOf(curM,v===0); if(pic.textContent!==ic) pic.textContent=ic; if(!drg) paintBtn(curB,curM); else if(!rng._r){ rng._r=requestAnimationFrame(function(){ rng._r=0; paintBtn(curB,curM); }); }
   });
   /* slider-এ টানার সময় অন্য handler (overlay player-এর gesture / seek ইত্যাদি) আটকে lag কমায় */
   ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','mousedown','mousemove','mouseup'].forEach(function(n){ window.addEventListener(n,function(e){ if(pop.contains(e.target)){ if(n==='pointerdown'||n==='touchstart'||n==='mousedown') drg=true; if(n==='pointerup'||n==='pointercancel'||n==='touchend'||n==='mouseup') drg=false; e.stopPropagation(); } },true); });
