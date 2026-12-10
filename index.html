@@ -514,6 +514,30 @@ html.zlock,html.zlock body{overflow:hidden!important;overscroll-behavior:none;to
 html.zlock:has(.cvlb.cvcat.show),html.zlock:has(.cvlb.cvcat.show) body{touch-action:pan-x}
 </style>
 <style>#poTitle::placeholder{color:#aaa;opacity:1}.sinw{position:relative;flex:1;min-width:0;display:flex;border-radius:24px;overflow:hidden}.sinw input{flex:1;min-width:0;padding-right:48px!important}#sInput::-webkit-search-cancel-button,#sInput::-webkit-search-decoration{-webkit-appearance:none;display:none}.sclr{position:absolute;right:8px;top:50%;padding:4px;color:#fff;cursor:pointer;transform:translate(160%,-50%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .2s ease}.sinw.has .sclr{transform:translate(0,-50%);opacity:1;pointer-events:auto}.rthumb.priv{opacity:.45}.rres .ri .rx{margin-top:4px;line-height:1}.rres .ri .rx .material-symbols-outlined{font-size:15px;color:var(--sub)}i.lv{background:#e53935!important;color:#fff!important;font-weight:700;letter-spacing:.5px}</style>
+<script>
+/* Trim Video / Trim Audio / Create GIF: trim bar tooltip (comment video player seek bar-এর মতো) + selection frame hold করে bar-এর ভেতরে move */
+window.__trimEx=function(o){ const bar=o.bar, sel=o.sel;
+  if(!document.getElementById('trimExSt')){ const st=document.createElement('style'); st.id='trimExSt'; st.textContent='.ttip{position:absolute;bottom:calc(100% + 14px);left:0;transform:translateX(-50%);padding:4px 10px;border-radius:6px;background:rgba(33,33,33,.92);color:#fff;font-size:14px;line-height:1.2;white-space:nowrap;pointer-events:none;display:none;z-index:5;font-variant-numeric:tabular-nums}.tbar.ttipon .ttip{display:block}.tbar.tmove .tsel{border-color:#fff;box-shadow:0 0 0 2px rgba(62,166,255,.5)}.tbar.tmove .th{background:#fff}'; document.head.appendChild(st); }
+  const tip=document.createElement('div'); tip.className='ttip'; bar.appendChild(tip);
+  let mode=null, pid=null, x0=0, s0=0, hold=0, hideT=0;
+  const put=(t,txt)=>{ const st=o.get(); if(!st||!(st.dur>0)) return; const w=bar.clientWidth, h=(tip.offsetWidth||60)/2; tip.textContent=txt; tip.style.left=Math.max(h-18,Math.min(w+18-h,t/st.dur*w))+'px'; };
+  const upd=()=>{ const st=o.get(); if(!st||!mode) return;
+    if(mode==='l') put(st.s,o.fmt(st.s)); else if(mode==='r') put(st.e,o.fmt(st.e));
+    else if(mode==='m') put((st.s+st.e)/2,o.fmt(st.s)+' – '+o.fmt(st.e)); else { const t=o.time(); put(t,o.fmt(t)); } };
+  const show=()=>{ clearTimeout(hideT); bar.classList.add('ttipon'); requestAnimationFrame(upd); };
+  bar.addEventListener('pointerdown',e=>{ const st=o.get(); if(!st||st.busy||e.button>0) return; pid=e.pointerId; x0=e.clientX; clearTimeout(hold);
+    const h=e.target.closest&&e.target.closest('.th'); mode=h?(h.classList.contains('l')?'l':'r'):'p';
+    if(!h){ const r=sel.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&(st.e-st.s)<st.dur-.01){ s0=st.s;
+      hold=setTimeout(()=>{ if(pid==null) return; const c=o.get(); if(!c) return; s0=c.s; mode='m'; bar.classList.add('tmove'); try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} o.move(c.s,c.e); show(); },320); } }
+    show(); },true);
+  addEventListener('pointermove',e=>{ if(e.pointerId!==pid||!mode) return;
+    if(mode==='m'){ e.stopImmediatePropagation(); e.preventDefault(); const st=o.get(); if(!st) return; const len=st.e-st.s, ns=Math.max(0,Math.min(st.dur-len,s0+(e.clientX-x0)/Math.max(1,bar.clientWidth)*st.dur)); o.move(ns,ns+len); upd(); return; }
+    if(Math.abs(e.clientX-x0)>8) clearTimeout(hold); requestAnimationFrame(upd); },true);
+  const end=e=>{ if(e.pointerId!==pid) return; clearTimeout(hold); const wasM=mode==='m'; if(wasM){ e.stopImmediatePropagation(); o.moveEnd&&o.moveEnd(); }
+    pid=null; requestAnimationFrame(()=>{ upd(); mode=null; bar.classList.remove('tmove'); hideT=setTimeout(()=>bar.classList.remove('ttipon'),900); }); };
+  addEventListener('pointerup',end,true); addEventListener('pointercancel',end,true);
+  return { hide:()=>{ clearTimeout(hold); pid=null; mode=null; bar.classList.remove('ttipon','tmove'); } }; };
+</script>
 <script>(function(){ try{ if(location.hash==='#reset'&&!sessionStorage.getItem('__resetDone')){ localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('__resetDone','1'); } }catch(e){} })();
 window.durI=function(v,f){ return window.isLiveNow(v)?'<i class="lv">LIVE</i>':'<i>'+f(v.d||'')+'</i>'; };
 window.isLiveNow=function(x){ return !!(x&&x.live&&(Date.now()<new Date(x.posted).getTime()+(x.dur||0)*1000)); };</script>
@@ -1696,7 +1720,7 @@ window.__dts=(function(){
   const vTog=()=>{ if(vid.paused) vid.play().catch(()=>{}); else vid.pause(); };
   // পর্দা ঘোরানো (vland) থাকলে screen coordinate-কে video-র নিজের (ঘোরানো) অক্ষে বদলে দেয়: swipe / টানাটানি ঠিক দিকে কাজ করে
   const vXY=e=>{ if(!pv.classList.contains('vland')) return {x:e.clientX,y:e.clientY}; const r=vStage.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; return {x:cx+(e.clientY-cy),y:cy-(e.clientX-cx)}; };
-  const vSkipEl=document.createElement('div'); vSkipEl.style.cssText='position:absolute;top:50%;margin-top:-34px;width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2'; vStage.appendChild(vSkipEl);
+  const vSkipEl=document.createElement('div'); vSkipEl.style.cssText='position:absolute;top:50%;margin-top:-34px;min-width:68px;height:68px;padding:0 16px;box-sizing:border-box;white-space:nowrap;border-radius:34px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2'; vStage.appendChild(vSkipEl);
   let vSkipTm=null, vTapT=null, vTapS=0, vTapAt=0, vSkipAt=0, vSkipS=0, vUndo=null;
   const vSkip=d=>{ const t=vid.duration; let n=(vid.currentTime||0)+d; n=Math.max(0,isFinite(t)&&t>0?Math.min(t-0.05,n):n); try{ vid.currentTime=n; }catch(_){}
     vSkipEl.textContent=(d>0?'+':'\u2212')+(n=>{ n=Math.round(Math.abs(n)); if(n<60) return n+'s'; const h=Math.floor(n/3600), m=Math.floor(n%3600/60), x=n%60, a=[]; if(h) a.push(h+'h'); if(m) a.push(m+'m'); if(x) a.push(x+'s'); return a.join(' '); })(d); vSkipEl.style.left=d>0?'auto':'14%'; vSkipEl.style.right=d>0?'14%':'auto'; vSkipEl.style.opacity='1'; clearTimeout(vSkipTm); vSkipTm=setTimeout(()=>{ vSkipEl.style.opacity='0'; },650); };
@@ -1756,7 +1780,7 @@ window.__dts=(function(){
     +'<button type="button" data-k="shot"><span class="material-symbols-outlined">screenshot</span>Screenshot</button>'
     +'<button type="button" data-k="slp"><span class="material-symbols-outlined">bedtime</span>Sleep timer<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
     +'<button type="button" data-k="cast"><span class="material-symbols-outlined">cast</span>Cast</button><button type="button" data-k="more"><span class="material-symbols-outlined">more_horiz</span>More<span class="material-symbols-outlined" style="margin-left:auto">chevron_right</span></button>'
-    +'<div class="vdiv" style="height:1px;background:var(--line,#3a3a3a);margin:6px 0"></div>'
+    +'<div class="vdiv vgdv" style="height:1px;background:var(--line,#3a3a3a);margin:6px 0"></div>'
     +'<button type="button" data-k="gif"><span class="material-symbols-outlined">gif_box</span>Create GIF</button>'
     +'<button type="button" data-k="copy"><span class="material-symbols-outlined">link</span>Copy link</button>'
     +'<button type="button" data-k="share"><span class="material-symbols-outlined">share</span>Share link</button>'
@@ -2203,7 +2227,7 @@ window.__dts=(function(){
     window.openVideoViewer(it.o.src,it.o.dur,it.o.bid,undefined,{list:pr.map(p=>p.o),at:at});
   };
   window.__vMixOpen=(list,at)=>{ const it=list&&list[at]; if(!it) return; window.openVideoViewer(it.src,+it.dur||0,it.bid||'',undefined,{list:list,at:at}); };
-  moreB.addEventListener('click',()=>{ if(vmode){ { const g=pop.querySelector('[data-k="go"]'); if(g) g.remove(); const d=pop.querySelector('.vdiv.vgo'); if(d) d.remove(); const h=goHtml(vMetaCur(),'vgo'); if(h) pop.insertAdjacentHTML('afterbegin',h); } vPaintSub(); { const wb=pop.querySelector('[data-k="wl"]'); if(window.WL&&wb) window.WL.paint(wb,'cv',vKey()); } { const xm=(vMetaCur()||{}).xm; pop.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],[data-k="wl"],[data-k="go"],[data-k="gif"],.vdiv').forEach(b=>b.style.display=xm?'none':''); } window.__swInject(pop,vMetaCur()); pop.querySelectorAll('[data-k="qual"],[data-k="cast"],[data-tg="loop"]').forEach(b=>b.style.display=(vctx&&vctx.att)?'none':''); pop.querySelectorAll('[data-tg="nav"]').forEach(b=>b.style.display=(vAud&&vctx&&vctx.att)?'none':''); if(vctx&&vctx.att) pop.querySelectorAll('[data-k="slp"],[data-k="copy"],[data-k="share"],[data-k="save"],[data-k="wl"],[data-k="go"],.vdiv').forEach(b=>b.style.display='none'); } });
+  moreB.addEventListener('click',()=>{ if(vmode){ { const g=pop.querySelector('[data-k="go"]'); if(g) g.remove(); const d=pop.querySelector('.vdiv.vgo'); if(d) d.remove(); const h=goHtml(vMetaCur(),'vgo'); if(h) pop.insertAdjacentHTML('afterbegin',h); } vPaintSub(); { const wb=pop.querySelector('[data-k="wl"]'); if(window.WL&&wb) window.WL.paint(wb,'cv',vKey()); } { const xm=(vMetaCur()||{}).xm; pop.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],[data-k="wl"],[data-k="go"],[data-k="gif"],.vdiv').forEach(b=>b.style.display=xm?'none':''); } window.__swInject(pop,vMetaCur()); pop.querySelectorAll('[data-k="qual"],[data-k="cast"],[data-tg="loop"]').forEach(b=>b.style.display=(vctx&&vctx.att)?'none':''); if((vMetaCur()||{}).xm||document.body.classList.contains('schview')) pop.querySelectorAll('[data-k="cast"]').forEach(b=>b.style.display='none');   /* Hidden / Scheduled / Edit history old version: Cast নেই */ pop.querySelectorAll('[data-tg="nav"]').forEach(b=>b.style.display=(vctx&&vctx.att)?'none':''); if(vctx&&vctx.att) pop.querySelectorAll('[data-k="slp"],[data-k="copy"],[data-k="share"],[data-k="save"],[data-k="wl"],[data-k="go"],.vdiv').forEach(b=>b.style.display='none'); pop.querySelectorAll('.vgdv,[data-k="gif"]').forEach(b=>b.style.display=vAud?'none':''); } });   /* Attachment bar: Show navigation control নেই; More ও Create GIF-এর মাঝে divider (Edit history old version-এও) */
   window.__swBind(pop,()=>vMetaCur(),(L,at)=>{ const it=L[at]; if(it&&it.k==='photo'){ vid.pause(); const wl=vLand; if(wl){ vLand=false; vLandNative=false; pv.classList.remove('vland'); } window.__brtX={v:vBrt,b:vBrtBase,t:vBrtTouched}; window.__phMixOpen(L,at); window.__brtX=null; if(wl&&window.__phLandOn) window.__phLandOn(); setTimeout(()=>{ vClose(true); },220); } else window.__vMixOpen(L,at); },()=>popClose());   // Replies page: swipe scope বদলালে নতুন তালিকায় একই viewer / অন্য viewer-এ
   async function vSaveBlob(b,name){
     let dl=null; try{ dl=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null; }catch(e){ dl=null; }
@@ -2217,13 +2241,13 @@ window.__dts=(function(){
   window.__saveBlob=vSaveBlob;
   // ---- Create GIF (Video player More): Trim video-র মতো window; সর্বোচ্চ ৬ সেকেন্ড; Done দিলে GIF device-এ save ----
   const GMAX=6, GMIN=.5, GFPS=10, GDIM=320;
-  let gFit=()=>{}, gRot=0, gFl=false, gf=null, gfB=null, gOpening=false, gV, gPl, gBar, gStrip, gSel, gPh, gHl, gHr, gS, gE, gL, gOk, gNo, gProg, gProgI, gDl, gDr, gMute, gSpdB, gSpd=1;
+  let gTx=null, gFit=()=>{}, gRot=0, gFl=false, gf=null, gfB=null, gOpening=false, gV, gPl, gBar, gStrip, gSel, gPh, gHl, gHr, gS, gE, gL, gOk, gNo, gProg, gProgI, gDl, gDr, gMute, gSpdB, gSpd=1;
   const gFmt=t=>{ t=Math.max(0,t); const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.toFixed(1); };
   const gPaint=()=>{ if(!gf) return; const p=100/gf.dur; gSel.style.left=(gf.s*p)+'%'; gSel.style.width=((gf.e-gf.s)*p)+'%'; gDl.style.width=(gf.s*p)+'%'; gDr.style.width=((gf.dur-gf.e)*p)+'%';
     gS.textContent=gFmt(gf.s); gE.textContent=gFmt(gf.e); const len=gf.e-gf.s; gL.innerHTML='Length <b class="'+(len>GMAX+.05?'bad':'')+'">'+gFmt(len)+'</b>';
     gOk.disabled=gf.busy||len<Math.min(GMIN,gf.dur)-.01||len>GMAX+.05;
     const ct=gV.currentTime; if(ct>=gf.s-.05&&ct<=gf.e+.05){ gPh.style.display='block'; gPh.style.left=(ct*p)+'%'; } else gPh.style.display='none'; };
-  const gSetPlay=on=>{ gPl.classList.toggle('hid',on); gPl.querySelector('span').textContent=on?'pause':'play_arrow'; };
+  const gSetPlay=on=>{ gPl.classList.toggle('hid',on); gPl.classList.remove('tovh'); gPl.querySelector('span').textContent=on?'pause':'play_arrow'; };
   const gAt=x=>{ const r=gBar.getBoundingClientRect(); return Math.max(0,Math.min(1,(x-r.left)/r.width))*gf.dur; };
   function gfBuild(){
     gfB=document.createElement('div'); gfB.className='trimpg'; gfB.id='cmGifBack'; gfB.style.zIndex='120';
@@ -2244,7 +2268,18 @@ window.__dts=(function(){
     gMute.onclick=e=>{ e.stopPropagation(); gV.muted=!gV.muted; muteIc(); }; muteIc();
     gSpdB=document.createElement('button'); gSpdB.type='button'; gSpdB.className='gspd'; gSpdB.textContent='1.0x'; gSpdB.setAttribute('aria-label','Speed'); box.appendChild(gSpdB);   // Speed (নিচে বামে): চাপলে icon-এর ভেতরেই 1.0x → 2.0x → 0.5x → 1.0x
     gSpdB.onclick=e=>{ e.stopPropagation(); if(!gf||gf.busy) return; gSpd=gSpd===1?2:(gSpd===2?.5:1); gSpdB.textContent=gSpd.toFixed(1)+'x'; gV.playbackRate=gSpd; };
-    gPl.onclick=()=>{ if(!gf||gf.busy) return; if(gV.paused){ if(gV.currentTime<gf.s-.05||gV.currentTime>=gf.e-.05) gV.currentTime=gf.s; const r=gV.play(); if(r&&r.catch) r.catch(()=>{}); } else gV.pause(); };
+    const gPlayRange=()=>{ if(!gf) return; if(gV.currentTime<gf.s-.05||gV.currentTime>=gf.e-.05) gV.currentTime=gf.s; const r=gV.play(); if(r&&r.catch) r.catch(()=>{}); };
+    const gSk=document.createElement('div'); gSk.className='tsk'; box.appendChild(gSk); let gSkT=0, gTapT=0, gTapTm=null, gSeekMode=0, gUndo=null;
+    const gSkShow=side=>{ gSk.innerHTML='<span class="material-symbols-outlined">'+(side>0?'fast_forward':'fast_rewind')+'</span><b>5 sec</b>'; gSk.style.left=side<0?'10%':'auto'; gSk.style.right=side>0?'10%':'auto'; gSk.classList.add('show'); clearTimeout(gSkT); gSkT=setTimeout(()=>gSk.classList.remove('show'),650); };
+    gPl.onclick=e=>{ if(!gf||gf.busy) return; const now=Date.now(), r=gPl.getBoundingClientRect(), side=(e.clientX-r.left)<r.width/2?-1:1;   // Trim Video-র মতো: single tap = play/pause, button hide/unhide; double tap = ±5 সেকেন্ড
+      const doSeek=()=>{ const hi=Math.max(gf.s,gf.e-.05); gV.currentTime=Math.max(gf.s,Math.min(hi,gV.currentTime+side*5)); gSkShow(side); gPaint(); };
+      if(now-gSeekMode<500){ gSeekMode=now; gTapT=now; doSeek(); return; }
+      if(gTapTm&&now-gTapT<300){ clearTimeout(gTapTm); gTapTm=null; if(gUndo){ const u=gUndo; gUndo=null; u(); } gSeekMode=now; doSeek(); return; }
+      gTapT=now; clearTimeout(gTapTm); gUndo=null;
+      if(gV.paused){ const onIc=!!(e.target.closest&&e.target.closest('span'))&&!gPl.classList.contains('tovh'); if(onIc){ gPlayRange(); return; } gPl.classList.toggle('tovh'); gUndo=()=>gPl.classList.toggle('tovh'); }
+      else{ gV.pause(); gUndo=()=>gPlayRange(); }
+      gTapTm=setTimeout(()=>{ gTapTm=null; gUndo=null; },300); };
+    gTx=window.__trimEx({bar:gBar,sel:gSel,fmt:gFmt,get:()=>gf,time:()=>gV.currentTime||0,move:(a,b)=>{ if(!gf) return; gV.pause(); gf.s=a; gf.e=b; gV.currentTime=a; gPaint(); }});
     gV.addEventListener('play',()=>gSetPlay(true)); gV.addEventListener('pause',()=>{ gSetPlay(false); gPaint(); });
     gV.addEventListener('seeked',()=>{ if(gf) gPaint(); });
     gV.addEventListener('timeupdate',()=>{ if(!gf) return; if(!gV.paused&&gV.currentTime>=gf.e){ gV.currentTime=gf.s; } gPaint(); });   // GIF-এর মতো selected range-এর ভেতরেই ঘুরে চলে
@@ -2278,8 +2313,10 @@ window.__dts=(function(){
     const next=()=>{ if(!gf||gf.tok!==tok||i>=N){ vv.removeAttribute('src'); try{ vv.load(); }catch(_){} return; } vv.currentTime=Math.min(dur-.05,(i+.5)*dur/N); };
     vv.addEventListener('seeked',()=>{ try{ const c=cvs[i], x=c.getContext('2d'), w=vv.videoWidth||56, h=vv.videoHeight||56, sc=Math.max(56/w,56/h); x.drawImage(vv,(56-w*sc)/2,(56-h*sc)/2,w*sc,h*sc); }catch(_){} i++; next(); });
     vv.addEventListener('loadeddata',next); vv.addEventListener('error',()=>{}); }
-  function gfShut(){ if(!gf) return; const c=gf; gf=null; gV.pause(); gV.removeAttribute('src'); try{ gV.load(); }catch(_){} gfB.classList.remove('show'); gProg.style.display='none'; if(c.own){ try{ URL.revokeObjectURL(c.url); }catch(_){} } }
-  function gClose(){ if(!gf) return; if(gf.busy){ gf.abort=true; return; } gfShut(); }
+  function gfShut(){ if(!gf) return; const c=gf; gf=null; if(gTx) gTx.hide(); gV.pause(); gV.removeAttribute('src'); try{ gV.load(); }catch(_){} gfB.classList.remove('show'); gProg.style.display='none'; if(c.own){ try{ URL.revokeObjectURL(c.url); }catch(_){} } }
+  function gClose(){ if(!gf) return; if(gf.busy){ gf.abort=true; return; } const c=gf, tol=Math.max(.049,2*c.dur/Math.max(1,gBar.clientWidth));
+    if(Math.abs(c.s-c.s0)<=tol&&Math.abs(c.e-c.e0)<=tol&&!(gRot|0)&&!gFl&&gSpd===1){ gfShut(); return; }   // কিছু বদলালে Discard dialog
+    gV.pause(); askDelete('Discard this GIF?',()=>{ if(gf===c) gfShut(); },'Discard'); }
   async function vGifOpen(){
     if(gf||gOpening||!vctx||!vctx.src||vAud) return; gOpening=true;
     try{
@@ -2291,7 +2328,7 @@ window.__dts=(function(){
       const dur=(isFinite(d)&&d>0)?d:((+vctx.dur>0)?+vctx.dur:(isFinite(vid.duration)?vid.duration:0));
       if(!(dur>0)){ toast('Could not open this video'); gfShut(); return; }
       const cur=isFinite(vid.currentTime)?vid.currentTime:0;
-      c.dur=dur; c.s=Math.max(0,Math.min(cur,Math.max(0,dur-Math.min(GMAX,dur)))); c.e=Math.min(dur,c.s+GMAX);
+      c.dur=dur; c.s=Math.max(0,Math.min(cur,Math.max(0,dur-Math.min(GMAX,dur)))); c.e=Math.min(dur,c.s+GMAX); c.s0=c.s; c.e0=c.e;
       gRot=0; gFl=false; gV.currentTime=c.s; gSpd=1; gSpdB.textContent='1.0x'; gV.playbackRate=1; gSetPlay(false); gProg.style.display='none'; gProgI.style.width='0'; gOk.disabled=false; gfB.classList.add('show'); gPaint(); gStripBuild(url,dur,c.tok); gFit();
     } finally { gOpening=false; }
   }
@@ -2531,7 +2568,21 @@ window.__dts=(function(){
   const curMeta=()=>mixList?mixList[idx]:(pMeta?pMeta[idx]:null);
   new MutationObserver(()=>{ if(pv.classList.contains('show')) return; setTimeout(()=>{ if(!document.querySelector('.uppv.show')&&window.__sleep&&window.__sleep.get()!=='none') window.__sleep.set('none'); },400); }).observe(pv,{attributes:true,attributeFilter:['class']});   // ছবি / GIF viewer বন্ধ হলে (video / audio viewer-এ না গিয়ে থাকলে) Sleep timer cancel
   const popClose=()=>pop.classList.remove('show');
-  moreB.onclick=e=>{ e.stopPropagation(); if(viewMode){ const g=pop.querySelector('[data-k="go"]'); if(g){ g.remove(); const d=pop.querySelector('.vdiv'); if(d) d.remove(); } const h=goHtml(curMeta()); if(h) pop.insertAdjacentHTML('afterbegin',h); { const xm=(curMeta()||{}).xm; pop.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],[data-k="print"],[data-k="cast"]').forEach(b=>b.style.display=xm?'none':''); } { pop.querySelectorAll('[data-k="lens"],[data-k="land"],[data-k="brt"]').forEach(x=>x.remove()); if(!phIsGif()) pop.insertAdjacentHTML('beforeend','<button type="button" data-k="lens"><span class="material-symbols-outlined">image_search</span>Google Lens</button>'); pop.insertAdjacentHTML('beforeend','<button type="button" data-k="land"><span class="material-symbols-outlined">screen_rotation</span><span class="lbl">'+(phLand?'Portrait mode':'Landscape mode')+'</span></button><button type="button" data-k="brt"><span class="material-symbols-outlined">brightness_6</span>Brightness</button>'); } window.__swInject(pop,curMeta()); } else { pop.classList.remove('swshow'); pop.querySelectorAll('[data-k="land"]').forEach(x=>x.remove()); pop.insertAdjacentHTML('beforeend','<button type="button" data-k="land"><span class="material-symbols-outlined">screen_rotation</span><span class="lbl">'+(phLand?'Portrait mode':'Landscape mode')+'</span></button>'); } pop.classList.toggle('show'); };
+  { let tx=0,lt=0,vel=0,raf=0,on=false; const isL=()=>pv.classList.contains('vland');   // ঘোরানো (vland) পর্দায় menu scroll: আড়াআড়ি টান = menu-র scroll (video player-এর মতো)
+    const stopF=()=>{ if(raf){ cancelAnimationFrame(raf); raf=0; } };
+    pop.addEventListener('touchstart',e=>{ if(!isL()||e.touches.length!==1) return; stopF(); tx=e.touches[0].clientX; lt=performance.now(); vel=0; on=true; },{passive:true});
+    pop.addEventListener('touchmove',e=>{ if(!on||!isL()) return; const x=e.touches[0].clientX, dx=x-tx; tx=x; const now=performance.now(), dt=Math.max(1,now-lt); lt=now; pop.scrollTop+=dx; vel=(dx/dt)*0.8+vel*0.2; e.stopPropagation(); if(e.cancelable) e.preventDefault(); },{passive:false});
+    const endT=()=>{ if(!on) return; on=false; if(!isL()||Math.abs(vel)<0.05) return; let v=vel*16; const step=()=>{ pop.scrollTop+=v; v*=0.95; raf=Math.abs(v)>0.4?requestAnimationFrame(step):0; }; raf=requestAnimationFrame(step); };
+    pop.addEventListener('touchend',endT,{passive:true}); pop.addEventListener('touchcancel',endT,{passive:true});
+    { const st=document.createElement('style'); st.textContent='#phPop{overflow-y:auto;overscroll-behavior:contain}'; document.head.appendChild(st); } }
+  moreB.onclick=e=>{ e.stopPropagation(); if(viewMode){ const g=pop.querySelector('[data-k="go"]'); if(g){ g.remove(); const d=pop.querySelector('.vdiv'); if(d) d.remove(); } const h=goHtml(curMeta()); if(h) pop.insertAdjacentHTML('afterbegin',h); { const xm=(curMeta()||{}).xm; const gf=phIsGif(); pop.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],[data-k="print"],[data-k="cast"]').forEach(b=>b.style.display=(xm||(gf&&(b.dataset.k==='print'||b.dataset.k==='cast')))?'none':'');   /* GIF viewer-এ Print / Cast নেই */ } { pop.querySelectorAll('[data-k="lens"],[data-k="land"],[data-k="brt"]').forEach(x=>x.remove()); if(!phIsGif()) pop.insertAdjacentHTML('beforeend','<button type="button" data-k="lens"><span class="material-symbols-outlined">image_search</span>Google Lens</button>'); pop.insertAdjacentHTML('beforeend','<button type="button" data-k="land"><span class="material-symbols-outlined">screen_rotation</span><span class="lbl">'+(phLand?'Portrait mode':'Landscape mode')+'</span></button><button type="button" data-k="brt"><span class="material-symbols-outlined">brightness_6</span>Brightness</button>'); } window.__swInject(pop,curMeta());
+      { /* ক্রম: Brightness, Landscape / Portrait, Google Lens, Cast, divider, Copy link, Share, Save to Device, Print; Hidden / Scheduled / Edit history old version-এ শুধু Brightness ও Landscape / Portrait */
+        const P=k=>pop.querySelector(':scope>[data-k="'+k+'"]'); pop.querySelectorAll('.phdv').forEach(x=>x.remove());
+        const cp=P('copy'); if(cp){ const dv=document.createElement('div'); dv.className='phdv'; dv.style.cssText='height:1px;background:var(--line,#3a3a3a);margin:6px 0'; ['brt','land','lens','cast'].forEach(k=>{ const b=P(k); if(b) pop.insertBefore(b,cp); }); pop.insertBefore(dv,cp); const sv=P('save'), pr=P('print'); if(sv&&pr) sv.after(pr); }
+        const lim=!!(curMeta()||{}).xm||document.body.classList.contains('schview');
+        if(lim) pop.querySelectorAll(':scope>*').forEach(x=>x.style.display=(x.dataset.k==='brt'||x.dataset.k==='land')?'':'none');
+        else { const dv=pop.querySelector('.phdv'); if(dv){ let n=dv.nextElementSibling, any=false; while(n){ if(n.style.display!=='none'){ any=true; break; } n=n.nextElementSibling; } dv.style.display=any?'':'none'; } } }
+    } else { pop.classList.remove('swshow'); pop.querySelectorAll('[data-k="land"]').forEach(x=>x.remove()); pop.insertAdjacentHTML('beforeend','<button type="button" data-k="land"><span class="material-symbols-outlined">screen_rotation</span><span class="lbl">'+(phLand?'Portrait mode':'Landscape mode')+'</span></button>'); } pop.classList.toggle('show'); };
   window.__swBind(pop,()=>viewMode?curMeta():null,(L,at)=>{ const it=L[at]; if(it&&(it.k==='video'||it.k==='voice')){ const wl=phLand; if(wl){ phLand=false; phNative=false; pv.classList.remove('vland'); } window.__brtX={v:pBrt,b:pBrtBase,t:pBrtTouched}; window.__vMixOpen(L,at); window.__brtX=null; if(wl&&window.__vLandOn) window.__vLandOn(); setTimeout(mixHideP,220); } else window.__phMixOpen(L,at); },()=>popClose());
   const editPop=pop.innerHTML; let viewMode=false, pvEdit=null;
   pop.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); popClose();
@@ -2554,7 +2605,7 @@ window.__dts=(function(){
   const phLandSet=async on=>{
     if(on===phLand) return;
     if(on){ phNative=false;
-      try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock('landscape'); phNative=true; } }catch(_){}
+      try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock('landscape'); phNative=true; if(window.innerWidth>window.innerHeight) pv.classList.remove('vland'); } }catch(_){}
       if(!phNative&&window.innerHeight>=window.innerWidth) pv.classList.add('vland');
       phLand=true;
     } else {
@@ -2690,7 +2741,7 @@ window.__dts=(function(){
   };
   // ---- Photo + Video একসাথে: Comments / Replies / Edit history / My comments / Comments in this channel & post ----
   // list = [{k:'photo'|'video', src, dur, bid}] দেখানোর ক্রমে; ডান / বাম swipe-এ আগের / পরের item (ছবি হলে photo viewer, video হলে video player — নিজ নিজ interface-এ)
-  window.__phLandOn=()=>phLandSet(true);
+  window.__phLandOn=()=>{ if(!phLand&&window.innerHeight>=window.innerWidth) pv.classList.add('vland'); phLandSet(true); };   /* প্রথমেই ঘোরানো অবস্থায় খোলে (portrait ঝলক নেই) */
   window.__phMixOpen=(list,at)=>{
     list=(list||[]).filter(x=>x&&x.src); if(!list.length) return;
     mixList=list; kinds=list.map(x=>x.k==='video'?'video':x.k==='voice'?'voice':'photo'); pvEdit=null; pics=list.map(x=>x.src); idx=Math.max(0,Math.min(pics.length-1,at||0)); busy=false; nB=-1; viewMode=true; pv.classList.add('cmv');
@@ -6200,7 +6251,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
       }catch(err){ toast('Could not save audio'); }
     }
   });
-  function audPlayOpen(src,ctx){ if(!src) return; ctx=ctx||{}; audCtx={src:src,id:ctx.id||src,caps:ctx.caps||null,next:window.__audAfter(ctx.el),el:ctx.el||null,xm:!!ctx.xm,att:!!ctx.att}; if(window.__audCapReset) window.__audCapReset(); cmAudP.querySelector('#cmAudMore').style.display=(ctx.menu&&!ctx.xm)?'':'none'; audMenu.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],.adiv').forEach(b=>b.style.display=(ctx.xm||ctx.att)?'none':'');
+  function audPlayOpen(src,ctx){ if(!src) return; ctx=ctx||{}; audCtx={src:src,id:ctx.id||src,caps:ctx.caps||null,next:window.__audAfter(ctx.el),el:ctx.el||null,xm:!!ctx.xm,att:!!ctx.att}; if(window.__audCapReset) window.__audCapReset(); const aSv=document.body.classList.contains('schview'); cmAudP.querySelector('#cmAudMore').style.display=(ctx.menu||ctx.xm||aSv)?'':'none'; audMenu.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],.adiv').forEach(b=>b.style.display=(ctx.xm||ctx.att||aSv)?'none':'');   /* Hidden / Scheduled / Edit history old version: attachment bar-এর মতো 3 dot menu */
     audHost.innerHTML=window.audCtlHtml(src,ctx.dur||0,false); audMenu.classList.remove('show'); cmAudP.classList.add('show');
     const a=audHost.querySelector('audio'); a.loop=window.__audLoop(); const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
   window.audPlayOpen=audPlayOpen;
@@ -6226,7 +6277,7 @@ function askDelete(title,cb,yesLabel,slideSel,sub){
       const rate=a.playbackRate; if(window.audSpdClose) window.audSpdClose();
       audCtx={src:n.src,id:n.id,caps:null,next:audCtx.next};
       audHost.innerHTML=window.audCtlHtml(n.src,n.dur,false); audMenu.classList.remove('show','subshow');
-      cmAudP.querySelector('#cmAudMore').style.display=n.xm?'none':''; audMenu.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],.adiv').forEach(b=>b.style.display=(audCtx&&audCtx.att)?'none':'');
+      cmAudP.querySelector('#cmAudMore').style.display=''; audMenu.querySelectorAll('[data-k="copy"],[data-k="share"],[data-k="save"],.adiv').forEach(b=>b.style.display=((audCtx&&audCtx.att)||n.xm||document.body.classList.contains('schview'))?'none':'');
       const b=audHost.querySelector('audio'), sp=audHost.querySelector('.aspd'); b.defaultPlaybackRate=rate; b.playbackRate=rate; sp.textContent=rate+'x'; sp.classList.toggle('sp',rate!==1);
       const pr=b.play(); if(pr&&pr.catch) pr.catch(()=>{}); },true);
     window.__audCapReset=()=>{ aBg='off'; audMenu.classList.remove('subshow'); bgApply(); paint(); };
@@ -11105,7 +11156,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
         tOk=trimB.querySelector('#trimOk'), tNo=trimB.querySelector('#trimBack'), tProg=trimB.querySelector('.tprog');
   let tc=null;   // {file,url,dur,s,e,s0,e0,edit,busy,abort,done}
   const tDirty=()=>{ if(!tc) return false; const tol=Math.max(.049,2*tc.dur/Math.max(1,tBar.clientWidth)); return Math.abs(tc.s-tc.s0)>tol||Math.abs(tc.e-tc.e0)>tol||(tc.rot|0)!==(tc.rot0|0)||!!tc.fl!==!!tc.fl0; };   // ২ pixel-এর মধ্যে ফিরলেই আগের অবস্থা ধরা হয়   // handle নড়িয়ে আবার আগের জায়গায় ফিরলে আর edited নয়
-  { const st=document.createElement('style'); st.textContent='body:has(#cmTrimBack.show) .dlg-back.show{z-index:140}'; document.head.appendChild(st); }
+  { const st=document.createElement('style'); st.textContent='body:has(#cmTrimBack.show) .dlg-back.show,body:has(#cmGifBack.show) .dlg-back.show{z-index:140}'; document.head.appendChild(st); }
   // thumbnail strip-এও rotate/flip দেখায়: প্রতিটি ছোট ফ্রেমের আসল কপি রেখে ঘুরিয়ে আবার আঁকা হয়
   let tThumbs=[], tCvs=[];
   const tStripT=(only)=>{ if(!tc||tc.audio) return; const r=tc.rot|0, f=tc.fl?-1:1;
@@ -11219,6 +11270,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
           else{ const e=Math.min(tc.dur,Math.max(t,tc.s+tMin)); if(e-tc.s>MAXSEC) tc.s=Math.max(0,e-MAXSEC); tc.e=e; tV.currentTime=Math.max(tc.s,tc.e-.1); } } }
       el._cancel=false; live=false; buf=''; tPaint(); }); };
   tEditor(tS,true); tEditor(tE,false);
+  const tTx=window.__trimEx({bar:tBar,sel:tSel,fmt:tFmt,get:()=>tc,time:()=>tV.currentTime||0,move:(a,b)=>{ if(!tc) return; tV.pause(); tc.s=a; tc.e=b; tV.currentTime=a; tPaint(); }});   // selection frame hold করে move + tooltip
   tBar.addEventListener('pointerdown',e=>{ if(!tc||tc.busy||e.target.closest('.th')) return; e.preventDefault(); tV.pause(); try{ tBar.setPointerCapture(e.pointerId); }catch(_){}
     const go=ev=>{ if(!tc) return; tV.currentTime=Math.max(tc.s,Math.min(Math.max(tc.s,tc.e-.05),tAt(ev.clientX))); tPaint(); };   // strip + উপর-নিচের hit-slop জুড়ে টেনে playhead নড়ানো
     go(e); const up=()=>{ tBar.removeEventListener('pointermove',go); tBar.removeEventListener('pointerup',up); tBar.removeEventListener('pointercancel',up); };
@@ -14911,7 +14963,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
   const atBlob=async src=>{ if(window.__cmBlobs&&window.__cmBlobs[src]) return window.__cmBlobs[src]; const m=/^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(src); if(m){ const bin=m[2]?atob(m[3]):decodeURIComponent(m[3]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:m[1]||'application/octet-stream'}); } return await (await fetch(src)).blob(); };
   const atLink=async(kind,id,share)=>{ try{ const url=typeof window.contentLink==='function'?await window.contentLink({kind:kind,id:id}):null; if(!url){ toast('Link will be available once the server is connected'); return; } if(!share||!navigator.share) await copyLink(url); else await navigator.share({url:url}); }catch(err){ if(err&&err.name==='AbortError') return; toast(share?'Could not share':'Could not copy link'); } };
   // ---- Scheduled comments: attachment-এ hold / viewer-এর 3 dot menu-তে Copy link / Copy / Share link / Share থাকে না (link attachment বাদে) ----
-  { const st=document.createElement('style'); st.textContent='body.schview #upPop [data-k="copy"],body.schview #upPop [data-k="share"],body.schview #upPop [data-k="save"],body.schview:not(.hidv) #upPop [data-k="wl"],body.hidv #upPop [data-k="wl"]:not(.wlon),body.schview #upPop .vdiv:has(+[data-k="copy"]),body.schview #cmAudMore,body.schview #cmTvMore,body.schview .uppv:not(.cmv) #upMore,body.schview #upPhoto.cmv #phMore{display:none!important}body.schview:not(.hidv) .uppv:not(:has(#upPop>button:not([data-k="copy"]):not([data-k="share"]):not([data-k="save"]):not([data-k="wl"]))) #upMore{display:none!important}body.hidv .uppv:not(:has(#upPop>button:not([data-k="copy"]):not([data-k="share"]):not([data-k="save"]):not([data-k="wl"]:not(.wlon)))) #upMore{display:none!important}'; document.head.appendChild(st);
+  { const st=document.createElement('style'); st.textContent='body.schview #upPop [data-k="copy"],body.schview #upPop [data-k="share"],body.schview #upPop [data-k="save"],body.schview:not(.hidv) #upPop [data-k="wl"],body.hidv #upPop [data-k="wl"]:not(.wlon),body.schview #upPop .vdiv:has(+[data-k="copy"]),body.schview #cmTvMore,body.schview .uppv:not(.cmv) #upMore,body.schview #upPhoto.cmv #phMoreX{display:none!important}body.schview:not(.hidv) .uppv:not(:has(#upPop>button:not([data-k="copy"]):not([data-k="share"]):not([data-k="save"]):not([data-k="wl"]))) #upMore{display:none!important}body.hidv .uppv:not(:has(#upPop>button:not([data-k="copy"]):not([data-k="share"]):not([data-k="save"]):not([data-k="wl"]:not(.wlon)))) #upMore{display:none!important}'; document.head.appendChild(st);
     const SCH='#mcList .mci.sch .cmatt,#mcList .mci.sch .cmaud,#mcPage[data-hi="2"] #mcList .mci .cmatt,#mcPage[data-hi="2"] #mcList .mci .cmaud', KEEP='.uppv,#upPop,#cmAudP,#cmAudPlay,#cmPdfWin,#cmTbView,#cmQrInfo,#atMenu';
     document.addEventListener('pointerdown',e=>{ const t=e.target; if(!t||!t.closest) return; if(t.closest(SCH)){ document.body.classList.add('schview'); document.body.classList.toggle('hidv',!!t.closest('#mcPage[data-hi="2"] #mcList .mci')); return; } if(t.closest(KEEP)) return; document.body.classList.remove('schview','hidv'); },true); }   // hidv = Hidden comments / replies: Remove from Watch later / Saved events থাকবে, Save থাকবে না
   // ---- PDF > Save as image > Individual image: মাঝখানের window; page বেছে আলাদা আলাদা image Save ----
