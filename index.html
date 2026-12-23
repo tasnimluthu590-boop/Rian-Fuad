@@ -12877,7 +12877,7 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
       (im._b?Promise.resolve(im._b):dataBlob(im._orig).then(b=>im._b=b)).then(b=>{
         if(!el._on||!el.isConnected) return; if(im._u) URL.revokeObjectURL(im._u); im._u=URL.createObjectURL(b); im.src=im._u; }).catch(()=>{});   // নতুন URL → GIF শুরু থেকে চলে
     }else{
-      const v=el.querySelector('video'); if(v){ v.muted=true; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }   // viewport-e ashle muted play
+      const v=el.querySelector('video'); if(v){ v.muted=true; v.loop=false; v.removeAttribute('loop'); const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }   // viewport-e ashle muted play
     }
   }
   function cmStop(el){
@@ -12889,6 +12889,8 @@ const stkGOne=async(q,lim,off)=>{ const r=await fetch('https://api.giphy.com/v1/
     const el=en.target; if(!el.isConnected){ cmIO.unobserve(el); cmStop(el); return; }
     if(en.isIntersecting) cmPlay(el); else cmStop(el); }),{root:cmBody,threshold:.5}):null;
   const cmScan=()=>cmBody.querySelectorAll('.cmatt.cmvid,.cmatt.cmgif').forEach(el=>{ if(el._reg) return; cmReg(el); if(cmIO) cmIO.observe(el); });
+  const cmScanFw=()=>cmBody.querySelectorAll('.cmfw video.cmfwth').forEach(v=>{ const el=v.closest('.cmfw'); if(el._reg) return; cmReg(el); if(cmIO) cmIO.observe(el); });
+  new MutationObserver(cmScanFw).observe(cmBody,{childList:true,subtree:true}); cmScanFw();
   new MutationObserver(cmScan).observe(cmBody,{childList:true,subtree:true}); cmScan();
   cmIn.addEventListener('focus',()=>{ growIn(); setFoc(true); }); cmIn.addEventListener('blur',()=>{ growIn(); setFoc(false); });
   cmS.addEventListener('mousedown',e=>{ if(document.activeElement===cmIn&&!cmBox.contains(e.target)&&!e.target.closest('input,textarea')) e.preventDefault(); });   // বাইরে চাপলে focus বদলের ঝটকা এড়াতে
@@ -22712,4 +22714,29 @@ addEventListener('online',()=>{const o=document.getElementById('cmOff');if(o){hi
   const paint=()=>{ r.setAttribute('aria-checked',get()); r.querySelector('.mnsw').classList.toggle('on',get()); };
   r.addEventListener('click',()=>{ try{ localStorage.setItem('cmMnBtn',get()?'0':'1'); }catch(_){} paint(); }); paint(); })();</script>
 <style>.mnsw{width:34px;height:20px;border-radius:10px;background:#777;position:relative;flex-shrink:0;margin-left:auto}.mnsw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}.mnsw.on{background:#3ea6ff}.mnsw.on i{left:16px}</style>
+<script id="gphAuto">(()=>{
+  const SEL='#cmBody img,#mcList img,#ehList img,.atl img,.gphc img,#cmFoot img,.cmfoot img,#cmStkBack img';
+  const GIF=/^https?:\/\/[^\/]*giphy\.com\/.+\.gif([?#].*)?$/i;
+  const on=()=>!window.__apGif||window.__apGif();
+  const fix=im=>{ const src=im.getAttribute('src')||''; if(!GIF.test(src)) return;
+    let a=im.getAttribute('data-animated'), st=im.getAttribute('data-still');
+    if(!a||!st||(src!==a&&src!==st)){ if(/_s\.gif([?#]|$)/i.test(src)){ st=src; a=src.replace(/_s\.gif/i,'.gif'); } else { a=src; st=src.replace(/\/[^\/?#]+\.gif/i,'/giphy_s.gif'); }
+      im.setAttribute('data-animated',a); im.setAttribute('data-still',st); }
+    const want=on()?a:st; if(src!==want) im.setAttribute('src',want); };
+  const all=()=>document.querySelectorAll(SEL).forEach(fix);
+  new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target;
+    if(m.type==='attributes'){ if(t.matches(SEL)) fix(t); return; }
+    m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.matches(SEL)) fix(n); n.querySelectorAll('img').forEach(i=>{ if(i.matches(SEL)) fix(i); }); }); }))
+    .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+  window.addEventListener('apchange',all); all();
+})();
+</script>
+<style id="lkFix">
+html #cmBody .cmfw video.cmfwth[src],html #mcList .cmfw video.cmfwth[src]{background:#000!important}
+html.cmcards #cmBody .cmfw video.cmfwth[src],html.cmcards #mcList .cmfw video.cmfwth[src]{background:#4a4a4a!important}
+#cmBody .cmatt.cmlink.lkhf{display:flex;width:100%!important;max-width:100%!important}
+html.cmcards #cmBody .cmatt.cmlink.lkhf{width:calc(100% - 36px)!important}
+.cmatt.cmlink.lkcard:not(.cmev):not(.cmcat) .lkt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cmatt.cmlink:not(.lkcard):not(.lkhf) .lkt b,.cmatt.cmlink:not(.lkcard):not(.lkhf) .lkt i{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+</style>
 </body></html>
